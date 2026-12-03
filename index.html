@@ -196,6 +196,39 @@ async function loadSchools() {
 
 loadSchools();
   </script>
+  <section id="calculator" style="padding:20px;background:white;margin:20px;border-radius:12px;">
+<h2>School & Business Calculator</h2>
+
+<input type="number" id="num1" placeholder="Enter first number">
+<select id="operation">
+<option value="+">Addition (+)</option>
+<option value="-">Subtraction (-)</option>
+<option value="*">Multiplication (×)</option>
+<option value="/">Division (÷)</option>
+</select>
+
+<input type="number" id="num2" placeholder="Enter second number">
+
+<button onclick="calculate()">Calculate</button>
+
+<h3 id="result">Result: </h3>
+
+<script>
+function calculate() {
+let a = Number(document.getElementById("num1").value);
+let b = Number(document.getElementById("num2").value);
+let op = document.getElementById("operation").value;
+let result;
+
+if (op === "+") result = a + b;
+if (op === "-") result = a - b;
+if (op === "*") result = a * b;
+if (op === "/") result = b !== 0 ? a / b : "Cannot divide by zero";
+
+document.getElementById("result").innerText = "Result: " + result;
+}
+</script>
+  </section>
 </body>
   </html>
                                                                       
