@@ -229,6 +229,74 @@ document.getElementById("result").innerText = "Result: " + result;
 }
 </script>
   </section>
+  <section style="background:white;padding:20px;margin:20px;border-radius:12px;">
+<h2>School & Business Records</h2>
+
+<input id="recordName" placeholder="Student or Customer Name" style="width:100%;padding:12px;margin:5px 0;">
+
+<input id="recordType" placeholder="Student or Customer" style="width:100%;padding:12px;margin:5px 0;">
+
+<input id="recordDue" type="number" placeholder="Amount Due" style="width:100%;padding:12px;margin:5px 0;">
+
+<input id="recordPaid" type="number" placeholder="Amount Paid" style="width:100%;padding:12px;margin:5px 0;">
+
+<button onclick="saveHubRecord()" style="padding:12px;background:#087b45;color:white;border:0;border-radius:6px;">Save Record</button>
+
+<h3>Saved Records</h3>
+<div id="hubRecords"></div>
+</section>
+
+<script>
+let hubData = JSON.parse(localStorage.getItem("hubRecords") || "[]");
+
+function displayHubRecords() {
+let output = "<table border='1' cellpadding='8'><tr><th>Name</th><th>Type</th><th>Due</th><th>Paid</th><th>Balance</th></tr>";
+
+hubData.forEach(r => {
+output += `<tr>
+<td>${r.name}</td>
+<td>${r.type}</td>
+<td>${r.due}</td>
+<td>${r.paid}</td>
+<td>${r.due-r.paid}</td>
+</tr>`;
+});
+
+output += "</table>";
+document.getElementById("hubRecords").innerHTML = output;
+}
+
+function saveHubRecord() {
+let name = document.getElementById("recordName").value.trim();
+let type = document.getElementById("recordType").value.trim();
+let due = Number(document.getElementById("recordDue").value);
+let paid = Number(document.getElementById("recordPaid").value);
+
+if (!name || !type || document.getElementById("recordDue").value === "" || document.getElementById("recordPaid").value === "") {
+alert("Please fill in all fields");
+return;
+}
+
+if (due < 0 || paid < 0 || paid > due) {
+alert("Please enter valid payment amounts");
+return;
+}
+
+hubData.push({name, type, due, paid});
+localStorage.setItem("hubRecords", JSON.stringify(hubData));
+
+displayHubRecords();
+
+document.getElementById("recordName").value = "";
+document.getElementById("recordType").value = "";
+document.getElementById("recordDue").value = "";
+document.getElementById("recordPaid").value = "";
+
+alert("Record saved successfully!");
+}
+
+displayHubRecords();
+</script>
 </body>
   </html>
                                                                       
