@@ -95,6 +95,20 @@ footer {
 <div class="module" id="schools" onclick="document.getElementById('school-registration').style.display='block'">
 <h3>🏫 Schools</h3>
 <p>School registration and profiles</p>
+</div><div id="school-registration" class="welcome" style="display:none; margin-top:20px;">
+<h2>Register Your School</h2>
+
+<form id="schoolForm">
+<input type="text" id="schoolName" placeholder="School Name" required><br><br>
+<input type="text" id="schoolCode" placeholder="School Code" required><br><br>
+<input type="text" id="schoolLocation" placeholder="County / Location" required><br><br>
+<input type="text" id="schoolType" placeholder="Primary, Secondary or College" required><br><br>
+<input type="tel" id="schoolPhone" placeholder="School Phone Number" required><br><br>
+<button type="submit">Register School</button>
+</form>
+
+<h3>Registered Schools</h3>
+<div id="schoolList">No schools registered yet.</div>
 </div>
 <div class="module"><h3>👨‍🎓 Students</h3><p>Admissions and student records</p></div>
 <div class="module"><h3>💰 Finance</h3><p>Fees, payments and balances</p></div>
@@ -120,12 +134,7 @@ footer {
       <button type="submit">Register School</button>
     </form>
   </div>
-
-  <div class="welcome">
-    <h2>Registered Schools</h2>
-    <div id="schoolList">No schools registered yet.</div>
-  </div>
-</section>
+  
 <footer>
 <p>Kenya Management Hub © 2026</p>
 </footer>
