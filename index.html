@@ -118,21 +118,6 @@ footer {
 </div>
 </div>
 
-    <form id="schoolForm">
-      <input type="text" id="schoolName" placeholder="School Name" required>
-      <br><br>
-      <input type="text" id="schoolCode" placeholder="School Code" required>
-      <br><br>
-      <input type="text" id="schoolLocation" placeholder="County / Location" required>
-      <br><br>
-      <input type="text" id="schoolType" placeholder="Primary, Secondary or College" required>
-      <br><br>
-      <input type="tel" id="schoolPhone" placeholder="School Phone Number" required>
-      <br><br>
-      <button type="submit">Register School</button>
-    </form>
-  </div>
-  
 <footer>
 <p>Kenya Management Hub © 2026</p>
 </footer>
@@ -141,8 +126,10 @@ footer {
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
   import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
  import {
-getFirestore,
-   
+  getFirestore,
+  collection,
+  addDoc,
+  getDocs
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
   // TODO: Add SDKs for Firebase products that you want to use
   // https://firebase.google.com/docs/web/setup#available-libraries
@@ -163,10 +150,7 @@ getFirestore,
   const app = initializeApp(firebaseConfig);
   const analytics = getAnalytics(app);
   const db = getFirestore(app);
-  import {
-  collection,
-  addDoc,
-  getDocs
+
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const schoolForm = document.getElementById("schoolForm");
