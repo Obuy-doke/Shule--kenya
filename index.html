@@ -100,7 +100,29 @@ footer {
 <div class="module"><h3>👩‍🏫 Teachers</h3><p>Staff and attendance records</p></div>
 </div>
 </div>
+<section id="school-registration" class="container">
+  <div class="welcome">
+    <h2>Register Your School</h2>
+    <form id="schoolForm">
+      <input type="text" id="schoolName" placeholder="School Name" required>
+      <br><br>
+      <input type="text" id="schoolCode" placeholder="School Code" required>
+      <br><br>
+      <input type="text" id="schoolLocation" placeholder="County / Location" required>
+      <br><br>
+      <input type="text" id="schoolType" placeholder="Primary, Secondary or College" required>
+      <br><br>
+      <input type="tel" id="schoolPhone" placeholder="School Phone Number" required>
+      <br><br>
+      <button type="submit">Register School</button>
+    </form>
+  </div>
 
+  <div class="welcome">
+    <h2>Registered Schools</h2>
+    <div id="schoolList">No schools registered yet.</div>
+  </div>
+</section>
 <footer>
 <p>Kenya Management Hub © 2026</p>
 </footer>
