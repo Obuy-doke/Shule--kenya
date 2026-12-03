@@ -306,6 +306,18 @@ alert("Record saved successfully!");
 
 displayHubRecords();
 </script>
+  <script>
+function openHubSection(sectionId) {
+  document.getElementById("calculator").style.display = "none";
+  document.getElementById("records").style.display = "none";
+
+  document.getElementById(sectionId).style.display = "block";
+
+  document.getElementById(sectionId).scrollIntoView({
+    behavior: "smooth"
+  });
+}
+  </script>
 </body>
   </html>
                                                                       
