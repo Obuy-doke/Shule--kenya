@@ -239,7 +239,30 @@ loadSchools();
 <button onclick="calculate()">Calculate</button>
 
 <h3 id="result">Result: </h3>
+function calculateProfit() {
+  let sales = Number(document.getElementById("totalSales").value);
+  let expenses = Number(document.getElementById("totalExpenses").value);
 
+  if (sales < 0 || expenses < 0 ||
+      document.getElementById("totalSales").value === "" ||
+      document.getElementById("totalExpenses").value === "") {
+    alert("Please enter valid sales and expenses.");
+    return;
+  }
+
+  let profit = sales - expenses;
+
+  if (profit > 0) {
+    document.getElementById("profitResult").innerText =
+      "Net Profit: KSh " + profit;
+  } else if (profit < 0) {
+    document.getElementById("profitResult").innerText =
+      "Net Loss: KSh " + Math.abs(profit);
+  } else {
+    document.getElementById("profitResult").innerText =
+      "Break-even: KSh 0";
+  }
+}
 <script>
 function calculate() {
 let a = Number(document.getElementById("num1").value);
