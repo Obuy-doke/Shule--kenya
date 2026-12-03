@@ -207,6 +207,15 @@ loadSchools();
   </script>
   <section id="calculator" style="background:white;padding:20px;margin:20px;border-radius:12px;display:none;">
 <h2>School & Business Calculator</h2>
+    <h3>School Fees Calculator</h3>
+
+<input type="number" id="totalFees" placeholder="Total fees required">
+
+<input type="number" id="feesPaid" placeholder="Amount paid">
+
+<button onclick="calculateFees()">Calculate Balance</button>
+
+<h3 id="feesResult">Outstanding Balance: KSh 0</h3>
 
 <input type="number" id="num1" placeholder="Enter first number">
 <select id="operation">
