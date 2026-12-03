@@ -245,6 +245,20 @@ if (op === "/") result = b !== 0 ? a / b : "Cannot divide by zero";
 
 document.getElementById("result").innerText = "Result: " + result;
 }
+  function calculateFees() {
+  let total = Number(document.getElementById("totalFees").value);
+  let paid = Number(document.getElementById("feesPaid").value);
+
+  if (total <= 0 || paid < 0 || paid > total) {
+    alert("Please enter valid fees and payment amounts.");
+    return;
+  }
+
+  let balance = total - paid;
+
+  document.getElementById("feesResult").innerText =
+    "Outstanding Balance: KSh " + balance;
+  }
 </script>
   </section>
   <section id="records" style="background:white;padding:20px;margin:20px;border-radius:12px;display:none;">
