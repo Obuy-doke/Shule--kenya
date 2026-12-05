@@ -127,6 +127,7 @@ footer {
 </div>
 
 <script>
+<script>
 function getSchoolReport() {
   const schools = document.getElementById("schoolList").innerText;
 
@@ -135,68 +136,40 @@ function getSchoolReport() {
     + "\n\nDate: " + new Date().toLocaleDateString();
 }
 
-
 function printSchoolReport() {
   const report = getSchoolReport();
+  const w = window.open("", "_blank");
 
-  const printArea = document.createElement("div");
-  printArea.id = "schoolPrintArea";
-  printArea.style.padding = "20px";
-  printArea.style.background = "white";
-  printArea.style.color = "black";
-  printArea.innerText = report;
+  if (!w) {
+    alert("Please allow pop-ups to print.");
+    return;
+  }
 
-  document.body.appendChild(printArea);
-  window.print();
-  printArea.remove();
+  w.document.write("<html><body><pre></pre></body></html>");
+  w.document.querySelector("pre").textContent = report;
+  w.document.close();
+  w.print();
 }
-
 
 function downloadSchoolReport() {
-  const { jsPDF } = window.jspdf;
-  const doc = new jsPDF();
+  if (!window.jspdf) {
+    alert("PDF library not loaded. Please check your internet connection.");
+    return;
+  }
 
+  const doc = new window.jspdf.jsPDF();
   const report = getSchoolReport();
 
-  doc.setFontSize(18);
-  doc.text("KENYA MANAGEMENT HUB", 20, 20);
-
-  doc.setFontSize(14);
-  doc.text("School Registration Report", 20, 32);
-
-  doc.setFontSize(11);
-
-  const lines = doc.splitTextToSize(report, 170);
-  doc.text(lines, 20, 45);
-
+  doc.text(doc.splitTextToSize(report, 170), 20, 20);
   doc.save("Kenya-Management-Hub-School-Report.pdf");
 }
-  
-  
-  const report = getSchoolReport();
-
-  const blob = new Blob([report], {
-    type: "text/plain;charset=utf-8"
-  });
-
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(blob);
-  link.download = "Kenya-Management-Hub-School-Report.txt";
-  link.click();
-
-  URL.revokeObjectURL(link.href);
-}
-  
-}
-
 
 function shareSchoolReport() {
   const report = getSchoolReport();
-  const whatsappLink =
+  window.location.href =
     "https://wa.me/?text=" + encodeURIComponent(report);
-
-  window.location.href = whatsappLink;
 }
+</script>
 
     </script>
   
