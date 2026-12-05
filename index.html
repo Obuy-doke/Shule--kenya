@@ -56,6 +56,19 @@ table{width:100%;border-collapse:collapse;margin-top:12px;background:white}
 th,td{padding:9px;border:1px solid var(--line);text-align:left;font-size:13px}
 th{background:#edf4f0}
 .tablewrap{overflow-x:auto}
+.subject-entry{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:7px;align-items:end;margin:8px 0;padding:10px;background:#f7faf8;border:1px solid #dce8e1;border-radius:9px;min-width:0}
+.subject-entry label{margin:0;font-size:13px}
+.subject-entry input{margin-top:4px}
+.subject-summary{padding:10px;background:#eaf5ee;border-radius:8px;margin:10px 0;font-weight:600}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;align-items:start}
+.form-field{min-width:0}
+.form-field label{margin-top:7px}
+.form-field input,.form-field select,.form-field textarea{margin-top:4px}
+.form-help{padding:10px 12px;background:#f1f7f3;border-left:4px solid var(--green2);border-radius:7px;margin:10px 0;color:#405447;font-size:13px}
+#academicSubjectSection{grid-column:1/-1}
+#recordsTable{overflow-x:auto}
+@media(max-width:600px){.form-grid{grid-template-columns:1fr}.subject-entry{grid-template-columns:1fr 1fr}.subject-entry label:first-child{grid-column:1/-1}.subject-entry button{grid-column:1/-1}}
+
 .status{padding:11px;border-radius:8px;background:#edf4f0;margin:10px 0;white-space:pre-wrap}
 .topline{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
 .section-title{color:var(--green);margin-top:22px}
@@ -187,6 +200,7 @@ footer{text-align:center;color:var(--muted);padding:24px}
   <div>
    <h2 id="moduleTitle"></h2>
    <p id="moduleDescription" class="small"></p>
+   <p class="form-help">Fill in the information below, then press <b>Save</b>. You can find saved information underneath to view, edit or remove it.</p>
   </div>
   <button class="secondary" onclick="backToCategory()">Back to sections</button>
  </div>
@@ -194,34 +208,34 @@ footer{text-align:center;color:var(--muted);padding:24px}
  <form id="recordForm">
   <div id="formFields"></div>
   <div class="actions">
-   <button type="submit" id="saveRecordButton">Save record</button>
+   <button type="submit" id="saveRecordButton">Save</button>
    <button type="reset" class="secondary">Clear form</button>
    <button type="button" class="secondary hidden" id="cancelEditButton" onclick="cancelEdit()">Cancel edit</button>
   </div>
  </form>
 
  <section id="moduleExcelPanel" class="panel hidden" style="background:#f7faf8;margin:14px 0">
-  <h3>Excel tools for this section</h3>
-  <p class="small">Open Microsoft Excel, import an existing workbook into the currently selected section, or download these saved records as an Excel workbook. Importing copies the selected worksheet rows into Kenya Management Hub; it does not create a live connection to the original workbook.</p>
+  <h3>Use an Excel file</h3>
+  <p class="small">Upload information from an Excel file, or download the information saved here as an Excel file. Uploading copies the information into the Hub; it does not keep the original workbook live-linked.</p>
   <div class="actions">
    <button type="button" onclick="openExcelOnline()">Open Excel</button>
-   <button type="button" class="secondary" onclick="document.getElementById('moduleExcelFile').click()">Choose Excel workbook</button>
-   <button type="button" class="secondary" onclick="exportModuleExcel()">Download this section in Excel</button>
+   <button type="button" class="secondary" onclick="document.getElementById('moduleExcelFile').click()">Upload Excel file</button>
+   <button type="button" class="secondary" onclick="exportModuleExcel()">Download saved information</button>
   </div>
   <input id="moduleExcelFile" type="file" accept=".xlsx,.xls,.xlsm" class="hidden">
   <div id="moduleExcelSetup" class="hidden">
    <label>Worksheet</label><select id="moduleExcelSheet"></select>
-   <label>Header row number</label><input id="moduleExcelHeaderRow" type="number" min="1" value="1">
-   <button type="button" onclick="prepareModuleExcel()">Match Excel columns</button>
+   <label>Which row has the column headings?</label><input id="moduleExcelHeaderRow" type="number" min="1" value="1">
+   <button type="button" onclick="prepareModuleExcel()">Continue</button>
    <div id="moduleExcelMapping" class="formgrid"></div>
-   <div class="actions"><button type="button" onclick="previewModuleExcel()">Preview import</button><button type="button" id="saveModuleExcelButton" class="hidden" onclick="saveModuleExcel()">Save imported records</button></div>
+   <div class="actions"><button type="button" onclick="previewModuleExcel()">Check before saving</button><button type="button" id="saveModuleExcelButton" class="hidden" onclick="saveModuleExcel()">Save in the Hub</button></div>
    <div id="moduleExcelPreview" class="tablewrap"></div>
   </div>
   <p id="moduleExcelMessage" class="status">Choose a workbook to import records into this section.</p>
  </section>
 
  <div class="topline">
-  <h3>Saved records</h3>
+  <h3>Saved information</h3>
   <span id="recordCount" class="small"></span>
  </div>
  <div id="timetableTools" class="panel hidden" style="margin:14px 0;background:#f7faf8">
@@ -234,7 +248,7 @@ footer{text-align:center;color:var(--muted);padding:24px}
   </div>
   <div class="grid">
    <div id="teacherFilterWrap" class="hidden"><label>Select teacher</label><select id="timetableTeacherFilter"><option value="">Select teacher</option></select></div>
-   <div id="classFilterWrap" class="hidden"><label>Class / Grade / Form</label><select id="timetableClassFilter"><option value="">Select class</option></select></div>
+   <div id="classFilterWrap" class="hidden"><label>Class or grade</label><select id="timetableClassFilter"><option value="">Select class</option></select></div>
    <div id="streamFilterWrap" class="hidden"><label>Stream (optional)</label><select id="timetableStreamFilter"><option value="">All streams</option></select></div>
   </div>
   <div id="timetableSummary" class="statgrid"></div>
@@ -267,7 +281,7 @@ footer{text-align:center;color:var(--muted);padding:24px}
 
  <h3 class="section-title">1. Set fees for a class</h3>
  <form id="feeStructureForm">
-  <label>Class / Grade / Form</label>
+  <label>Class or grade</label>
   <input id="feeClass" required placeholder="For example Grade 4 or Form 2">
   <label>School year</label>
   <input id="feeYear" type="number" required>
@@ -457,22 +471,22 @@ footer{text-align:center;color:var(--muted);padding:24px}
 <section id="excelView" class="panel hidden">
  <div class="topline">
   <div>
-   <h2>Excel Examination Results Import</h2>
-   <p class="small">Import existing primary or secondary examination results.</p>
+   <h2>Upload Results from Excel</h2>
+   <p class="small">Bring the marks you already have in Excel into the Hub. You do not need to type them again.</p>
   </div>
   <button class="secondary" onclick="backToAcademics()">Back</button>
  </div>
 
- <div class="status small">You can open the Excel application if it is installed, or choose an existing workbook below to import its results into the Hub.</div>
+ <div class="status small">Step 1: Choose the Excel file that contains the learners’ examination marks. Your original Excel file will not be changed.</div>
  <div class="actions">
   <button type="button" onclick="launchExcelApp()">Open Excel app</button>
-  <button type="button" class="secondary" onclick="document.getElementById('excelFile').click()">Choose Excel workbook</button>
+  <button type="button" class="secondary" onclick="document.getElementById('excelFile').click()">Upload Excel file</button>
  </div>
- <label>Upload Excel workbook (.xlsx or .xls)</label>
+ <label>Step 1 – Choose your Excel file</label>
  <input id="excelFile" type="file" accept=".xlsx,.xls">
- <label>School name</label>
+ <label>Step 2 – School name</label>
  <input id="excelSchool" placeholder="Enter school name">
- <label>Class / Grade / Form</label>
+ <label>Class or grade</label>
  <input id="excelClass" placeholder="For example Grade 4 or Form 2">
  <label>Examination name</label>
  <input id="excelExam" placeholder="For example End Term Examination">
@@ -484,29 +498,32 @@ footer{text-align:center;color:var(--muted);padding:24px}
  </select>
  <label>Year</label>
  <input id="excelYear" type="number" placeholder="2026">
- <label>Worksheet in the workbook</label>
+ <label>Step 3 – Choose the sheet with the marks</label>
  <select id="sheetSelect"><option value="">Upload a workbook first</option></select>
- <label>Header row number</label>
+ <label>Which row has the column headings?</label>
  <input id="headerRow" type="number" min="1" value="1">
- <p class="small">Choose the row containing the column headings.</p>
- <button onclick="prepareExcel(event)">Read worksheet and prepare columns</button>
+ <p class="small">Usually this is row 1. Change it only if your headings are on another row.</p>
+ <button onclick="prepareExcel(event)">Continue</button>
 
  <div id="mappingArea" class="hidden">
-  <h3 class="section-title">Match your Excel columns</h3>
+  <h3 class="section-title">Step 4 – Tell the Hub which columns to use</h3>
   <label>Pupil / Student name column</label>
   <select id="nameColumn"></select>
   <label>Admission / Index / Pupil number column (optional)</label>
   <select id="numberColumn"></select>
-  <h3 class="section-title">Select subject mark columns</h3>
-  <p class="small">Select actual subject marks only. Do not select total, position or school code.</p>
+  <h3 class="section-title">Choose the subject columns</h3>
+  <p class="small">Tick each column that contains marks for a subject. Do not tick totals or positions.</p>
+  <label>Maximum marks for each selected subject</label>
+  <input id="excelDefaultTotal" type="number" min="1" step="0.01" value="100">
+  <p class="small">If your subjects have different maximum marks, set them individually after importing by editing the learner’s result in Academics.</p>
   <div id="subjectColumns" class="checklist"></div>
   <div class="actions">
-   <button onclick="previewExcel(event)">Preview results</button>
+   <button onclick="previewExcel(event)">Check results before saving</button>
   </div>
  </div>
  <div id="excelPreview" class="tablewrap"></div>
  <div class="actions">
-  <button id="saveExcelButton" class="hidden" onclick="saveExcelResults(event)">Save imported results online</button>
+  <button id="saveExcelButton" class="hidden" onclick="saveExcelResults(event)">Save results in the Hub</button>
  </div>
  <div id="excelMessage" class="status">Your original Excel file will not be changed.</div>
 </section>
@@ -568,7 +585,7 @@ import{
 }from'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import{
  getFirestore,collection,addDoc,getDocs,query,orderBy,
- serverTimestamp,doc,updateDoc,deleteDoc,writeBatch
+ serverTimestamp,doc,updateDoc,deleteDoc,writeBatch,setDoc
 }from'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
 const firebaseConfig={
@@ -644,9 +661,9 @@ const modules={
   fields:['Teacher full name','Day','Lesson / Period number (1-12)','Start time','End time','Class / Grade / Form','Stream','Subject / Learning area','Activity type (Lesson / Break / Lunch / Games)','Room / Venue','Term','Year','Notes']
  },
  academics:{
-  title:'Academic Records & Examination Results',
-  desc:'Save and manage examination results.',
-  fields:['Student name','Admission / index number','Class / Grade / Form','Subject marks','Total marks','Average marks','Examination','Term','Year','School name']
+  title:'Examination Results',
+  desc:'Enter marks, upload an existing Excel results sheet, and prepare learner reports.',
+  fields:['Student name','Admission / index number','Class / Grade / Form','Subject-wise marks','Total possible marks','Marks obtained','Percentage','Examination','Term','Year','School name']
  },
  businessDetails:{
   title:'Business Registration & Details',
@@ -876,9 +893,9 @@ window.openModule=async id=>{
  $('moduleView').classList.remove('hidden');
  $('moduleTitle').textContent=modules[id].title;
  $('moduleDescription').textContent=modules[id].desc;
- $('formFields').innerHTML='';
+ $('formFields').innerHTML='<div id="simpleFormGrid" class="form-grid"></div>';
  $('timetableTools').classList.toggle('hidden',id!=='timetables');
- $('moduleExcelPanel').classList.toggle('hidden',id==='timetables');
+ $('moduleExcelPanel').classList.toggle('hidden',id==='timetables'||id==='academics');
  $('moduleExcelSetup').classList.add('hidden');
  $('moduleExcelPreview').innerHTML='';
  $('moduleExcelMessage').textContent='Choose a workbook to import records into this section.';
@@ -886,6 +903,9 @@ window.openModule=async id=>{
  moduleWorkbook=null;moduleExcelPrepared=[];
 
  modules[id].fields.forEach((field,i)=>{
+  if(id==='academics'&&i===3)return;
+  const wrap=document.createElement('div');
+  wrap.className='form-field';
   const label=document.createElement('label');
   label.textContent=field;
   let input;
@@ -904,15 +924,47 @@ window.openModule=async id=>{
    if(/email/i.test(field))input.type='email';
   }
   input.name='f'+i;
-  input.required=!/photo|notes|room|venue|term|year/i.test(field);
-  $('formFields').append(label,input);
+  if(id==='academics'&&[4,5,6].includes(i)){input.readOnly=true;input.placeholder='Calculated automatically from subject marks';}
+  // Keep forms welcoming: only the first identifying field is compulsory.
+  input.required=(i===0);
+  wrap.append(label,input);
+  $('simpleFormGrid').append(wrap);
  });
+ if(id==='academics'){
+  const subjectSection=document.createElement('section');
+  subjectSection.id='academicSubjectSection';
+  subjectSection.className='panel';
+  subjectSection.style.cssText='margin:12px 0;background:#fbfdfb';
+  subjectSection.innerHTML='<h3>Enter marks for each subject</h3><p class="form-help">For every subject, enter the maximum marks and the learner’s marks. The Hub works out the total and percentage for you.</p><div class="actions"><button type="button" class="secondary" onclick="openExcel()">Upload results from Excel</button></div><div id="academicSubjectRows"></div><button type="button" class="secondary" id="addAcademicSubject">+ Add another subject</button><div id="academicMarksSummary" class="subject-summary">Total: 0 / 0 | Percentage: 0%</div>';
+  $('formFields').append(subjectSection);
+  $('addAcademicSubject').onclick=()=>addAcademicSubjectRow();
+  addAcademicSubjectRow();
+ }
  $('recordForm').reset();
+ if(id==='academics')updateAcademicMarksSummary();
  $('cancelEditButton').classList.add('hidden');
- $('saveRecordButton').textContent='Save record';
+ $('saveRecordButton').textContent='Save';
  await loadRecords(id);
  window.scrollTo(0,0);
 };
+
+function addAcademicSubjectRow(subject='',total='',obtained=''){
+ const host=$('academicSubjectRows');if(!host)return;
+ const row=document.createElement('div');row.className='subject-entry';
+ const make=(label,placeholder,value,type)=>{const wrap=document.createElement('label');wrap.textContent=label;const input=document.createElement('input');input.type=type;input.placeholder=placeholder;input.value=value??'';if(type==='number'){input.min='0';input.step='0.01';}input.required=true;input.addEventListener('input',updateAcademicMarksSummary);wrap.appendChild(input);row.appendChild(wrap);return input;};
+ make('Subject','e.g. Mathematics',subject,'text');
+ make('Total marks','e.g. 100',total,'number');
+ make('Marks obtained','e.g. 78',obtained,'number');
+ const remove=document.createElement('button');remove.type='button';remove.className='danger';remove.textContent='Remove subject';remove.onclick=()=>{row.remove();if(!host.children.length)addAcademicSubjectRow();updateAcademicMarksSummary();};row.appendChild(remove);host.appendChild(row);updateAcademicMarksSummary();
+}
+function getAcademicSubjectRows(){
+ return [...document.querySelectorAll('#academicSubjectRows .subject-entry')].map(row=>{const inputs=row.querySelectorAll('input');return {subject:inputs[0].value.trim(),total:Number(inputs[1].value),obtained:Number(inputs[2].value)};}).filter(x=>x.subject||x.total||x.obtained);
+}
+function updateAcademicMarksSummary(){
+ const rows=getAcademicSubjectRows();const total=rows.reduce((a,x)=>a+(Number.isFinite(x.total)?x.total:0),0);const obtained=rows.reduce((a,x)=>a+(Number.isFinite(x.obtained)?x.obtained:0),0);const pct=total>0?(obtained/total*100):0;
+ const box=$('academicMarksSummary');if(box)box.textContent='Total marks obtained: '+obtained.toFixed(2).replace(/\.00$/,'')+' / '+total.toFixed(2).replace(/\.00$/,'')+' | Percentage: '+pct.toFixed(2)+'%';
+ return {total,obtained,percentage:pct,rows};
+}
 
 function compressProfilePhoto(file){
  return new Promise((resolve,reject)=>{
@@ -944,6 +996,7 @@ $('recordForm').addEventListener('submit',async e=>{
  const values=[];
  for(let i=0;i<modules[currentModule].fields.length;i++){
   const field=modules[currentModule].fields[i];
+  if(currentModule==='academics'&&i===3){values[i]='';continue;}
   const input=$('formFields').querySelector('[name="f'+i+'"]');
   if(/photo/i.test(field)){
    const file=input.files&&input.files[0];
@@ -955,6 +1008,12 @@ $('recordForm').addEventListener('submit',async e=>{
     values[i]=oldIndex>=0?(currentRows[oldIndex][i]||''):'';
    }else values[i]='';
   }else values[i]=input.value.trim();
+ }
+ if(currentModule==='academics'){
+  const summary=updateAcademicMarksSummary();
+  if(!summary.rows.length){alert('Add at least one subject and enter its marks.');return;}
+  if(summary.rows.some(x=>!x.subject||!Number.isFinite(x.total)||!Number.isFinite(x.obtained)||x.total<=0||x.obtained<0||x.obtained>x.total)){alert('Check each subject: enter a subject name, a total greater than zero, and marks obtained between zero and the total.');return;}
+  values[3]=JSON.stringify(summary.rows);values[4]=String(summary.total);values[5]=String(summary.obtained);values[6]=summary.percentage.toFixed(2);
  }
  if(values.some((v,i)=>!v&&!/photo|notes|room|venue|term|year/i.test(modules[currentModule].fields[i]))){alert('Please complete all required fields.');return;}
  if(currentModule==='timetables'&&(values[8]||'Lesson')==='Lesson'){
@@ -976,9 +1035,10 @@ $('recordForm').addEventListener('submit',async e=>{
   }
   await logActivity(editingId?'Updated record':'Added record',modules[currentModule].title+' in '+(currentCategory||'platform'));
   $('recordForm').reset();
+  if(currentModule==='academics'){const host=$('academicSubjectRows');if(host){host.innerHTML='';addAcademicSubjectRow();}}
   editingId=null;
   $('cancelEditButton').classList.add('hidden');
-  $('saveRecordButton').textContent='Save record';
+  $('saveRecordButton').textContent='Save';
   await loadRecords(currentModule);
   alert('Record saved successfully.');
  }catch(err){alert('Could not save record: '+friendlyError(err));}
@@ -1120,7 +1180,7 @@ window.addTimetableCell=(day,period)=>{
  put(1,day);put(2,String(period));put(8,'Lesson');
  if(timetableActiveView==='teacher')put(0,$('timetableTeacherFilter').value);
  if(timetableActiveView==='class'){put(5,$('timetableClassFilter').value);put(6,$('timetableStreamFilter').value);}
- $('cancelEditButton').classList.add('hidden');$('saveRecordButton').textContent='Save record';
+ $('cancelEditButton').classList.add('hidden');$('saveRecordButton').textContent='Save';
  $('formFields').scrollIntoView({behavior:'smooth',block:'center'});
  const first=$('formFields').querySelector('[name="f0"]');if(first&&!first.value)first.focus();
 };
@@ -1130,7 +1190,7 @@ window.addTimetableActivity=(day,label)=>{
  put(1,day);put(8,label==='Break'?'Break':label==='Lunch'?'Lunch':label==='Games'?'Games':'Assembly');
  if(timetableActiveView==='teacher')put(0,$('timetableTeacherFilter').value);
  if(timetableActiveView==='class'){put(5,$('timetableClassFilter').value);put(6,$('timetableStreamFilter').value);}
- $('cancelEditButton').classList.add('hidden');$('saveRecordButton').textContent='Save record';
+ $('cancelEditButton').classList.add('hidden');$('saveRecordButton').textContent='Save';
  $('formFields').scrollIntoView({behavior:'smooth',block:'center'});
 };
 
@@ -1183,12 +1243,14 @@ function renderRecords(){
     img.src=row[j];img.alt=(row[0]||'Profile')+' photo';
     img.onerror=()=>{td.textContent='Photo unavailable';};
     td.appendChild(img);
+   }else if(currentModule==='academics'&&j===3){
+    try{const subjects=JSON.parse(row[j]||'[]');td.textContent=Array.isArray(subjects)?subjects.map(x=>x.subject+': '+x.obtained+'/'+x.total).join(' | '):(row[j]||'');}catch(e){td.textContent=row[j]||'';}
    }else td.textContent=row[j]||'';
    tr.appendChild(td);
   });
   const action=document.createElement('td');
   const edit=document.createElement('button');edit.textContent='Edit';edit.onclick=()=>editRecord(index);
-  const del=document.createElement('button');del.textContent='Delete';del.className='danger';del.style.marginLeft='5px';del.onclick=()=>deleteRecord(index);
+  const del=document.createElement('button');del.textContent='Remove';del.className='danger';del.style.marginLeft='5px';del.onclick=()=>deleteRecord(index);
   action.append(edit,del);tr.appendChild(action);body.appendChild(tr);
  });
  table.appendChild(body);$('recordsTable').replaceChildren(table);
@@ -1199,6 +1261,12 @@ $('filterStudentName').addEventListener('input',renderRecords);
 
 window.editRecord=index=>{
  const row=currentRows[index];
+ if(currentModule==='academics'){
+  modules[currentModule].fields.forEach((f,i)=>{if(i===3)return;const input=$('formFields').querySelector('[name="f'+i+'"]');if(input)input.value=row[i]||'';});
+  const host=$('academicSubjectRows');host.innerHTML='';let subjects=[];try{subjects=JSON.parse(row[3]||'[]');}catch(e){}
+  if(Array.isArray(subjects)&&subjects.length)subjects.forEach(x=>addAcademicSubjectRow(x.subject,x.total,x.obtained));else addAcademicSubjectRow();
+  updateAcademicMarksSummary();editingId=currentDocs[index];$('cancelEditButton').classList.remove('hidden');$('saveRecordButton').textContent='Save changes';window.scrollTo(0,0);return;
+ }
  modules[currentModule].fields.forEach((f,i)=>{
   const input=$('formFields').querySelector('[name="f'+i+'"]');
   if(/photo/i.test(f)){
@@ -1208,19 +1276,20 @@ window.editRecord=index=>{
  });
  editingId=currentDocs[index];
  $('cancelEditButton').classList.remove('hidden');
- $('saveRecordButton').textContent='Update record';
+ $('saveRecordButton').textContent='Save changes';
  window.scrollTo(0,0);
 };
 
 window.cancelEdit=()=>{
  editingId=null;
  $('recordForm').reset();
+ if(currentModule==='academics'){const host=$('academicSubjectRows');if(host){host.innerHTML='';addAcademicSubjectRow();}}
  $('cancelEditButton').classList.add('hidden');
- $('saveRecordButton').textContent='Save record';
+ $('saveRecordButton').textContent='Save';
 };
 
 window.deleteRecord=async index=>{
- if(!confirm('Delete this record permanently?'))return;
+ if(!confirm('Remove this saved item? This cannot be undone.'))return;
  try{
   await deleteDoc(doc(db,'users',currentUser.uid,'records',currentDocs[index]));
   await loadRecords(currentModule);
@@ -1234,7 +1303,7 @@ function reportText(){
  if(!currentRows.length)s+='No records saved.\n';
  currentRows.forEach((r,i)=>{
   s+='Record '+(i+1)+'\n';
-  modules[currentModule].fields.forEach((f,j)=>s+=f+': '+(r[j]||'')+'\n');
+  modules[currentModule].fields.forEach((f,j)=>{let value=r[j]||'';if(currentModule==='academics'&&j===3){try{const a=JSON.parse(value);if(Array.isArray(a))value=a.map(x=>x.subject+': '+x.obtained+'/'+x.total).join(', ');}catch(e){}}s+=f+': '+value+'\n';});
   s+='\n';
  });
  return s+'Generated: '+new Date().toLocaleString();
@@ -1422,7 +1491,7 @@ async function loadFeeStructures(){
    const tr=document.createElement('tr');
    [f.className,f.year,f.term,money(f.amount)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});
    const td=document.createElement('td');
-   const del=document.createElement('button');del.className='danger';del.textContent='Delete';
+   const del=document.createElement('button');del.className='danger';del.textContent='Remove';
    del.onclick=async()=>{
     if(!confirm('Delete this fee structure?'))return;
     await deleteDoc(doc(db,'users',currentUser.uid,'records',f.id));
@@ -1663,7 +1732,7 @@ function renderExpenseTable(rows){
    expenseEditingId=r.id;$('expenseCancelButton').classList.remove('hidden');
    $('expenseSaveButton').textContent='Update expense';window.scrollTo(0,0);
   };
-  const del=document.createElement('button');del.textContent='Delete';del.className='danger';del.style.marginLeft='5px';
+  const del=document.createElement('button');del.textContent='Remove';del.className='danger';del.style.marginLeft='5px';
   del.onclick=async()=>{
    if(!confirm('Delete this expense?'))return;
    await deleteDoc(doc(db,'users',currentUser.uid,'records',r.id));await loadExpenses();
@@ -1842,9 +1911,9 @@ window.launchExcelApp=()=>{
  try{
   window.location.href='ms-excel:';
   setTimeout(()=>{
-   $('excelMessage').textContent='If Excel opened, you can work in the app. To import an existing workbook into Kenya Management Hub, return here and use Choose Excel workbook. Opening Excel alone does not automatically transfer a local file.';
+   $('excelMessage').textContent='If Excel opened, you can work in the app. To import an existing workbook into Kenya Management Hub, return here and use Upload Excel file. Opening Excel alone does not automatically transfer a local file.';
   },1200);
- }catch(e){$('excelMessage').textContent='Excel could not be launched from this browser. Use Choose Excel workbook to import your file.';}
+ }catch(e){$('excelMessage').textContent='Excel could not be launched from this browser. Use Upload Excel file to import your file.';}
 };
 
 window.openExcel=()=>{
@@ -1904,31 +1973,32 @@ window.previewExcel=event=>{
  const nameIndex=Number($('nameColumn').value);
  const numberIndex=$('numberColumn').value===''?-1:Number($('numberColumn').value);
  const subjects=[...$('subjectColumns').querySelectorAll('input:checked')].map(c=>Number(c.value));
+ const defaultTotal=Number($('excelDefaultTotal').value);
  if(!subjects.length){alert('Select at least one subject column.');return;}
+ if(!Number.isFinite(defaultTotal)||defaultTotal<=0){alert('Enter a valid maximum mark for each selected subject.');return;}
  preparedExcel=[];
  excelRows.forEach(row=>{
   const name=String(row[nameIndex]||'').trim();if(!name)return;
-  const marks={};let total=0,count=0;
+  const marks=[];let obtained=0,possible=0;
   subjects.forEach(i=>{
-   const raw=row[i];const value=Number(raw);
-   if(raw!==''&&raw!==null&&Number.isFinite(value)){
-    marks[excelHeaders[i]]=value;total+=value;count++;
-   }
+   const raw=row[i];if(raw===''||raw===null||raw===undefined)return;
+   const value=Number(raw);if(!Number.isFinite(value)||value<0||value>defaultTotal)return;
+   marks.push({subject:excelHeaders[i],total:defaultTotal,obtained:value});obtained+=value;possible+=defaultTotal;
   });
-  if(count)preparedExcel.push({name,number:numberIndex>=0?String(row[numberIndex]||''):'',marks,total,average:total/count});
+  if(marks.length)preparedExcel.push({name,number:numberIndex>=0?String(row[numberIndex]||'').trim():'',marks,obtained,possible,percentage:possible?obtained/possible*100:0});
  });
- if(!preparedExcel.length){alert('No valid pupil names and marks found.');return;}
+ if(!preparedExcel.length){alert('No valid pupil names and marks found. Check that the marks are numbers and do not exceed the selected maximum.');return;}
  const table=document.createElement('table'),head=document.createElement('tr');
- ['Student name','Admission number','Subject marks','Total','Average'].forEach(x=>{const th=document.createElement('th');th.textContent=x;head.appendChild(th);});
+ ['Student name','Admission number','Subjects and marks','Marks obtained','Out of','Percentage'].forEach(x=>{const th=document.createElement('th');th.textContent=x;head.appendChild(th);});
  const thead=document.createElement('thead');thead.appendChild(head);table.appendChild(thead);
  const body=document.createElement('tbody');
  preparedExcel.slice(0,20).forEach(p=>{
   const tr=document.createElement('tr');
-  [p.name,p.number,JSON.stringify(p.marks),p.total,p.average.toFixed(2)].forEach(x=>{const td=document.createElement('td');td.textContent=x;tr.appendChild(td);});
+  [p.name,p.number,p.marks.map(x=>x.subject+': '+x.obtained+'/'+x.total).join(' | '),p.obtained,p.possible,p.percentage.toFixed(2)+'%'].forEach(x=>{const td=document.createElement('td');td.textContent=x;tr.appendChild(td);});
   body.appendChild(tr);
  });
  table.appendChild(body);$('excelPreview').replaceChildren(table);
- $('excelMessage').textContent=preparedExcel.length+' pupil records prepared. Preview shows up to 20.';
+ $('excelMessage').textContent=preparedExcel.length+' learner result rows prepared. Matching existing results will be updated; new learners will be added. Preview shows up to 20.';
  $('saveExcelButton').classList.remove('hidden');
 };
 
@@ -1938,23 +2008,47 @@ window.saveExcelResults=async event=>{
  const school=$('excelSchool').value.trim(),className=$('excelClass').value.trim();
  const exam=$('excelExam').value.trim(),term=$('excelTerm').value,year=$('excelYear').value.trim();
  if(!school||!className||!exam||!term||!year){alert('Complete the school, class, exam, term and year fields.');return;}
- const button=$('saveExcelButton');button.disabled=true;let saved=0;
+ const button=$('saveExcelButton');button.disabled=true;let added=0,updated=0,skipped=0;
+ const norm=v=>String(v??'').trim().toLowerCase().replace(/\s+/g,' ');
  try{
+  // Read current academic records once, then match on admission number where available.
+  const all=await getAllRecords();
+  const existing=all.filter(r=>r.module==='academics'&&r.category==='schools');
+  const index=new Map();
+  const makeKey=(values)=>{
+   const admission=norm(values[1]);
+   const learner=admission||norm(values[0]);
+   // Support both the current 11-field Academics layout and older 10-field Excel imports.
+   const legacy=values.length===10;
+   const exam=values[legacy?6:7],term=values[legacy?7:8],year=values[legacy?8:9],schoolName=values[legacy?9:10];
+   return [learner,norm(values[2]),norm(exam),norm(term),norm(year),norm(schoolName)].join('|');
+  };
+  existing.forEach(r=>{const k=makeKey(r.values||[]);if(k&&!index.has(k))index.set(k,r);});
+  const seen=new Set();
   for(const p of preparedExcel){
-   const subjectText=Object.entries(p.marks).map(([s,m])=>s+': '+m).join(', ');
-   const values=[p.name,p.number,className,subjectText,String(p.total),p.average.toFixed(2),exam,term,year,school];
-   await addDoc(recordsRef(),{
-    module:'academics',category:'schools',importedFromExcel:true,
-    values,createdAt:serverTimestamp()
-   });
-   saved++;
+   const subjects=p.marks;
+   const values=[p.name,p.number,className,JSON.stringify(subjects),String(p.possible),String(p.obtained),p.percentage.toFixed(2),exam,term,year,school];
+   const key=makeKey(values);
+   if(seen.has(key)){skipped++;continue;}
+   seen.add(key);
+   const match=index.get(key);
+   if(match){
+    await updateDoc(doc(db,'users',currentUser.uid,'records',match.id),{values,importedFromExcel:true,updatedAt:serverTimestamp()});
+    updated++;
+   }else{
+    const ref=doc(recordsRef());
+    await setDoc(ref,{module:'academics',category:'schools',values,importedFromExcel:true,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+    const record={id:ref.id,module:'academics',category:'schools',values};index.set(key,record);added++;
+   }
   }
-  $('excelMessage').textContent='Successfully saved '+saved+' pupil result records online.';
+  await logActivity('Imported / updated Excel examination results','Added '+added+' new learner results and updated '+updated+' existing results for '+exam+' ('+className+'). Duplicate rows skipped: '+skipped+'.');
+  $('excelMessage').textContent='Import complete: '+added+' new results added, '+updated+' existing results updated, '+skipped+' duplicate rows skipped. You can edit or delete each result in Academics.';
   preparedExcel=[];$('saveExcelButton').classList.add('hidden');
  }catch(err){
-  $('excelMessage').textContent='Saved '+saved+' records before an error. '+friendlyError(err);
+  $('excelMessage').textContent='Import stopped. Added '+added+' and updated '+updated+' rows before the error. '+friendlyError(err);
  }finally{button.disabled=false;}
 };
+
 window.backToAcademics=()=>openCategory('schools');
 
 /* CALCULATORS */
