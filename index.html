@@ -189,19 +189,6 @@ footer{text-align:center;color:var(--muted);padding:24px}
   <button class="secondary" onclick="backToCategory()">Back to sections</button>
  </div>
 
- <div id="timetableTools" class="panel hidden" style="margin:14px 0;background:#f7faf8">
-  <h3>Weekly timetable (periods 1–12 × Monday–Friday)</h3>
-  <p class="small">Choose a teacher to see their complete week and daily lesson count, or choose a class to see the class programme.</p>
-  <div class="grid">
-   <div><label>View</label><select id="timetableViewMode"><option value="teacher">Teacher weekly workload</option><option value="class">Class weekly timetable</option></select></div>
-   <div><label>Teacher</label><select id="timetableTeacherFilter"><option value="">Select teacher</option></select></div>
-   <div><label>Class / Grade / Form</label><select id="timetableClassFilter"><option value="">Select class</option></select></div>
-   <div><label>Stream (optional)</label><select id="timetableStreamFilter"><option value="">All streams</option></select></div>
-  </div>
-  <div id="timetableSummary" class="statgrid"></div>
-  <div id="weeklyTimetable" class="tablewrap"></div>
- </div>
-
  <form id="recordForm">
   <div id="formFields"></div>
   <div class="actions">
@@ -214,6 +201,18 @@ footer{text-align:center;color:var(--muted);padding:24px}
  <div class="topline">
   <h3>Saved records</h3>
   <span id="recordCount" class="small"></span>
+ </div>
+ <div id="timetableTools" class="panel hidden" style="margin:14px 0;background:#f7faf8">
+  <h3>Weekly timetable view</h3>
+  <p class="small">Choose a teacher or class. Use + Add lesson in any empty cell, or Edit on an existing lesson to change it directly from the timetable.</p>
+  <div class="grid">
+   <div><label>View</label><select id="timetableViewMode"><option value="teacher">Teacher weekly workload</option><option value="class">Class weekly timetable</option></select></div>
+   <div><label>Teacher</label><select id="timetableTeacherFilter"><option value="">Select teacher</option></select></div>
+   <div><label>Class / Grade / Form</label><select id="timetableClassFilter"><option value="">Select class</option></select></div>
+   <div><label>Stream (optional)</label><select id="timetableStreamFilter"><option value="">All streams</option></select></div>
+  </div>
+  <div id="timetableSummary" class="statgrid"></div>
+  <div id="weeklyTimetable" class="tablewrap"></div>
  </div>
  <div id="studentFilters" class="grid hidden">
   <div><label>Filter by class / grade</label><select id="filterStudentClass"><option value="">All classes</option></select></div>
@@ -604,7 +603,7 @@ const modules={
  },
  timetables:{
   title:'Weekly School Timetable & Teacher Workload',
-  desc:'Weekly timetable: periods 1–12 are rows and Monday–Friday are columns. View each teacher’s daily and weekly lesson totals or the full class timetable. Record breaks, lunch and assembly separately.',
+  desc:'Build the full Monday-Saturday timetable. See each teacher’s lessons per day, weekly total, class, stream, subject and lesson time. Use up to 12 periods per day; record breaks and lunch separately.',
   fields:['Teacher full name','Day','Lesson / Period number (1-12)','Start time','End time','Class / Grade / Form','Stream','Subject / Learning area','Activity type (Lesson / Break / Lunch)','Room / Venue','Term','Year','Notes']
  },
  academics:{
@@ -848,7 +847,7 @@ window.openModule=async id=>{
   let input;
   if(id==='timetables'&&field==='Day'){
    input=document.createElement('select');
-   ['','Monday','Tuesday','Wednesday','Thursday','Friday'].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v||'Select day';input.appendChild(o);});
+   ['','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v||'Select day';input.appendChild(o);});
   }else if(id==='timetables'&&field.startsWith('Activity type')){
    input=document.createElement('select');
    ['Lesson','Break','Lunch','Assembly','Other'].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;input.appendChild(o);});
@@ -962,7 +961,7 @@ async function loadRecords(id){
 }
 
 function renderWeeklyTimetable(){
- const days=['Monday','Tuesday','Wednesday','Thursday','Friday'];
+ const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
  const teacherSel=$('timetableTeacherFilter'),classSel=$('timetableClassFilter'),streamSel=$('timetableStreamFilter');
  const mode=$('timetableViewMode').value;
  const fill=(sel,values,placeholder,keep=true)=>{
@@ -992,7 +991,7 @@ function renderWeeklyTimetable(){
   addStat('Total lessons this week',String(total));
  }else{
   const prompt=document.createElement('p');prompt.className='small';
-  prompt.textContent='Select a teacher or class above to display saved lessons in the weekly grid below.';
+  prompt.textContent='The timetable grid is ready. Select a teacher or class above to display saved lessons in the cells.';
   summary.appendChild(prompt);
  }
  const table=document.createElement('table');const head=document.createElement('tr');
@@ -1005,23 +1004,59 @@ function renderWeeklyTimetable(){
   const parts=[type==='Lesson'?(r[7]||'Subject not set'):type,r[3]&&r[4]?r[3]+'–'+r[4]:'',mode==='teacher'?[r[5],r[6]].filter(Boolean).join(' '):r[0],r[9]||''].filter(Boolean);
   return parts.join(' · ');
  };
- const addGridRow=(label,filter)=>{
+ const addGridRow=(label,filter,periodNumber)=>{
   const tr=document.createElement('tr');const th=document.createElement('th');th.textContent=label;tr.appendChild(th);
   days.forEach(day=>{
    const td=document.createElement('td');
-   const matches=rows.filter(r=>r[1]===day&&filter(r));
-   td.textContent=matches.length?matches.map(describe).join(' / '):'—';
+   const matches=rows.map((r,index)=>({r,index:currentRows.indexOf(r)})).filter(x=>x.r[1]===day&&filter(x.r));
+   if(matches.length){
+    matches.forEach(({r,index})=>{
+     const item=document.createElement('div');item.className='panel';item.style.padding='7px';item.style.margin='3px 0';
+     item.textContent=describe(r);
+     const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.style.marginTop='5px';
+     edit.onclick=()=>{window.editRecord(index);$('formFields').scrollIntoView({behavior:'smooth',block:'center'});};
+     item.appendChild(document.createElement('br'));item.appendChild(edit);td.appendChild(item);
+    });
+   }else if(periodNumber){
+    const add=document.createElement('button');add.type='button';add.className='secondary';add.textContent='+ Add lesson';add.style.fontSize='12px';add.onclick=()=>window.addTimetableCell(day,periodNumber);
+    td.appendChild(add);
+   }else{
+    const add=document.createElement('button');add.type='button';add.className='secondary';add.textContent='+ Add';add.style.fontSize='12px';add.onclick=()=>window.addTimetableActivity(day,label);
+    td.appendChild(add);
+   }
    tr.appendChild(td);
   });
   body.appendChild(tr);
  };
- for(let period=1;period<=12;period++)addGridRow('Period '+period,r=>(r[8]||'Lesson').toLowerCase()==='lesson'&&Number(r[2])===period);
+ for(let period=1;period<=12;period++)addGridRow('Period '+period,r=>(r[8]||'Lesson').toLowerCase()==='lesson'&&Number(r[2])===period,period);
  addGridRow('Break',r=>(r[8]||'').toLowerCase()==='break');
  addGridRow('Lunch',r=>(r[8]||'').toLowerCase()==='lunch');
  addGridRow('Assembly / Other',r=>['assembly','other'].includes((r[8]||'').toLowerCase()));
  table.appendChild(body);grid.appendChild(table);
- const note=document.createElement('p');note.className='small';note.textContent='The grid has 12 lesson rows and five weekday columns. Break, lunch and assembly/other appear in separate rows and are excluded from lesson totals. Save one record for each lesson with its period, day, teacher, class, stream and subject.';grid.appendChild(note);
+ const note=document.createElement('p');note.className='small';note.textContent='Breaks and lunch are shown in their period cells but are not included in lesson totals. Each lesson record should have its own period number, day, teacher, class, stream and subject.';grid.appendChild(note);
 }
+window.addTimetableCell=(day,period)=>{
+ $('recordForm').reset();editingId=null;
+ const put=(i,v)=>{const el=$('formFields').querySelector('[name="f'+i+'"]');if(el)el.value=v||'';};
+ put(1,day);put(2,String(period));put(8,'Lesson');
+ const mode=$('timetableViewMode').value;
+ if(mode==='teacher')put(0,$('timetableTeacherFilter').value);
+ else{put(5,$('timetableClassFilter').value);put(6,$('timetableStreamFilter').value);}
+ $('cancelEditButton').classList.add('hidden');$('saveRecordButton').textContent='Save record';
+ $('formFields').scrollIntoView({behavior:'smooth',block:'center'});
+ const first=$('formFields').querySelector('[name="f0"]');if(first&&!first.value)first.focus();
+};
+window.addTimetableActivity=(day,label)=>{
+ $('recordForm').reset();editingId=null;
+ const put=(i,v)=>{const el=$('formFields').querySelector('[name="f'+i+'"]');if(el)el.value=v||'';};
+ put(1,day);put(8,label==='Break'?'Break':label==='Lunch'?'Lunch':'Assembly');
+ const mode=$('timetableViewMode').value;
+ if(mode==='teacher')put(0,$('timetableTeacherFilter').value);
+ else{put(5,$('timetableClassFilter').value);put(6,$('timetableStreamFilter').value);}
+ $('cancelEditButton').classList.add('hidden');$('saveRecordButton').textContent='Save record';
+ $('formFields').scrollIntoView({behavior:'smooth',block:'center'});
+};
+
 ['timetableViewMode','timetableTeacherFilter','timetableClassFilter','timetableStreamFilter'].forEach(id=>$(id).addEventListener('change',renderWeeklyTimetable));
 
 function renderRecords(){
