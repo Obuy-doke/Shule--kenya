@@ -189,10 +189,15 @@ function downloadSchoolReport() {
   
 }
 
+
 function shareSchoolReport() {
   const report = getSchoolReport();
-  window.open("https://wa.me/?text=" + encodeURIComponent(report), "_blank");
+  const whatsappLink =
+    "https://wa.me/?text=" + encodeURIComponent(report);
+
+  window.location.href = whatsappLink;
 }
+
     </script>
   
 </div>
