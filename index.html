@@ -363,6 +363,53 @@ function shareHubReport() {
 
 <h3>Saved Records</h3>
 <div id="hubRecords"></div>
+    
+<div style="margin-top:15px;">
+  <button onclick="printRecordsReport()">🖨️ Print Records</button>
+  <button onclick="shareRecordsReport()">📤 Share Records</button>
+</div>
+
+<script>
+function printRecordsReport() {
+  const report = document.getElementById("hubRecords").innerHTML;
+  const w = window.open("", "_blank");
+
+  if (!w) {
+    alert("Please allow pop-ups to print.");
+    return;
+  }
+
+  w.document.write(`
+    <html>
+    <head><title>Kenya Management Hub - Records Report</title></head>
+    <body>
+      <h2>Kenya Management Hub</h2>
+      <h3>School & Business Records Report</h3>
+      ${report}
+    </body>
+    </html>
+  `);
+  w.document.close();
+  w.print();
+}
+
+function shareRecordsReport() {
+  const report = document.getElementById("hubRecords").innerText;
+
+  if (!report.trim()) {
+    alert("No records available to share.");
+    return;
+  }
+
+  const message = "KENYA MANAGEMENT HUB - RECORDS REPORT\n\n" + report;
+
+  window.open(
+    "https://wa.me/?text=" + encodeURIComponent(message),
+    "_blank"
+  );
+}
+</script>
+    
 </section>
 
 <script>
