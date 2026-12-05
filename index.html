@@ -2,284 +2,268 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kenya Management Hub| School & Business Management</title>
+<title>Kenya Management Hub</title>
+
 <style>
+* {box-sizing:border-box}
 body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #f3f6fa;
-  color: #243247;
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f3f6fa;
+ color:#243247;
 }
 header {
-  background: #075b43;
-  color: white;
-  padding: 22px;
-  text-align: center;
+ background:#075b43;
+ color:white;
+ padding:22px 12px;
+ text-align:center;
 }
+header h1 {margin:0 0 8px}
+header p {margin:5px}
 nav {
-  background: #064632;
-  padding: 12px;
-  text-align: center;
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:center;
+ background:#064532;
 }
-nav a {
-  color: white;
-  margin: 10px;
-  text-decoration: none;
+nav button {
+ background:transparent;
+ color:white;
+ border:0;
+ padding:13px 12px;
+ font-weight:bold;
+ cursor:pointer;
 }
-.container {
-  padding: 20px;
-  max-width: 1100px;
-  margin: auto;
+nav button:hover {background:#087b45}
+main {
+ max-width:1100px;
+ margin:auto;
+ padding:15px;
 }
-.welcome {
-  background: white;
-  padding: 25px;
-  border-radius: 12px;
-  text-align: center;
+section {
+ display:none;
+ background:white;
+ padding:18px;
+ margin:15px 0;
+ border-radius:10px;
+ box-shadow:0 2px 8px #0001;
 }
-.modules {
-  display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
-  gap: 15px;
-  margin-top: 20px;
+section.active {display:block}
+h2 {color:#075b43}
+h3 {color:#087b45}
+input,select,textarea {
+ width:100%;
+ padding:12px;
+ margin:7px 0;
+ border:1px solid #ccd4dc;
+ border-radius:6px;
+ font-size:15px;
 }
-.module {
-  background: white;
-  padding: 22px;
-  border-radius: 12px;
-  text-align: center;
-  box-shadow: 0 2px 8px #0001;
+textarea {min-height:75px}
+button.action {
+ background:#087b45;
+ color:white;
+ border:0;
+ padding:11px 15px;
+ border-radius:6px;
+ margin:5px 3px;
+ cursor:pointer;
 }
-.module h3 { color: #075b43; }
+button.secondary {background:#245b85}
+button.danger {background:#b52b2b}
+button:disabled {opacity:.5}
+.cards {
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(135px,1fr));
+ gap:12px;
+}
+.card {
+ background:#e9f5ef;
+ padding:17px;
+ border-radius:9px;
+ text-align:center;
+ cursor:pointer;
+ border:1px solid #d4e9dd;
+}
+.card strong {display:block;color:#075b43;margin-bottom:7px}
+.result {
+ background:#e9f5ef;
+ padding:13px;
+ border-radius:7px;
+ font-weight:bold;
+ margin-top:10px;
+}
+.record {
+ border:1px solid #dce3e9;
+ padding:12px;
+ margin:10px 0;
+ border-radius:7px;
+ overflow-wrap:anywhere;
+}
+.small {font-size:13px;color:#667}
 footer {
-  text-align: center;
-  padding: 20px;
-  color: #667;
+ background:#075b43;
+ color:white;
+ text-align:center;
+ padding:18px;
+ margin-top:25px;
+}
+@media print {
+ nav,.no-print,footer,header {display:none!important}
+ body {background:white}
+ section {display:block!important;box-shadow:none}
 }
 </style>
 </head>
+
 <body>
 
 <header>
-<h1>Kenya Management Hub</h1>
-<p>Multi-School Management System</p>
+<h1>KENYA MANAGEMENT HUB</h1>
+<p>School, Company and Business Management System</p>
+<p>One platform. Many institutions. Better management.</p>
 </header>
 
-<nav>
-<a href="#">Home</a>
-<a href="#schools">Schools</a>
-<a href="#companies">Companies</a>
-<a href="#businesses">Businesses</a>
-<a href="#about">About Us</a>
+<nav class="no-print">
+<button onclick="showPage('home')">Home</button>
+<button onclick="showPage('schools')">Schools</button>
+<button onclick="showPage('students')">Students</button>
+<button onclick="showPage('teachers')">Teachers</button>
+<button onclick="showPage('finance')">Finance</button>
+<button onclick="showPage('timetable')">Timetables</button>
+<button onclick="showPage('academics')">Academics</button>
+<button onclick="showPage('companies')">Companies</button>
+<button onclick="showPage('employees')">Employees</button>
+<button onclick="showPage('business')">Businesses</button>
+<button onclick="showPage('calculator')">Calculator</button>
+<button onclick="showPage('records')">Records</button>
+<button onclick="showPage('users')">Users</button>
+<button onclick="showPage('reports')">Reports</button>
 </nav>
 
-<div class="container">
-<div class="welcome">
+<main>
+
+<!-- HOME -->
+<section id="home" class="active">
 <h2>Welcome to Kenya Management Hub</h2>
-<p>Manage your school, company or business operations in one secure platform.</p>
-<h3>One platform. Many schools. Better management.</h3>
+<p>Manage your school, company or business operations in one platform.</p>
+
+<div class="cards">
+<div class="card" onclick="openModule('schools')"><strong>Schools</strong>School registration</div>
+<div class="card" onclick="openModule('students')"><strong>Students</strong>Admissions and records</div>
+<div class="card" onclick="openModule('teachers')"><strong>Teachers</strong>Staff management</div>
+<div class="card" onclick="openModule('finance')"><strong>Finance</strong>Fees and payments</div>
+<div class="card" onclick="openModule('timetable')"><strong>Timetables</strong>Schedules</div>
+<div class="card" onclick="openModule('academics')"><strong>Academics</strong>Exams and results</div>
+<div class="card" onclick="openModule('companies')"><strong>Companies</strong>Company records</div>
+<div class="card" onclick="openModule('employees')"><strong>Employees</strong>Staff and payroll</div>
+<div class="card" onclick="openModule('business')"><strong>Businesses</strong>Stock and sales</div>
+<div class="card" onclick="openModule('calculator')"><strong>Calculator</strong>Financial calculations</div>
+<div class="card" onclick="openModule('records')"><strong>Records</strong>Saved information</div>
+<div class="card" onclick="openModule('reports')"><strong>Reports</strong>Print and share</div>
 </div>
 
-<div class="modules">
-  <div class="module" onclick="openHubSection('calculator')">
-<h3>🧮 Calculator</h3>
-<p>School and business calculations</p>
-</div>
+<h3>Management dashboard</h3>
+<div class="result" id="dashboard">Total saved records: 0</div>
+<p class="small">Your management tools are organised in one place.</p>
+</section>
 
-<div class="module" onclick="openHubSection('records')">
-<h3>📋 Records</h3>
-<p>Manage students, customers and payments</p>
-</div>
-  <div class="module" id="companies">
-<h3>🏢 Companies</h3>
-<p>Employee records, payroll and attendance management</p>
-</div>
+<!-- SCHOOLS -->
+<section id="schools">
+<h2>School Management</h2>
+<p>Register and manage schools and learning institutions.</p>
+<div id="schoolForm"></div>
+</section>
 
-<div class="module" id="businesses">
-<h3>🛒 Businesses</h3>
-<p>Stock, sales, customers and business finances</p>
-</div>
-<div class="module" id="schools" onclick="document.getElementById('school-registration').style.display='block'">
-<h3>🏫 Schools</h3>
-<p>School registration and profiles</p>
-</div><div id="school-registration" class="welcome" style="display:none; margin-top:20px;">
-<h2>Register Your School</h2>
+<!-- STUDENTS -->
+<section id="students">
+<h2>Student Management</h2>
+<p>Manage admissions, student details and index numbers.</p>
+<div id="studentForm"></div>
+</section>
 
-<form id="schoolForm">
-<input type="text" id="schoolName" placeholder="School Name" required><br><br>
-<input type="text" id="schoolCode" placeholder="School Code" required><br><br>
-<input type="text" id="schoolLocation" placeholder="County / Location" required><br><br>
-<input type="text" id="schoolType" placeholder="Primary, Secondary or College" required><br><br>
-<input type="tel" id="schoolPhone" placeholder="School Phone Number" required><br><br>
-<button type="submit">Register School</button>
-</form>
+<!-- TEACHERS -->
+<section id="teachers">
+<h2>Teacher Management</h2>
+<p>Manage teachers, staff details and attendance information.</p>
+<div id="teacherForm"></div>
+</section>
 
-<h3>Registered Schools</h3>
-<div id="schoolList">No schools registered yet.</div>
-  
-<div style="margin-top:15px;">
-  <button onclick="printSchoolReport()">🖨️ Print Schools</button>
-  <button onclick="downloadSchoolReport()">📄 Download PDF</button>
-  <button onclick="shareSchoolReport()">📤 Share Schools</button>
-</div>
-  
-<script>
-function getSchoolReport() {
-  const schools = document.getElementById("schoolList").innerText;
+<!-- FINANCE -->
+<section id="finance">
+<h2>School Finance</h2>
+<p>Manage school fees, payments and balances.</p>
+<div id="financeForm"></div>
+</section>
 
-  return "KENYA MANAGEMENT HUB\nSCHOOL REGISTRATION REPORT\n\n"
-    + schools
-    + "\n\nDate: " + new Date().toLocaleDateString();
-}
+<!-- TIMETABLE -->
+<section id="timetable">
+<h2>Timetable Management</h2>
+<p>Manage classes, subjects, teachers and schedules.</p>
+<div id="timetableForm"></div>
+</section>
 
-function printSchoolReport() {
-  const report = getSchoolReport();
-  const w = window.open("", "_blank");
+<!-- ACADEMICS -->
+<section id="academics">
+<h2>Academic Management</h2>
+<p>Manage examinations, marks and academic records.</p>
+<div id="academicsForm"></div>
+</section>
 
-  if (!w) {
-    alert("Please allow pop-ups to print.");
-    return;
-  }
+<!-- COMPANIES -->
+<section id="companies">
+<h2>Company Management</h2>
+<p>Register and manage company information.</p>
+<div id="companiesForm"></div>
+</section>
 
-  w.document.write("<html><body><pre></pre></body></html>");
-  w.document.querySelector("pre").textContent = report;
-  w.document.close();
-  w.print();
-}
+<!-- EMPLOYEES -->
+<section id="employees">
+<h2>Employee Management</h2>
+<p>Manage employees, salaries and attendance.</p>
+<div id="employeesForm"></div>
+</section>
 
-function downloadSchoolReport() {
-  if (!window.jspdf) {
-    alert("PDF library not loaded. Please check your internet connection.");
-    return;
-  }
+<!-- BUSINESS -->
+<section id="business">
+<h2>Business Management</h2>
+<p>Manage stock, sales, customers and business finances.</p>
+<div id="businessForm"></div>
+</section>
 
-  const doc = new window.jspdf.jsPDF();
-  const report = getSchoolReport();
+<!-- CALCULATOR -->
+<section id="calculator">
+<h2>School and Business Calculator</h2>
 
-  doc.text(doc.splitTextToSize(report, 170), 20, 20);
-  doc.save("Kenya-Management-Hub-School-Report.pdf");
-}
+<h3>1. School Fees Calculator</h3>
+<label>Total fees required (KSh)</label>
+<input type="number" id="totalFees" placeholder="Enter total fees">
 
-function shareSchoolReport() {
-  const report = getSchoolReport();
-  window.location.href =
-    "https://wa.me/?text=" + encodeURIComponent(report);
-}
-</script>
+<label>Amount paid (KSh)</label>
+<input type="number" id="paidFees" placeholder="Enter amount paid">
 
-  
-</div>
-<div class="module"><h3>👨‍🎓 Students</h3><p>Admissions and student records</p></div>
-<div class="module"><h3>💰 Finance</h3><p>Fees, payments and balances</p></div>
-<div class="module"><h3>📅 Timetables</h3><p>Classes and teacher schedules</p></div>
-<div class="module"><h3>📚 Academics</h3><p>Examinations and report cards</p></div>
-<div class="module"><h3>👩‍🏫 Teachers</h3><p>Staff and attendance records</p></div>
-</div>
-</div>
+<button class="action" onclick="calculateFees()">Calculate Balance</button>
+<div class="result" id="feesResult">Outstanding balance: KSh 0</div>
 
-<footer>
-<p>Kenya Management Hub © 2026</p>
-</footer>
-<script type="module">
-  // Import the functions you need from the SDKs you need
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
- import {
-  getFirestore,
-  collection,
-  addDoc,
-  getDocs
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-  // TODO: Add SDKs for Firebase products that you want to use
-  // https://firebase.google.com/docs/web/setup#available-libraries
-
-  // Your web app's Firebase configuration
-  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-  const firebaseConfig = {
-    apiKey: "AIzaSyCvrp-nTk120RZPJIFJDVl5xBxVkP60ccA",
-    authDomain: "kenya--shule.firebaseapp.com",
-    projectId: "kenya--shule",
-    storageBucket: "kenya--shule.firebasestorage.app",
-    messagingSenderId: "302648633232",
-    appId: "1:302648633232:web:953ea45087332167d4f515",
-    measurementId: "G-B1MC9EMQZF"
-  };
-
-  // Initialize Firebase
-  const app = initializeApp(firebaseConfig);
-  const analytics = getAnalytics(app);
-  const db = getFirestore(app);
-
-const schoolForm = document.getElementById("schoolForm");
-const schoolList = document.getElementById("schoolList");
-
-schoolForm.addEventListener("submit", async function(e) {
-  e.preventDefault();
-
-  const school = {
-    name: document.getElementById("schoolName").value,
-    code: document.getElementById("schoolCode").value,
-    location: document.getElementById("schoolLocation").value,
-    type: document.getElementById("schoolType").value,
-    phone: document.getElementById("schoolPhone").value,
-    createdAt: new Date()
-  };
-
-  try {
-    await addDoc(collection(db, "Schools"), school);
-    alert("School registered successfully!");
-    schoolForm.reset();
-    loadSchools();
-  } catch (error) {
-    alert("Registration failed: " + error.message);
-  }
-});
-
-async function loadSchools() {
-  schoolList.innerHTML = "";
-
-  const snapshot = await getDocs(collection(db, "Schools"));
-
-  snapshot.forEach((doc) => {
-    const school = doc.data();
-    schoolList.innerHTML += `
-      <p><strong>${school.name}</strong> -
-      ${school.location} (${school.type})</p>
-    `;
-  });
-
-  if (snapshot.empty) {
-    schoolList.innerHTML = "No schools registered yet.";
-  }
-}
-
-loadSchools();
-  </script>
-  <section id="calculator" style="background:white;padding:20px;margin:20px;border-radius:12px;display:none;">
-<h2>School & Business Calculator</h2>
-    <h3>School Fees Calculator</h3>
-
-<input type="number" id="totalFees" placeholder="Total fees required">
-
-<input type="number" id="feesPaid" placeholder="Amount paid">
-
-<button onclick="calculateFees()">Calculate Balance</button>
-
-<h3 id="feesResult">Outstanding Balance: KSh 0</h3>
 <hr>
-<h3>Business Profit & Loss Calculator</h3>
 
-<input type="number" id="totalSales" placeholder="Total sales (KSh)">
+<h3>2. Business Profit and Loss Calculator</h3>
+<label>Total sales (KSh)</label>
+<input type="number" id="totalSales" placeholder="Enter total sales">
 
-<input type="number" id="totalExpenses" placeholder="Total expenses (KSh)">
+<label>Total expenses (KSh)</label>
+<input type="number" id="totalExpenses" placeholder="Enter total expenses">
 
-<button onclick="calculateProfit()">Calculate Profit / Loss</button>
+<button class="action" onclick="calculateProfit()">Calculate Profit / Loss</button>
+<div class="result" id="profitResult">Result: KSh 0</div>
 
-<h3 id="profitResult">Result: KSh 0</h3>
-<input type="number" id="num1" placeholder="Enter first number">
+<hr>
+
+<h3>3. Basic Calculator</h3>
+<input type="number" id="num1" placeholder="First number">
+
 <select id="operation">
 <option value="+">Addition (+)</option>
 <option value="-">Subtraction (-)</option>
@@ -287,247 +271,369 @@ loadSchools();
 <option value="/">Division (÷)</option>
 </select>
 
-<input type="number" id="num2" placeholder="Enter second number">
+<input type="number" id="num2" placeholder="Second number">
 
-<button onclick="calculate()">Calculate</button>
-
-<h3 id="result">Result: </h3>
-    
-<script>
-function calculateProfit() {
-  let sales = Number(document.getElementById("totalSales").value);
-  let expenses = Number(document.getElementById("totalExpenses").value);
-
-  if (sales < 0 || expenses < 0 ||
-      document.getElementById("totalSales").value === "" ||
-      document.getElementById("totalExpenses").value === "") {
-    alert("Please enter valid sales and expenses.");
-    return;
-  }
-
-  let profit = sales - expenses;
-
-  if (profit > 0) {
-    document.getElementById("profitResult").innerText =
-      "Net Profit: KSh " + profit;
-  } else if (profit < 0) {
-    document.getElementById("profitResult").innerText =
-      "Net Loss: KSh " + Math.abs(profit);
-  } else {
-    document.getElementById("profitResult").innerText =
-      "Break-even: KSh 0";
-  }
-}
-function calculate() {
-let a = Number(document.getElementById("num1").value);
-let b = Number(document.getElementById("num2").value);
-let op = document.getElementById("operation").value;
-let result;
-
-if (op === "+") result = a + b;
-if (op === "-") result = a - b;
-if (op === "*") result = a * b;
-if (op === "/") result = b !== 0 ? a / b : "Cannot divide by zero";
-
-document.getElementById("result").innerText = "Result: " + result;
-}
-  function calculateFees() {
-  let total = Number(document.getElementById("totalFees").value);
-  let paid = Number(document.getElementById("feesPaid").value);
-
-  if (total <= 0 || paid < 0 || paid > total) {
-    alert("Please enter valid fees and payment amounts.");
-    return;
-  }
-
-  let balance = total - paid;
-
-  document.getElementById("feesResult").innerText =
-    "Outstanding Balance: KSh " + balance;
-  }
-</script>
-    
-<div style="margin-top:20px; padding:15px;">
-  <button onclick="printHubReport()">
-    🖨️ Print Report
-  </button>
-
-  <button onclick="shareHubReport()">
-    📤 Share Report
-  </button>
-</div>
-
-<script>
-function getHubReport() {
-  return `
-KENYA MANAGEMENT HUB
-School & Business Report
-
-School Fees:
-${document.getElementById("feesResult").innerText}
-
-Business:
-${document.getElementById("profitResult").innerText}
-
-Mathematics:
-${document.getElementById("result").innerText}
-
-Date: ${new Date().toLocaleDateString()}
-`;
-}
-
-function printHubReport() {
-  const w = window.open("", "_blank");
-
-  if (!w) {
-    alert("Please allow pop-ups to print.");
-    return;
-  }
-
-  w.document.write("<html><body><pre id='report'></pre></body></html>");
-  w.document.close();
-  w.document.getElementById("report").textContent = getHubReport();
-  w.print();
-}
-
-function shareHubReport() {
-  const report = getHubReport();
-
-  window.open(
-    "https://wa.me/?text=" + encodeURIComponent(report),
-    "_blank"
-  );
-}
-</script>
-    
-  </section>
-  <section id="records" style="background:white;padding:20px;margin:20px;border-radius:12px;display:none;">
-<h2>School & Business Records</h2>
-
-<input id="recordName" placeholder="Student or Customer Name" style="width:100%;padding:12px;margin:5px 0;">
-
-<input id="recordType" placeholder="Student or Customer" style="width:100%;padding:12px;margin:5px 0;">
-
-<input id="recordDue" type="number" placeholder="Amount Due" style="width:100%;padding:12px;margin:5px 0;">
-
-<input id="recordPaid" type="number" placeholder="Amount Paid" style="width:100%;padding:12px;margin:5px 0;">
-
-<button onclick="saveHubRecord()" style="padding:12px;background:#087b45;color:white;border:0;border-radius:6px;">Save Record</button>
-
-<h3>Saved Records</h3>
-<div id="hubRecords"></div>
-    
-<div style="margin-top:15px;">
-  <button onclick="printRecordsReport()">🖨️ Print Records</button>
-  <button onclick="shareRecordsReport()">📤 Share Records</button>
-</div>
-
-<script>
-function printRecordsReport() {
-  const report = document.getElementById("hubRecords").innerHTML;
-  const w = window.open("", "_blank");
-
-  if (!w) {
-    alert("Please allow pop-ups to print.");
-    return;
-  }
-
-  w.document.write(`
-    <html>
-    <head><title>Kenya Management Hub - Records Report</title></head>
-    <body>
-      <h2>Kenya Management Hub</h2>
-      <h3>School & Business Records Report</h3>
-      ${report}
-    </body>
-    </html>
-  `);
-  w.document.close();
-  w.print();
-}
-
-function shareRecordsReport() {
-  const report = document.getElementById("hubRecords").innerText;
-
-  if (!report.trim()) {
-    alert("No records available to share.");
-    return;
-  }
-
-  const message = "KENYA MANAGEMENT HUB - RECORDS REPORT\n\n" + report;
-
-  window.open(
-    "https://wa.me/?text=" + encodeURIComponent(message),
-    "_blank"
-  );
-}
-</script>
-    
+<button class="action" onclick="basicCalculate()">Calculate</button>
+<div class="result" id="basicResult">Result: 0</div>
 </section>
 
+<!-- RECORDS -->
+<section id="records">
+<h2>All Saved Records</h2>
+<p>View, edit and delete records entered into the system.</p>
+<div id="allRecords"></div>
+</section>
+
+<!-- USERS -->
+<section id="users">
+<h2>User Roles and Permissions</h2>
+<p>Select the working role for this device.</p>
+
+<label>User role</label>
+<select id="userRole" onchange="changeRole()">
+<option value="admin">Administrator</option>
+<option value="staff">Staff Member</option>
+<option value="viewer">Viewer (Read Only)</option>
+</select>
+
+<div class="result" id="roleDescription"></div>
+
+<p><strong>Administrator:</strong> Add, edit and delete records.</p>
+<p><strong>Staff Member:</strong> Add and edit records.</p>
+<p><strong>Viewer:</strong> View records only.</p>
+
+<p class="small">Real user accounts, individual permissions and secure access for multiple people will be connected through Firebase.</p>
+</section>
+
+<!-- REPORTS -->
+<section id="reports">
+<h2>Reports and Documents</h2>
+<p>Prepare reports from saved records.</p>
+<button class="action" onclick="showPage('records')">View Records</button>
+<button class="action secondary" onclick="window.print()">Print / Save as PDF</button>
+<button class="action" onclick="shareReport()">Share Report on WhatsApp</button>
+<div class="result" id="reportSummary"></div>
+</section>
+
+</main>
+
+<footer>
+<p>Kenya Management Hub © 2026</p>
+<p>School | Company | Business Management</p>
+</footer>
+
 <script>
-let hubData = JSON.parse(localStorage.getItem("hubRecords") || "[]");
+const modules = {
+schools:"School",
+students:"Student",
+teachers:"Teacher",
+finance:"Finance",
+timetable:"Timetable",
+academics:"Academic",
+companies:"Company",
+employees:"Employee",
+business:"Business"
+};
 
-function displayHubRecords() {
-let output = "<table border='1' cellpadding='8'><tr><th>Name</th><th>Type</th><th>Due</th><th>Paid</th><th>Balance</th></tr>";
+let records = JSON.parse(localStorage.getItem("kmh_records") || "[]");
+let role = localStorage.getItem("kmh_role") || "admin";
 
-hubData.forEach(r => {
-output += `<tr>
-<td>${r.name}</td>
-<td>${r.type}</td>
-<td>${r.due}</td>
-<td>${r.paid}</td>
-<td>${r.due-r.paid}</td>
-</tr>`;
-});
-
-output += "</table>";
-document.getElementById("hubRecords").innerHTML = output;
+function saveData() {
+ localStorage.setItem("kmh_records",JSON.stringify(records));
+ updateDashboard();
 }
 
-function saveHubRecord() {
-let name = document.getElementById("recordName").value.trim();
-let type = document.getElementById("recordType").value.trim();
-let due = Number(document.getElementById("recordDue").value);
-let paid = Number(document.getElementById("recordPaid").value);
-
-if (!name || !type || document.getElementById("recordDue").value === "" || document.getElementById("recordPaid").value === "") {
-alert("Please fill in all fields");
-return;
+function showPage(id) {
+ document.querySelectorAll("main section").forEach(s=>{
+  s.classList.remove("active");
+ });
+ document.getElementById(id).classList.add("active");
+ if(id==="records") renderRecords();
+ if(id==="reports") updateReport();
+ if(id==="home") updateDashboard();
 }
 
-if (due < 0 || paid < 0 || paid > due) {
-alert("Please enter valid payment amounts");
-return;
+function openModule(id) {
+ showPage(id);
 }
 
-hubData.push({name, type, due, paid});
-localStorage.setItem("hubRecords", JSON.stringify(hubData));
-
-displayHubRecords();
-
-document.getElementById("recordName").value = "";
-document.getElementById("recordType").value = "";
-document.getElementById("recordDue").value = "";
-document.getElementById("recordPaid").value = "";
-
-alert("Record saved successfully!");
+function canEdit() {
+ return role==="admin" || role==="staff";
 }
 
-displayHubRecords();
+function renderForm(module) {
+ const container=document.getElementById(module+"Form");
+ const name=modules[module];
+
+ container.innerHTML=`
+ <h3>Add ${name} Record</h3>
+ <label>Name / Title</label>
+ <input id="${module}Name" placeholder="Enter name or title">
+ <label>Registration / Reference Number</label>
+ <input id="${module}Ref" placeholder="Enter reference number">
+ <label>Amount (KSh), if applicable</label>
+ <input type="number" id="${module}Amount" placeholder="Enter amount">
+ <label>Date</label>
+ <input type="date" id="${module}Date">
+ <label>Additional Details</label>
+ <textarea id="${module}Details" placeholder="Enter additional information"></textarea>
+ <button class="action" id="${module}Save" onclick="addRecord('${module}')">Save ${name} Record</button>
+ <h3>Recent ${name} Records</h3>
+ <div id="${module}List"></div>
+ `;
+ renderModuleRecords(module);
+}
+
+function addRecord(module) {
+ if(!canEdit()) {
+  alert("You do not have permission to add records.");
+  return;
+ }
+
+ const name=document.getElementById(module+"Name").value.trim();
+ const ref=document.getElementById(module+"Ref").value.trim();
+ const amount=document.getElementById(module+"Amount").value;
+ const date=document.getElementById(module+"Date").value;
+ const details=document.getElementById(module+"Details").value.trim();
+
+ if(!name) {
+  alert("Please enter a name or title.");
+  return;
+ }
+
+ records.push({
+  id:Date.now()+Math.random(),
+  module,
+  name,
+  ref,
+  amount:amount,
+  date,
+  details
+ });
+
+ saveData();
+
+ document.getElementById(module+"Name").value="";
+ document.getElementById(module+"Ref").value="";
+ document.getElementById(module+"Amount").value="";
+ document.getElementById(module+"Date").value="";
+ document.getElementById(module+"Details").value="";
+
+ renderModuleRecords(module);
+ alert("Record saved successfully.");
+}
+
+function renderModuleRecords(module) {
+ const container=document.getElementById(module+"List");
+ if(!container) return;
+
+ const items=records.filter(r=>r.module===module);
+
+ if(items.length===0) {
+  container.innerHTML="<p>No records saved yet.</p>";
+  return;
+ }
+
+ container.innerHTML=items.map(r=>recordHTML(r)).join("");
+}
+
+function recordHTML(r) {
+ return `
+ <div class="record">
+ <strong>${escapeHTML(r.name)}</strong>
+ <p>Reference: ${escapeHTML(r.ref || "-")}</p>
+ <p>Amount: KSh ${Number(r.amount||0).toLocaleString()}</p>
+ <p>Date: ${escapeHTML(r.date || "-")}</p>
+ <p>${escapeHTML(r.details || "")}</p>
+ ${canEdit()?`
+ <button class="action secondary" onclick="editRecord('${r.id}')">Edit</button>
+ <button class="action danger" onclick="deleteRecord('${r.id}')">Delete</button>
+ `:""}
+ </div>`;
+}
+
+function escapeHTML(value) {
+ return String(value).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+function renderRecords() {
+ const container=document.getElementById("allRecords");
+
+ if(records.length===0) {
+  container.innerHTML="<p>No saved records available.</p>";
+  return;
+ }
+
+ container.innerHTML=records.map(r=>`
+ <div class="record">
+ <strong>${escapeHTML(modules[r.module] || r.module)}: ${escapeHTML(r.name)}</strong>
+ ${recordHTMLContent(r)}
+ ${canEdit()?`
+ <button class="action secondary" onclick="editRecord('${r.id}')">Edit</button>
+ <button class="action danger" onclick="deleteRecord('${r.id}')">Delete</button>
+ `:""}
+ </div>
+ `).join("");
+}
+
+function recordHTMLContent(r) {
+ return `
+ <p>Reference: ${escapeHTML(r.ref || "-")}</p>
+ <p>Amount: KSh ${Number(r.amount||0).toLocaleString()}</p>
+ <p>Date: ${escapeHTML(r.date || "-")}</p>
+ <p>${escapeHTML(r.details || "")}</p>`;
+}
+
+function editRecord(id) {
+ if(!canEdit()) return;
+
+ const r=records.find(x=>String(x.id)===String(id));
+ if(!r) return;
+
+ const name=prompt("Edit name or title:",r.name);
+ if(name===null) return;
+ if(!name.trim()) {
+  alert("Name cannot be empty.");
+  return;
+ }
+
+ const ref=prompt("Edit reference number:",r.ref || "");
+ if(ref===null) return;
+
+ const amount=prompt("Edit amount:",r.amount || "0");
+ if(amount===null || (amount.trim()!=="" && !Number.isFinite(Number(amount)))) return;
+
+ const date=prompt("Edit date (YYYY-MM-DD):",r.date || "");
+ if(date===null) return;
+
+ const details=prompt("Edit additional details:",r.details || "");
+ if(details===null) return;
+
+ r.name=name.trim();
+ r.ref=ref;
+ r.amount=amount;
+ r.date=date;
+ r.details=details;
+
+ saveData();
+ renderRecords();
+ Object.keys(modules).forEach(renderModuleRecords);
+}
+
+function deleteRecord(id) {
+ if(role!=="admin") {
+  alert("Only administrators can delete records.");
+  return;
+ }
+
+ if(!confirm("Are you sure you want to delete this record?")) return;
+
+ records=records.filter(r=>String(r.id)!==String(id));
+ saveData();
+ renderRecords();
+ Object.keys(modules).forEach(renderModuleRecords);
+}
+
+function calculateFees() {
+ const total=Number(document.getElementById("totalFees").value);
+ const paid=Number(document.getElementById("paidFees").value);
+
+ if(total<0 || paid<0) {
+  alert("Enter valid amounts.");
+  return;
+ }
+
+ const balance=total-paid;
+
+ document.getElementById("feesResult").textContent=
+ balance>=0
+ ? "Outstanding balance: KSh "+balance.toLocaleString()
+ : "Overpayment: KSh "+Math.abs(balance).toLocaleString();
+}
+
+function calculateProfit() {
+ const sales=Number(document.getElementById("totalSales").value);
+ const expenses=Number(document.getElementById("totalExpenses").value);
+
+ if(sales<0 || expenses<0) {
+  alert("Enter valid amounts.");
+  return;
+ }
+
+ const difference=sales-expenses;
+
+ document.getElementById("profitResult").textContent=
+ difference>=0
+ ? "Business Profit: KSh "+difference.toLocaleString()
+ : "Business Loss: KSh "+Math.abs(difference).toLocaleString();
+}
+
+function basicCalculate() {
+ const a=Number(document.getElementById("num1").value);
+ const b=Number(document.getElementById("num2").value);
+ const op=document.getElementById("operation").value;
+
+ if(op==="/" && b===0) {
+  document.getElementById("basicResult").textContent="Cannot divide by zero.";
+  return;
+ }
+
+ let result;
+ if(op==="+") result=a+b;
+ if(op==="-") result=a-b;
+ if(op==="*") result=a*b;
+ if(op==="/") result=a/b;
+
+ document.getElementById("basicResult").textContent="Result: "+result;
+}
+
+function updateDashboard() {
+ document.getElementById("dashboard").textContent=
+ "Total saved records: "+records.length;
+}
+
+function changeRole() {
+ role=document.getElementById("userRole").value;
+ localStorage.setItem("kmh_role",role);
+
+ document.getElementById("roleDescription").textContent=
+ role==="admin"?"Administrator: Full record management access.":
+ role==="staff"?"Staff: Add and edit records.":
+ "Viewer: Read-only access.";
+
+ renderRecords();
+ Object.keys(modules).forEach(renderModuleRecords);
+}
+
+function updateReport() {
+ document.getElementById("reportSummary").textContent=
+ "Kenya Management Hub report. Total saved records: "+records.length;
+}
+
+function shareReport() {
+ const summary=records.map(r=>
+ (modules[r.module] || r.module)+": "+r.name+
+ " | Amount: KSh "+Number(r.amount||0).toLocaleString()
+ ).join("\n");
+
+ const message=
+ "KENYA MANAGEMENT HUB REPORT\n"+
+ "Total records: "+records.length+"\n\n"+
+ summary;
+
+ window.open("https://wa.me/?text="+encodeURIComponent(message),"_blank");
+}
+
+Object.keys(modules).forEach(renderForm);
+
+document.getElementById("userRole").value=role;
+changeRole();
+updateDashboard();
 </script>
-  <script>
-function openHubSection(sectionId) {
-  document.getElementById("calculator").style.display = "none";
-  document.getElementById("records").style.display = "none";
 
-  document.getElementById(sectionId).style.display = "block";
-
-  document.getElementById(sectionId).scrollIntoView({
-    behavior: "smooth"
-  });
-}
-  </script>
 </body>
   </html>
-                                                                      
+  
