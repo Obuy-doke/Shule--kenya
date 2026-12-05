@@ -200,6 +200,26 @@ footer{text-align:center;color:var(--muted);padding:24px}
   </div>
  </form>
 
+ <section id="moduleExcelPanel" class="panel hidden" style="background:#f7faf8;margin:14px 0">
+  <h3>Excel tools for this section</h3>
+  <p class="small">Open Microsoft Excel, import an existing workbook into the currently selected section, or download these saved records as an Excel workbook. Importing copies the selected worksheet rows into Kenya Management Hub; it does not create a live connection to the original workbook.</p>
+  <div class="actions">
+   <button type="button" onclick="openExcelOnline()">Open Excel</button>
+   <button type="button" class="secondary" onclick="document.getElementById('moduleExcelFile').click()">Choose Excel workbook</button>
+   <button type="button" class="secondary" onclick="exportModuleExcel()">Download this section in Excel</button>
+  </div>
+  <input id="moduleExcelFile" type="file" accept=".xlsx,.xls,.xlsm" class="hidden">
+  <div id="moduleExcelSetup" class="hidden">
+   <label>Worksheet</label><select id="moduleExcelSheet"></select>
+   <label>Header row number</label><input id="moduleExcelHeaderRow" type="number" min="1" value="1">
+   <button type="button" onclick="prepareModuleExcel()">Match Excel columns</button>
+   <div id="moduleExcelMapping" class="formgrid"></div>
+   <div class="actions"><button type="button" onclick="previewModuleExcel()">Preview import</button><button type="button" id="saveModuleExcelButton" class="hidden" onclick="saveModuleExcel()">Save imported records</button></div>
+   <div id="moduleExcelPreview" class="tablewrap"></div>
+  </div>
+  <p id="moduleExcelMessage" class="status">Choose a workbook to import records into this section.</p>
+ </section>
+
  <div class="topline">
   <h3>Saved records</h3>
   <span id="recordCount" class="small"></span>
@@ -231,6 +251,7 @@ footer{text-align:center;color:var(--muted);padding:24px}
   <button onclick="printReport()">Print report</button>
   <button onclick="downloadPDF()">Download PDF</button>
   <button onclick="shareReport()">Share on WhatsApp</button>
+  <button class="secondary" onclick="exportModuleExcel()">Download Excel</button>
  </div>
 </section>
 
@@ -313,6 +334,7 @@ footer{text-align:center;color:var(--muted);padding:24px}
    <button onclick="printFeeStatement()">Print fee statement</button>
    <button onclick="downloadFeeStatement()">Download PDF statement</button>
    <button onclick="shareFeeStatement()">Share statement on WhatsApp</button>
+   <button class="secondary" onclick="exportFeeStatementExcel()">Download Excel statement</button>
   </div>
  </div>
 </section>
@@ -371,6 +393,7 @@ footer{text-align:center;color:var(--muted);padding:24px}
   <button onclick="printExpenses()">Print expenses</button>
   <button onclick="downloadExpenses()">Download PDF</button>
   <button onclick="shareExpenses()">Share on WhatsApp</button>
+  <button class="secondary" onclick="exportExpensesExcel()">Download Excel</button>
  </div>
 </section>
 
@@ -426,6 +449,7 @@ footer{text-align:center;color:var(--muted);padding:24px}
   <button onclick="printSales()">Print sales report</button>
   <button onclick="downloadSales()">Download PDF</button>
   <button onclick="shareSales()">Share on WhatsApp</button>
+  <button class="secondary" onclick="exportSalesExcel()">Download Excel</button>
  </div>
 </section>
 
@@ -528,6 +552,7 @@ footer{text-align:center;color:var(--muted);padding:24px}
   <button onclick="printCalculator()">Print calculator report</button>
   <button onclick="downloadCalculatorPDF()">Download PDF report</button>
   <button onclick="shareCalculator()">Share calculator report</button>
+  <button class="secondary" onclick="downloadCalculatorExcel()">Download Excel report</button>
  </div>
 </section>
 
@@ -543,7 +568,7 @@ import{
 }from'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import{
  getFirestore,collection,addDoc,getDocs,query,orderBy,
- serverTimestamp,doc,updateDoc,deleteDoc
+ serverTimestamp,doc,updateDoc,deleteDoc,writeBatch
 }from'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
 const firebaseConfig={
@@ -697,6 +722,7 @@ const modules={
 let currentUser=null,currentCategory=null,currentModule=null;
 let currentRows=[],currentDocs=[],editingId=null;
 let workbook=null,excelRows=[],excelHeaders=[],preparedExcel=[];
+let moduleWorkbook=null,moduleExcelHeaders=[],moduleExcelRows=[],moduleExcelPrepared=[];
 let allRecords=[];
 let selectedLearner=null,learnerPayments=[],feeStructures=[];
 let expenseRows=[],expenseEditingId=null;
@@ -852,6 +878,12 @@ window.openModule=async id=>{
  $('moduleDescription').textContent=modules[id].desc;
  $('formFields').innerHTML='';
  $('timetableTools').classList.toggle('hidden',id!=='timetables');
+ $('moduleExcelPanel').classList.toggle('hidden',id==='timetables');
+ $('moduleExcelSetup').classList.add('hidden');
+ $('moduleExcelPreview').innerHTML='';
+ $('moduleExcelMessage').textContent='Choose a workbook to import records into this section.';
+ $('moduleExcelFile').value='';
+ moduleWorkbook=null;moduleExcelPrepared=[];
 
  modules[id].fields.forEach((field,i)=>{
   const label=document.createElement('label');
@@ -1232,6 +1264,75 @@ window.printReport=()=>printText('Management Report',reportText());
 window.downloadPDF=()=>pdfText(currentModule+'-report.pdf',reportText());
 window.shareReport=()=>location.href='https://wa.me/?text='+encodeURIComponent(reportText());
 
+/* SECTION-WIDE EXCEL IMPORT / EXPORT */
+window.openExcelOnline=()=>{
+ const win=window.open('https://www.microsoft365.com/launch/excel','_blank','noopener');
+ $('moduleExcelMessage').textContent=win?'Excel opened in a new tab. Return here to import a workbook; opening Excel does not automatically transfer data.':'Allow pop-ups, or use the Excel app on your phone. You can still choose a workbook below.';
+};
+$('moduleExcelFile').addEventListener('change',async e=>{
+ const file=e.target.files&&e.target.files[0];if(!file)return;
+ if(!window.XLSX){$('moduleExcelMessage').textContent='Excel reader did not load. Check your internet connection.';return;}
+ try{moduleWorkbook=XLSX.read(await file.arrayBuffer(),{type:'array'});const sel=$('moduleExcelSheet');sel.innerHTML='';moduleWorkbook.SheetNames.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;sel.appendChild(o);});$('moduleExcelSetup').classList.remove('hidden');$('moduleExcelMessage').textContent='Workbook loaded. Choose the worksheet and header row, then match its columns.';}
+ catch(err){$('moduleExcelMessage').textContent='Could not read workbook: '+err.message;}
+});
+function excelNorm(v){return String(v??'').toLowerCase().replace(/[^a-z0-9]/g,'');}
+window.prepareModuleExcel=()=>{
+ if(!moduleWorkbook){$('moduleExcelMessage').textContent='Choose an Excel workbook first.';return;}
+ const sheet=moduleWorkbook.Sheets[$('moduleExcelSheet').value];
+ const matrix=XLSX.utils.sheet_to_json(sheet,{header:1,defval:''});
+ const headerIndex=Number($('moduleExcelHeaderRow').value)-1;
+ if(!Number.isInteger(headerIndex)||headerIndex<0||!matrix[headerIndex]){$('moduleExcelMessage').textContent='Enter a valid header row number.';return;}
+ moduleExcelHeaders=matrix[headerIndex].map((v,i)=>String(v||'Column '+(i+1)).trim());
+ moduleExcelRows=matrix.slice(headerIndex+1).filter(row=>row.some(v=>v!==''&&v!==null&&v!==undefined));
+ if(!moduleExcelRows.length){$('moduleExcelMessage').textContent='No data rows were found below that header.';return;}
+ const box=$('moduleExcelMapping');box.innerHTML='';
+ modules[currentModule].fields.forEach((field,i)=>{
+  if(/photo/i.test(field))return;
+  const wrap=document.createElement('div'),lab=document.createElement('label'),sel=document.createElement('select');
+  lab.textContent=field;sel.dataset.fieldIndex=i;
+  const none=document.createElement('option');none.value='';none.textContent='Do not import this field';sel.appendChild(none);
+  moduleExcelHeaders.forEach((h,j)=>{const o=document.createElement('option');o.value=j;o.textContent=h;sel.appendChild(o);});
+  const target=excelNorm(field);let best=moduleExcelHeaders.findIndex(h=>excelNorm(h)===target);
+  if(best<0)best=moduleExcelHeaders.findIndex(h=>{const n=excelNorm(h);return n.length>3&&(n.includes(target)||target.includes(n));});
+  if(best>=0)sel.value=String(best);wrap.append(lab,sel);box.appendChild(wrap);
+ });
+ $('moduleExcelPreview').innerHTML='';$('saveModuleExcelButton').classList.add('hidden');
+ $('moduleExcelMessage').textContent=moduleExcelRows.length+' data rows found. Match the columns that should be imported into '+modules[currentModule].title+'.';
+};
+window.previewModuleExcel=()=>{
+ try{const selects=[...$('moduleExcelMapping').querySelectorAll('select')];if(!selects.length)throw new Error('Match at least one Excel column.');
+  const mapping=selects.map(x=>({index:Number(x.dataset.fieldIndex),column:x.value===''?-1:Number(x.value)})).filter(x=>x.column>=0);
+  if(!mapping.length)throw new Error('Select at least one column to import.');
+  moduleExcelPrepared=moduleExcelRows.map(row=>{const values=modules[currentModule].fields.map(()=> '');mapping.forEach(m=>values[m.index]=String(row[m.column]??'').trim());return values;}).filter(values=>values.some(v=>v!==''));
+  if(!moduleExcelPrepared.length)throw new Error('No usable records found in the selected columns.');
+  const table=document.createElement('table'),head=document.createElement('tr');
+  const fieldIndexes=mapping.map(m=>m.index);fieldIndexes.forEach(i=>{const th=document.createElement('th');th.textContent=modules[currentModule].fields[i];head.appendChild(th);});
+  const thead=document.createElement('thead');thead.appendChild(head);table.appendChild(thead);const body=document.createElement('tbody');
+  moduleExcelPrepared.slice(0,15).forEach(values=>{const tr=document.createElement('tr');fieldIndexes.forEach(i=>{const td=document.createElement('td');td.textContent=values[i];tr.appendChild(td);});body.appendChild(tr);});table.appendChild(body);$('moduleExcelPreview').replaceChildren(table);
+  $('moduleExcelMessage').textContent=moduleExcelPrepared.length+' records ready. Previewing up to 15. Check before saving.';$('saveModuleExcelButton').classList.remove('hidden');
+ }catch(err){$('moduleExcelMessage').textContent=err.message;$('saveModuleExcelButton').classList.add('hidden');}
+};
+window.saveModuleExcel=async()=>{
+ if(!currentUser||!currentModule||!moduleExcelPrepared.length)return;
+ const button=$('saveModuleExcelButton');button.disabled=true;let saved=0,skipped=0;
+ try{
+  const existing=new Set(currentRows.map(row=>JSON.stringify(row)));
+  for(let start=0;start<moduleExcelPrepared.length;start+=400){const batch=writeBatch(db);let pending=0;
+   moduleExcelPrepared.slice(start,start+400).forEach(values=>{if(existing.has(JSON.stringify(values))){skipped++;return;}const ref=doc(recordsRef());batch.set(ref,{module:currentModule,category:currentCategory,values,importedFromExcel:true,createdAt:serverTimestamp()});existing.add(JSON.stringify(values));pending++;});
+   if(pending){await batch.commit();saved+=pending;}
+  }
+  await logActivity('Imported Excel records','Imported '+saved+' records into '+modules[currentModule].title+'; skipped '+skipped+' exact duplicates.');
+  $('moduleExcelMessage').textContent='Import complete: '+saved+' records saved; '+skipped+' exact duplicates skipped.';
+  moduleExcelPrepared=[];$('saveModuleExcelButton').classList.add('hidden');await loadRecords(currentModule);
+ }catch(err){$('moduleExcelMessage').textContent='Import stopped after '+saved+' saved records: '+friendlyError(err);}
+ finally{button.disabled=false;}
+};
+window.exportModuleExcel=()=>{
+ if(!window.XLSX){alert('Excel library did not load. Check internet.');return;}
+ const fields=modules[currentModule].fields;const rows=currentRows.map(row=>fields.map((_,i)=>row[i]??''));
+ const ws=XLSX.utils.aoa_to_sheet([fields,...rows]);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,String(currentModule).slice(0,31));XLSX.writeFile(wb,'kenya-management-hub-'+currentModule+'.xlsx');
+};
+
 /* MAIN SEARCH: NAVIGATION AND SAVED RECORDS */
 const searchMap=[
  {name:'Schools',category:'schools'},
@@ -1473,6 +1574,7 @@ function feeStatementText(){
 window.printFeeStatement=()=>printText('Learner Fee Statement',feeStatementText());
 window.downloadFeeStatement=()=>pdfText('learner-fee-statement.pdf',feeStatementText());
 window.shareFeeStatement=()=>location.href='https://wa.me/?text='+encodeURIComponent(feeStatementText());
+window.exportFeeStatementExcel=()=>{if(!selectedLearner){alert('Select a learner first.');return;}if(!window.XLSX){alert('Excel library did not load.');return;}const v=selectedLearner.values||[],rows=[['Learner',v[0]||''],['Admission number',v[1]||''],['Class',v[2]||''],['Total fees',$('learnerTotal').textContent],['Total paid',$('learnerPaid').textContent],['Balance',$('learnerBalance').textContent],[],['Date','Purpose','Amount','Receipt','Method'],...learnerPayments.map(p=>[p.date,p.purpose,p.amount,p.receipt,p.method])];const ws=XLSX.utils.aoa_to_sheet(rows),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Fee Statement');XLSX.writeFile(wb,'learner-fee-statement.xlsx');};
 
 /* EXPENSE MANAGEMENT FOR SCHOOLS, BUSINESSES AND COMPANIES */
 window.openExpenses=async(category=currentCategory)=>{
@@ -1599,6 +1701,7 @@ function expenseReportText(){
 window.printExpenses=()=>printText('Expenses Report',expenseReportText());
 window.downloadExpenses=()=>pdfText('expenses-report.pdf',expenseReportText());
 window.shareExpenses=()=>location.href='https://wa.me/?text='+encodeURIComponent(expenseReportText());
+window.exportExpensesExcel=()=>{if(!window.XLSX){alert('Excel library did not load.');return;}const rows=expenseRows.map(r=>({Date:r.date,Description:r.description,Amount:r.amount}));const ws=XLSX.utils.json_to_sheet(rows);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Expenses');XLSX.writeFile(wb,'kenya-management-hub-expenses.xlsx');};
 
 /* BUSINESS SALES AND STOCK */
 window.openSales=async()=>{
@@ -1731,6 +1834,7 @@ function salesReportText(){
 window.printSales=()=>printText('Sales Report',salesReportText());
 window.downloadSales=()=>pdfText('sales-report.pdf',salesReportText());
 window.shareSales=()=>location.href='https://wa.me/?text='+encodeURIComponent(salesReportText());
+window.exportSalesExcel=()=>{if(!window.XLSX){alert('Excel library did not load.');return;}const rows=saleRows.map(r=>({Date:r.date,Product:r.productName,Quantity:r.quantity,'Selling price':r.sellingPrice,'Total sale':r.total,Cost:r.cost,'Gross profit':r.profit,'Remaining stock':r.remainingStock,Receipt:r.receipt}));const ws=XLSX.utils.json_to_sheet(rows);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Sales');XLSX.writeFile(wb,'kenya-management-hub-sales.xlsx');};
 
 /* EXCEL RESULTS IMPORT */
 window.launchExcelApp=()=>{
@@ -1883,6 +1987,7 @@ function calcReport(){
 }
 window.printCalculator=()=>printText('Calculator Report',calcReport());
 window.downloadCalculatorPDF=()=>pdfText('kenya-management-hub-calculator-report.pdf',calcReport());
+window.downloadCalculatorExcel=()=>{if(!window.XLSX){alert('Excel library did not load.');return;}const rows=[['Calculation','Result'],['School fees', $('feeResult').textContent],['Profit / Loss',$('profitResult').textContent],['Basic calculation',$('basicResult').textContent],['Generated',new Date().toLocaleString()]];const ws=XLSX.utils.aoa_to_sheet(rows),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Calculator Report');XLSX.writeFile(wb,'kenya-management-hub-calculations.xlsx');};
 window.shareCalculator=()=>location.href='https://wa.me/?text='+encodeURIComponent(calcReport());
 
 </script>
