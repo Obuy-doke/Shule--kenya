@@ -113,6 +113,7 @@ footer{text-align:center;color:var(--muted);padding:24px}
  <div class="actions">
   <button onclick="signIn()">Sign in</button>
   <button class="secondary" onclick="createAccount()">Create account</button>
+  <button class="secondary" onclick="resetPassword()">Forgot password?</button>
  </div>
  <div id="authMessage" class="status">Sign in or create an account to continue.</div>
 </section>
@@ -123,6 +124,7 @@ footer{text-align:center;color:var(--muted);padding:24px}
   <h2>Management Dashboard</h2>
   <p class="small">Search for a section or choose an organisation below.</p>
   <div id="userLabel" class="small"></div>
+  <div class="status small">Platform-wide administrator controls, institution approvals, separate institution accounts and staff permissions will be securely activated in the Firebase setup after this HTML is complete.</div>
 
   <div class="searchbox">
    <input id="globalSearch" type="search"
@@ -146,6 +148,21 @@ footer{text-align:center;color:var(--muted);padding:24px}
    <img class="cover-photo" src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=900&q=80" alt="Company office">
    <span class="main-icon">🏢</span><strong>Companies</strong>
    <span>Company profiles, employees, departments and payroll.</span>
+  </button>
+  <button class="main-card" onclick="openCategory('hospitals')">
+   <img class="cover-photo" src="https://images.unsplash.com/photo-1586773860418-d37222d8fce3?auto=format&fit=crop&w=900&q=80" alt="Hospital facility">
+   <span class="main-icon">🏥</span><strong>Hospitals</strong>
+   <span>Hospital departments, staff, patients, appointments and billing.</span>
+  </button>
+  <button class="main-card" onclick="openCategory('airports')">
+   <img class="cover-photo" src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=900&q=80" alt="Airport aircraft">
+   <span class="main-icon">✈️</span><strong>Airports</strong>
+   <span>Airport staff, flights, passengers, arrivals and departures.</span>
+  </button>
+  <button class="main-card" onclick="openCategory('ports')">
+   <img class="cover-photo" src="https://images.unsplash.com/photo-1494412519320-aa613dfb7738?auto=format&fit=crop&w=900&q=80" alt="Shipping port containers">
+   <span class="main-icon">⚓</span><strong>Ports & Inland Depots</strong>
+   <span>Seaports, inland container depots, vessels and cargo.</span>
   </button>
  </div>
 </section>
@@ -492,13 +509,13 @@ footer{text-align:center;color:var(--muted);padding:24px}
 
 </main>
 
-<footer>Kenya Management Hub © 2026</footer>
+<footer>Kenya Management Hub © 2026<br><span class="small">This HTML is the interface foundation. Institution separation, administrator privileges and protection of sensitive records must be enforced through Firebase security rules and role-based access before real multi-institution or patient data is used.</span></footer>
 
 <script type="module">
 import{initializeApp}from'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import{
  getAuth,onAuthStateChanged,createUserWithEmailAndPassword,
- signInWithEmailAndPassword,signOut
+ signInWithEmailAndPassword,signOut,sendPasswordResetEmail
 }from'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import{
  getFirestore,collection,addDoc,getDocs,query,orderBy,
@@ -527,17 +544,32 @@ const categories={
  schools:{
   title:'School Management',
   desc:'School administration, academics, learners and finances.',
-  modules:['schoolDetails','students','teachers','finance','expenses','timetables','academics','excel','calculators']
+  modules:['schoolDetails','students','teachers','schoolEmployees','attendance','leave','contacts','finance','expenses','timetables','academics','excel','calculators','myActivity']
  },
  businesses:{
   title:'Business Management',
   desc:'Manage business operations, stock, sales and finances.',
-  modules:['businessDetails','products','sales','customers','expenses','calculators']
+  modules:['businessDetails','products','sales','customers','contacts','expenses','calculators','myActivity']
  },
- companies:{
+  companies:{
   title:'Company Management',
   desc:'Manage company operations, employees and finances.',
-  modules:['companyDetails','employees','departments','attendance','payroll','expenses']
+  modules:['companyDetails','employees','departments','attendance','payroll','leave','contacts','expenses','myActivity']
+ },
+ hospitals:{
+  title:'Hospital Management',
+  desc:'Manage hospital administration, departments, staff, patients and billing.',
+  modules:['hospitalDetails','hospitalDepartments','doctors','nurses','hospitalStaff','patients','appointments','wards','hospitalBilling','attendance','leave','contacts','expenses','myActivity']
+ },
+ airports:{
+  title:'Airport Management',
+  desc:'Manage airport operations, staff, flights, passengers and cargo.',
+  modules:['airportDetails','airportDepartments','airportStaff','pilots','groundCrew','flights','passengers','airportCargo','airportBaggage','attendance','leave','contacts','expenses','myActivity']
+ },
+ ports:{
+  title:'Port & Inland Container Depot Management',
+  desc:'Manage seaports and inland container depots, cargo, vessels, staff and payments.',
+  modules:['portDetails','portDepartments','portStaff','vessels','shipments','cargoTracking','portPayments','attendance','leave','contacts','expenses','myActivity']
  }
 };
 
@@ -545,17 +577,17 @@ const modules={
  schoolDetails:{
   title:'School Registration & Details',
   desc:'Register and manage school profiles.',
-  fields:['School name','School code','County / location','School type','Education level','School phone','School email','Postal address']
+  fields:['School name','School code','County / location','School type','Education level','School phone','School email','Postal address','Physical address','Website','Headteacher / principal name','Headteacher / principal phone','School logo photo']
  },
  students:{
   title:'Pupil / Student Management',
   desc:'Admissions and student records.',
-  fields:['Learner full name','Admission number','Class / Grade / Form','Stream','Gender','Date of birth','Parent / guardian full name','Guardian relationship','Guardian phone number','Home address','Learner photo']
+  fields:['Learner full name','Admission number','Class / Grade / Form','Stream','Gender','Date of birth','Parent / guardian full name','Guardian relationship','Guardian phone number','Home address','Learner photo','Guardian email address','Alternative emergency contact name','Alternative emergency contact phone']
  },
  teachers:{
   title:'Teacher Management',
   desc:'Teacher and staff information.',
-  fields:['Teacher full name','Staff number','TSC number','Subject','Department','Phone number','Email address','Teacher photo']
+  fields:['Teacher full name','Staff number','TSC number','Subject','Department','Phone number','Email address','Teacher photo','Physical address','Emergency contact name','Emergency contact phone']
  },
  timetables:{
   title:'Timetable Management',
@@ -606,7 +638,36 @@ const modules={
   title:'Payroll Management',
   desc:'Record salary and payroll information.',
   fields:['Employee name','Employee number','Basic salary (KSh)','Allowances (KSh)','Deductions (KSh)','Net salary (KSh)','Payment date','Payment reference']
- }
+ },
+ schoolEmployees:{title:'School Employee Management',desc:'Manage non-teaching employees such as secretaries, bursars, cleaners, cooks and security staff.',fields:['Employee full name','Staff number','Job title','Department','Phone number','Email address','Physical address','Emergency contact name','Emergency contact phone','Employment date','Employment status','Basic salary (KSh)','Leave days entitlement','Leave days taken','Leave days remaining']},
+ leave:{title:'Leave & Absence Management',desc:'Record staff leave and learner authorised absences, reasons, approvals and history.',fields:['Person full name','Staff / admission number','Person type','Leave / absence type','Start date','End date','Number of days','Annual leave entitlement (if applicable)','Leave days already taken','Leave days remaining','Reason','Requested by','Approved by','Approval status','Decision date','Notes']},
+ contacts:{title:'Contacts Directory',desc:'Keep institution, parent/guardian, staff, supplier and emergency contact details.',fields:['Contact category','Related person / institution','Full name / organisation','Relationship / role','Phone number','Alternative phone','Email address','Postal / physical address','Emergency contact name','Emergency contact phone','Notes']},
+ myActivity:{title:'My Activity & Login History',desc:'View activity recorded under this signed-in account. Platform-wide audit access will be configured securely later.',fields:['Activity','Details','Account email','Date and time']},
+ hospitalDetails:{title:'Hospital Registration & Details',desc:'Register hospital profile and official contacts.',fields:['Hospital name','Registration / licence number','Hospital type','County / location','Physical address','Postal address','Main phone','Email address','Website','Medical superintendent / administrator']},
+ hospitalDepartments:{title:'Hospital Departments',desc:'Manage hospital units and department heads.',fields:['Department name','Department head','Phone / extension','Location / ward','Description']},
+ doctors:{title:'Doctor Records',desc:'Manage doctor profiles and professional contacts.',fields:['Doctor full name','Registration number','Specialisation','Department','Phone number','Email address','Physical address','Emergency contact name','Emergency contact phone']},
+ nurses:{title:'Nurse Records',desc:'Manage nurse profiles and professional contacts.',fields:['Nurse full name','Staff number','Nursing registration number','Department','Phone number','Email address','Physical address','Emergency contact name','Emergency contact phone']},
+ hospitalStaff:{title:'Hospital Staff Management',desc:'Manage other hospital employees and support staff.',fields:['Staff full name','Staff number','Job title','Department','Phone number','Email address','Physical address','Emergency contact name','Emergency contact phone','Employment date','Employment status','Basic salary (KSh)']},
+ patients:{title:'Patient Registration & Records',desc:'Basic patient registration fields. Do not use for real patient records until appropriate privacy and security safeguards are implemented.',fields:['Patient full name','Patient number','Date of birth','Gender','Phone number','Email address','Home address','Next of kin name','Next of kin relationship','Next of kin phone','Department / clinic','Registration date','Notes']},
+ appointments:{title:'Appointments Management',desc:'Record patient appointments and clinic schedules.',fields:['Patient name','Patient number','Department / clinic','Doctor / clinician','Appointment date','Appointment time','Reason for visit','Appointment status','Contact phone']},
+ wards:{title:'Wards & Bed Management',desc:'Keep administrative ward and bed allocation records.',fields:['Ward name','Ward type','Bed number','Patient number','Patient name','Admission date','Discharge date','Bed status','Notes']},
+ hospitalBilling:{title:'Hospital Billing & Payments',desc:'Record invoices, service charges and payments.',fields:['Patient name','Patient number','Invoice number','Service / description','Amount charged (KSh)','Amount paid (KSh)','Balance (KSh)','Payment method','Payment date','Receipt number']},
+ airportDetails:{title:'Airport Registration & Details',desc:'Register airport and operator details.',fields:['Airport name','IATA code','ICAO code','Airport operator','County / location','Physical address','Main phone','Email address','Airport manager']},
+ airportDepartments:{title:'Airport Departments',desc:'Manage airport operational departments.',fields:['Department name','Department head','Contact phone','Location / terminal','Description']},
+ airportStaff:{title:'Airport Staff Management',desc:'Manage airport administration and operational staff.',fields:['Staff full name','Staff number','Job title','Department','Phone number','Email address','Address','Emergency contact name','Emergency contact phone','Employment date','Employment status','Basic salary (KSh)']},
+ pilots:{title:'Pilot Records',desc:'Manage pilot profiles and licence details.',fields:['Pilot full name','Staff number','Pilot licence number','Licence expiry date','Airline / operator','Phone number','Email address','Emergency contact name','Emergency contact phone','Employment status']},
+ groundCrew:{title:'Ground Crew Records',desc:'Manage ground handling and terminal operations personnel.',fields:['Crew member full name','Staff number','Role','Department','Phone number','Email address','Emergency contact name','Emergency contact phone','Employment status']},
+ flights:{title:'Flight Arrivals & Departures',desc:'Record scheduled and actual flight movements.',fields:['Flight number','Airline','Origin airport','Destination airport','Arrival / departure','Scheduled date','Scheduled time','Actual date','Actual time','Terminal / gate','Flight status']},
+ passengers:{title:'Passenger Records',desc:'Keep operational passenger movement records.',fields:['Passenger full name','Travel document / booking reference','Flight number','Origin','Destination','Travel date','Contact phone','Passenger status']},
+ airportCargo:{title:'Airport Cargo Records',desc:'Track air cargo consignments.',fields:['Cargo reference','Airline / handler','Sender name','Receiver name','Origin','Destination','Cargo description','Weight (kg)','Arrival / dispatch date','Cargo status']},
+ airportBaggage:{title:'Baggage Records',desc:'Track baggage handling and claims.',fields:['Baggage tag number','Passenger name','Flight number','Baggage description','Date','Terminal / location','Baggage status','Notes']},
+ portDetails:{title:'Port & Inland Container Depot Registration',desc:'Register a seaport or inland container depot.',fields:['Facility name','Facility type (Seaport / Inland Container Depot)','Port / depot code','Operator','County / location','Physical address','Main phone','Email address','Facility manager']},
+ portDepartments:{title:'Port & Depot Departments',desc:'Manage port and depot operational departments.',fields:['Department name','Department head','Contact phone','Terminal / yard','Description']},
+ portStaff:{title:'Port & Depot Staff Management',desc:'Manage port, terminal and inland depot employees.',fields:['Staff full name','Staff number','Job title','Department','Phone number','Email address','Address','Emergency contact name','Emergency contact phone','Employment date','Employment status','Basic salary (KSh)']},
+ vessels:{title:'Vessel Arrivals & Departures',desc:'Record vessel calls and movement schedules.',fields:['Vessel name','Vessel IMO / registration number','Shipping line','Vessel type','Origin port','Destination port','Arrival date','Departure date','Berth','Vessel status']},
+ shipments:{title:'Shipment & Container Records',desc:'Register shipments and container movements.',fields:['Shipment reference','Container number','Bill of lading number','Shipping line','Consignor','Consignee','Origin','Destination / depot','Arrival date','Release date','Shipment status']},
+ cargoTracking:{title:'Cargo Handling & Tracking',desc:'Track cargo handling, storage and release.',fields:['Cargo reference','Container / shipment number','Cargo description','Weight (kg)','Handling location','Received date','Released date','Responsible officer','Cargo status','Notes']},
+ portPayments:{title:'Port & Depot Fees / Payments',desc:'Record handling, storage and service charges.',fields:['Customer / agent name','Shipment / container reference','Fee type','Amount charged (KSh)','Amount paid (KSh)','Balance (KSh)','Payment date','Payment method','Receipt / invoice number']}
 };
 
 let currentUser=null,currentCategory=null,currentModule=null;
@@ -636,6 +697,15 @@ async function getAllRecords(){
  return allRecords;
 }
 
+async function logActivity(action,details){
+ if(!currentUser)return;
+ await addDoc(recordsRef(),{
+  module:'myActivity',category:currentCategory||'platform',
+  values:[action,details,currentUser.email||'',new Date().toLocaleString()],
+  createdAt:serverTimestamp()
+ });
+}
+
 function hideAllViews(){
  ['dashboard','categoryView','moduleView','financeView','expensesView',
   'salesView','excelView','calculatorsView'].forEach(id=>$(id).classList.add('hidden'));
@@ -655,7 +725,19 @@ window.createAccount=async()=>{
  }catch(e){$('authMessage').textContent=friendlyError(e);}
 };
 
-window.signOutUser=()=>signOut(auth);
+window.resetPassword=async()=>{
+ const email=$('email').value.trim();
+ if(!email){$('authMessage').textContent='Enter your account email address first, then tap Forgot password.';return;}
+ try{
+  await sendPasswordResetEmail(auth,email);
+  $('authMessage').textContent='Password reset instructions have been sent to '+email+'. Check your inbox and spam folder.';
+ }catch(e){$('authMessage').textContent=friendlyError(e);}
+};
+
+window.signOutUser=async()=>{
+ try{await logActivity('Signed out','User signed out of Kenya Management Hub.');}catch(e){}
+ await signOut(auth);
+};
 
 onAuthStateChanged(auth,user=>{
  currentUser=user;
@@ -664,8 +746,10 @@ onAuthStateChanged(auth,user=>{
  hideAllViews();
  if(user){
   $('dashboard').classList.remove('hidden');
-  $('userLabel').textContent='Signed in as '+user.email;
+  const lastLogin=user.metadata?.lastSignInTime||'Not available';
+  $('userLabel').textContent='Signed in as '+user.email+' | Last login: '+lastLogin;
   $('globalSearch').value='';
+  logActivity('Signed in','Successful sign-in. Last login: '+lastLogin).catch(()=>{});
  }
 });
 
@@ -691,7 +775,10 @@ window.openCategory=category=>{
   academics:'📚',excel:'📊',calculators:'🧮',
   businessDetails:'🏪',products:'📦',sales:'🛒',
   customers:'🤝',companyDetails:'🏢',employees:'👥',
-  departments:'🏬',attendance:'🕒',payroll:'💵'
+  departments:'🏬',attendance:'🕒',payroll:'💵',schoolEmployees:'🧑‍💼',leave:'📅',contacts:'☎️',myActivity:'📋',
+  hospitalDetails:'🏥',hospitalDepartments:'🩺',doctors:'👨‍⚕️',nurses:'👩‍⚕️',hospitalStaff:'👥',patients:'🧑',appointments:'🗓️',wards:'🛏️',hospitalBilling:'💳',
+  airportDetails:'✈️',airportDepartments:'🛫',airportStaff:'👥',pilots:'🧑‍✈️',groundCrew:'🦺',flights:'🛬',passengers:'🧳',airportCargo:'📦',airportBaggage:'🧳',
+  portDetails:'⚓',portDepartments:'🚢',portStaff:'👷',vessels:'🚢',shipments:'📦',cargoTracking:'🚚',portPayments:'💳'
  };
 
  info.modules.forEach(id=>{
@@ -817,6 +904,7 @@ $('recordForm').addEventListener('submit',async e=>{
     createdAt:serverTimestamp()
    });
   }
+  await logActivity(editingId?'Updated record':'Added record',modules[currentModule].title+' in '+(currentCategory||'platform'));
   $('recordForm').reset();
   editingId=null;
   $('cancelEditButton').classList.add('hidden');
@@ -830,11 +918,11 @@ async function loadRecords(id){
  $('recordsTable').textContent='Loading records...';
  try{
   const all=await getAllRecords();
-  const filtered=all.filter(x=>x.module===id);
+  const filtered=all.filter(x=>x.module===id&&x.category===currentCategory);
   currentRows=filtered.map(x=>{
    const row=x.values||[];
    if(id==='students'&&row.length===8){
-    return [row[0],row[1],row[2],'',row[3],row[4],row[5],'',row[6],row[7],''];
+    return [row[0],row[1],row[2],'',row[3],row[4],row[5],'',row[6],row[7],'','','',''];
    }
    if(id==='teachers'&&row.length===7)return [...row,''];
    return row;
@@ -931,6 +1019,7 @@ window.deleteRecord=async index=>{
  try{
   await deleteDoc(doc(db,'users',currentUser.uid,'records',currentDocs[index]));
   await loadRecords(currentModule);
+  await logActivity('Deleted record',modules[currentModule].title+' record was deleted.');
   alert('Record deleted.');
  }catch(e){alert('Could not delete record: '+friendlyError(e));}
 };
@@ -975,6 +1064,9 @@ const searchMap=[
  {name:'Schools',category:'schools'},
  {name:'Businesses',category:'businesses'},
  {name:'Companies',category:'companies'},
+ {name:'Hospitals',category:'hospitals'},
+ {name:'Airports',category:'airports'},
+ {name:'Ports & Inland Depots',category:'ports'},
  ...Object.entries(categories).flatMap(([cat,data])=>data.modules.map(id=>({
   name:id==='excel'?'Excel Results Import':id==='finance'?'Learner Fees':id==='calculators'?'Calculators':modules[id]?.title||id,
   category:cat,module:id
@@ -1213,7 +1305,7 @@ window.shareFeeStatement=()=>location.href='https://wa.me/?text='+encodeURICompo
 window.openExpenses=async(category=currentCategory)=>{
  currentCategory=category||currentCategory;
  hideAllViews();$('expensesView').classList.remove('hidden');
- const names={schools:'School Expenses',businesses:'Business Expenses',companies:'Company Expenses'};
+ const names={schools:'School Expenses',businesses:'Business Expenses',companies:'Company Expenses',hospitals:'Hospital Expenses',airports:'Airport Expenses',ports:'Port & Depot Expenses'};
  $('expensesTitle').textContent=names[currentCategory]||'Expenses Management';
  $('expenseDate').value=today();
  expenseEditingId=null;
@@ -1251,7 +1343,9 @@ $('expenseForm').addEventListener('submit',async e=>{
   $('expenseForm').reset();$('expenseDate').value=today();
   expenseEditingId=null;$('expenseCancelButton').classList.add('hidden');
   $('expenseSaveButton').textContent='Save expense';
-  await loadExpenses();alert('Expense saved.');
+  await loadExpenses();
+  await logActivity('Saved expense',data.description+' - '+money(data.amount));
+  alert('Expense saved.');
  }catch(err){alert('Could not save expense: '+friendlyError(err));}
 });
 
