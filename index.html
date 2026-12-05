@@ -118,6 +118,47 @@ footer {
 
 <h3>Registered Schools</h3>
 <div id="schoolList">No schools registered yet.</div>
+  
+<div style="margin-top:15px;">
+  <button onclick="printSchoolReport()">🖨️ Print Schools</button>
+  <button onclick="downloadSchoolReport()">📄 Download PDF</button>
+  <button onclick="shareSchoolReport()">📤 Share Schools</button>
+</div>
+
+<script>
+function getSchoolReport() {
+  const schools = document.getElementById("schoolList").innerText;
+
+  return "KENYA MANAGEMENT HUB\nSCHOOL REGISTRATION REPORT\n\n"
+    + schools
+    + "\n\nDate: " + new Date().toLocaleDateString();
+}
+
+function printSchoolReport() {
+  const w = window.open("", "_blank");
+  if (!w) {
+    alert("Please allow pop-ups to print.");
+    return;
+  }
+
+  const report = getSchoolReport();
+  const pre = w.document.createElement("pre");
+  pre.textContent = report;
+  w.document.body.appendChild(pre);
+  w.document.close();
+  w.print();
+}
+
+function downloadSchoolReport() {
+  alert("Next we will connect the PDF generator so this downloads as a real PDF.");
+}
+
+function shareSchoolReport() {
+  const report = getSchoolReport();
+  window.open("https://wa.me/?text=" + encodeURIComponent(report), "_blank");
+}
+    </script>
+  
 </div>
 <div class="module"><h3>👨‍🎓 Students</h3><p>Admissions and student records</p></div>
 <div class="module"><h3>💰 Finance</h3><p>Fees, payments and balances</p></div>
