@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -29,10 +28,7 @@ nav button{margin:3px;background:transparent;color:white;border:1px solid #fffff
  box-shadow:0 2px 8px #0000000c
 }
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:13px;margin-top:17px}
-.main-card{
- border:2px solid var(--line);cursor:pointer;text-align:center;
- color:var(--ink);min-height:155px
-}
+.main-card{border:2px solid var(--line);cursor:pointer;text-align:center;color:var(--ink);min-height:155px}
 .main-card:hover,.module:hover{border-color:var(--green2)}
 .main-icon{font-size:43px;display:block;margin-bottom:10px}
 .main-card strong{display:block;color:var(--green);font-size:19px;margin-bottom:7px}
@@ -42,6 +38,8 @@ nav button{margin:3px;background:transparent;color:white;border:1px solid #fffff
 .module span{color:var(--muted);font-size:13px}
 button{cursor:pointer;border:0;border-radius:7px;padding:11px 14px;background:var(--green2);color:white;font-weight:600}
 button.secondary{background:#e8eef2;color:var(--ink)}
+button.danger{background:#b42318;color:white}
+button:disabled{opacity:.55;cursor:not-allowed}
 input,select,textarea{
  width:100%;padding:12px;margin:7px 0;border:1px solid #cbd5e1;
  border-radius:7px;font:inherit;background:white
@@ -60,17 +58,32 @@ th{background:#edf4f0}
 .checklist{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:7px}
 .checkitem{background:#f5f8f6;padding:9px;border-radius:7px;font-size:13px}
 .checkitem input{width:auto;margin-right:6px}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:12px 0}
+.stat{background:#edf4f0;border-radius:9px;padding:13px}
+.stat strong{display:block;color:var(--green);font-size:20px;margin-top:5px}
+.searchbox{max-width:650px;margin:15px auto;position:relative}
+.searchbox input{margin:0}
+.suggestions{position:absolute;top:100%;left:0;right:0;background:white;border:1px solid var(--line);border-radius:8px;z-index:50;max-height:330px;overflow:auto;box-shadow:0 5px 15px #0002}
+.suggestion{display:block;width:100%;text-align:left;background:white;color:var(--ink);border-radius:0;border-bottom:1px solid var(--line);font-weight:400}
+.suggestion:hover{background:#edf4f0}
 footer{text-align:center;color:var(--muted);padding:24px}
 @media(max-width:600px){
  header h1{font-size:21px}
  .container{padding:10px}
  .panel{padding:13px}
  nav button{font-size:12px;padding:8px}
+ th,td{font-size:12px;padding:7px}
+}
+@media print{
+ nav,.actions,button,.searchbox{display:none!important}
+ body{background:white}
+ .panel{box-shadow:none}
 }
 </style>
 </head>
 
 <body>
+
 <header>
  <h1>Kenya Management Hub</h1>
  <p>One platform. Many schools. Better management.</p>
@@ -87,13 +100,10 @@ footer{text-align:center;color:var(--muted);padding:24px}
 <section id="authView" class="authbox">
  <h2>Sign in to Kenya Management Hub</h2>
  <p class="small">Create an account or sign in to access your management system.</p>
-
  <label>Email address</label>
  <input id="email" type="email" placeholder="you@example.com">
-
  <label>Password</label>
  <input id="password" type="password" placeholder="At least 6 characters">
-
  <div class="actions">
   <button onclick="signIn()">Sign in</button>
   <button class="secondary" onclick="createAccount()">Create account</button>
@@ -101,13 +111,17 @@ footer{text-align:center;color:var(--muted);padding:24px}
  <div id="authMessage" class="status">Sign in or create an account to continue.</div>
 </section>
 
-<!-- MAIN DASHBOARD: ONLY THREE MAIN ICONS -->
+<!-- MAIN DASHBOARD -->
 <section id="dashboard" class="hidden">
- <div class="panel topline">
-  <div>
-   <h2>Management Dashboard</h2>
-   <p class="small">Choose the type of organisation you want to manage.</p>
-   <div id="userLabel" class="small"></div>
+ <div class="panel">
+  <h2>Management Dashboard</h2>
+  <p class="small">Search for a section or choose an organisation below.</p>
+  <div id="userLabel" class="small"></div>
+
+  <div class="searchbox">
+   <input id="globalSearch" type="search"
+    placeholder="Search anything... e.g. Finance, Grade 4, Payroll, Stock">
+   <div id="searchSuggestions" class="suggestions hidden"></div>
   </div>
  </div>
 
@@ -121,7 +135,7 @@ footer{text-align:center;color:var(--muted);padding:24px}
   <button class="main-card" onclick="openCategory('businesses')">
    <span class="main-icon">🏪</span>
    <strong>Businesses</strong>
-   <span>Stock, products, sales, customers and business finances.</span>
+   <span>Stock, products, sales, customers and finances.</span>
   </button>
 
   <button class="main-card" onclick="openCategory('companies')">
@@ -144,7 +158,7 @@ footer{text-align:center;color:var(--muted);padding:24px}
  <div class="grid" id="categoryGrid"></div>
 </section>
 
-<!-- RECORD MANAGEMENT -->
+<!-- GENERAL RECORDS -->
 <section id="moduleView" class="panel hidden">
  <div class="topline">
   <div>
@@ -157,8 +171,9 @@ footer{text-align:center;color:var(--muted);padding:24px}
  <form id="recordForm">
   <div id="formFields"></div>
   <div class="actions">
-   <button type="submit">Save record</button>
+   <button type="submit" id="saveRecordButton">Save record</button>
    <button type="reset" class="secondary">Clear form</button>
+   <button type="button" class="secondary hidden" id="cancelEditButton" onclick="cancelEdit()">Cancel edit</button>
   </div>
  </form>
 
@@ -175,71 +190,247 @@ footer{text-align:center;color:var(--muted);padding:24px}
  </div>
 </section>
 
+<!-- FINANCE / LEARNER FEES -->
+<section id="financeView" class="panel hidden">
+ <div class="topline">
+  <div>
+   <h2>School Finance & Learner Fee Accounts</h2>
+   <p class="small">Set class fees, find learners and record payments.</p>
+  </div>
+  <button class="secondary" onclick="backToCategory()">Back</button>
+ </div>
+
+ <h3 class="section-title">1. Set fees for a class</h3>
+ <form id="feeStructureForm">
+  <label>Class / Grade / Form</label>
+  <input id="feeClass" required placeholder="For example Grade 4 or Form 2">
+  <label>School year</label>
+  <input id="feeYear" type="number" required>
+  <label>Term</label>
+  <select id="feeTerm" required>
+   <option value="">Select term</option>
+   <option>Term 1</option><option>Term 2</option>
+   <option>Term 3</option><option>Full year</option>
+  </select>
+  <label>Total fees for this class (KSh)</label>
+  <input id="feeStructureAmount" type="number" min="0" step="0.01" required>
+  <button type="submit">Save class fee structure</button>
+ </form>
+ <div id="feeStructureList" class="tablewrap"></div>
+
+ <hr>
+ <h3 class="section-title">2. Find a learner</h3>
+ <label>Search by learner name or admission number</label>
+ <input id="learnerSearch" placeholder="Type learner name or admission number">
+ <div id="learnerSuggestions" class="status">Search for a learner to open their fee account.</div>
+
+ <div id="learnerAccount" class="hidden">
+  <h3 id="learnerName"></h3>
+  <p id="learnerDetails" class="small"></p>
+
+  <div class="statgrid">
+   <div class="stat">Total fees<strong id="learnerTotal">KSh 0</strong></div>
+   <div class="stat">Total paid<strong id="learnerPaid">KSh 0</strong></div>
+   <div class="stat">Balance<strong id="learnerBalance">KSh 0</strong></div>
+  </div>
+
+  <h3 class="section-title">3. Record a payment</h3>
+  <form id="paymentForm">
+   <label>What was the payment for?</label>
+   <select id="paymentPurpose" required>
+    <option value="">Select payment purpose</option>
+    <option>Tuition fees</option>
+    <option>Medical fees</option>
+    <option>Boarding fees</option>
+    <option>Activity fees</option>
+    <option>Transport</option>
+    <option>Meals</option>
+    <option>Other charges</option>
+   </select>
+   <label>Amount paid (KSh)</label>
+   <input id="paymentAmount" type="number" min="0.01" step="0.01" required>
+   <label>Payment date</label>
+   <input id="paymentDate" type="date" required>
+   <label>Receipt number</label>
+   <input id="paymentReceipt" required placeholder="Receipt number">
+   <label>Payment method</label>
+   <select id="paymentMethod" required>
+    <option value="">Select method</option>
+    <option>M-Pesa</option><option>Cash</option>
+    <option>Bank</option><option>Other</option>
+   </select>
+   <p id="paymentPreview" class="status">New balance: KSh 0</p>
+   <button type="submit">Save payment</button>
+  </form>
+
+  <h3 class="section-title">Payment history</h3>
+  <div id="paymentHistory" class="tablewrap"></div>
+  <div class="actions">
+   <button onclick="printFeeStatement()">Print fee statement</button>
+   <button onclick="downloadFeeStatement()">Download PDF statement</button>
+   <button onclick="shareFeeStatement()">Share statement on WhatsApp</button>
+  </div>
+ </div>
+</section>
+
+<!-- EXPENSES -->
+<section id="expensesView" class="panel hidden">
+ <div class="topline">
+  <div>
+   <h2 id="expensesTitle">Expenses Management</h2>
+   <p class="small">Record expenditure and calculate totals for different dates.</p>
+  </div>
+  <button class="secondary" onclick="backToCategory()">Back</button>
+ </div>
+
+ <form id="expenseForm">
+  <label>Date</label>
+  <input id="expenseDate" type="date" required>
+  <label>Expense description</label>
+  <input id="expenseDescription" required placeholder="For example rent, electricity, salaries">
+  <label>Amount (KSh)</label>
+  <input id="expenseAmount" type="number" min="0.01" step="0.01" required>
+  <div class="actions">
+   <button type="submit" id="expenseSaveButton">Save expense</button>
+   <button type="button" class="secondary hidden" id="expenseCancelButton" onclick="cancelExpenseEdit()">Cancel edit</button>
+  </div>
+ </form>
+
+ <h3 class="section-title">Expenditure summary</h3>
+ <div class="statgrid">
+  <div class="stat">Today<strong id="expenseToday">KSh 0</strong></div>
+  <div class="stat">This week<strong id="expenseWeek">KSh 0</strong></div>
+  <div class="stat">This month<strong id="expenseMonth">KSh 0</strong></div>
+  <div class="stat">This year<strong id="expenseYear">KSh 0</strong></div>
+ </div>
+
+ <h3 class="section-title">Search expenditure by dates</h3>
+ <div class="grid">
+  <div>
+   <label>Start date</label>
+   <input id="expenseStart" type="date">
+  </div>
+  <div>
+   <label>End date</label>
+   <input id="expenseEnd" type="date">
+  </div>
+ </div>
+ <div class="actions">
+  <button onclick="filterExpenses()">Calculate selected period</button>
+  <button class="secondary" onclick="clearExpenseFilter()">Show all expenses</button>
+ </div>
+ <div id="expensePeriodTotal" class="status">Selected period expenditure: KSh 0</div>
+
+ <h3 class="section-title">Expense records</h3>
+ <div id="expenseTable" class="tablewrap"></div>
+ <div class="actions">
+  <button onclick="printExpenses()">Print expenses</button>
+  <button onclick="downloadExpenses()">Download PDF</button>
+  <button onclick="shareExpenses()">Share on WhatsApp</button>
+ </div>
+</section>
+
+<!-- SALES -->
+<section id="salesView" class="panel hidden">
+ <div class="topline">
+  <div>
+   <h2>Sales & Stock Control</h2>
+   <p class="small">Record sales and automatically update remaining stock.</p>
+  </div>
+  <button class="secondary" onclick="backToCategory()">Back</button>
+ </div>
+
+ <div class="statgrid">
+  <div class="stat">Total sales<strong id="salesTotal">KSh 0</strong></div>
+  <div class="stat">Cost of goods sold<strong id="salesCost">KSh 0</strong></div>
+  <div class="stat">Gross profit<strong id="salesProfit">KSh 0</strong></div>
+ </div>
+
+ <h3 class="section-title">Record a sale</h3>
+ <form id="saleForm">
+  <label>Select product</label>
+  <select id="saleProduct" required>
+   <option value="">Select a product</option>
+  </select>
+  <label>Available quantity</label>
+  <input id="saleAvailable" readonly>
+  <label>Quantity sold</label>
+  <input id="saleQuantity" type="number" min="1" step="1" required>
+  <label>Selling price per item (KSh)</label>
+  <input id="salePrice" type="number" min="0.01" step="0.01" required>
+  <label>Customer name</label>
+  <input id="saleCustomer" placeholder="Customer name">
+  <label>Payment method</label>
+  <select id="saleMethod">
+   <option>M-Pesa</option><option>Cash</option>
+   <option>Bank</option><option>Credit</option><option>Other</option>
+  </select>
+  <label>Sale date</label>
+  <input id="saleDate" type="date" required>
+  <label>Receipt number</label>
+  <input id="saleReceipt" placeholder="Receipt number">
+  <div class="status" id="salePreview">Total sale: KSh 0 | Remaining stock: 0</div>
+  <button type="submit" id="saveSaleButton">Save sale and deduct stock</button>
+ </form>
+
+ <h3 class="section-title">Current stock</h3>
+ <div id="stockTable" class="tablewrap"></div>
+
+ <h3 class="section-title">Sales history</h3>
+ <div id="salesTable" class="tablewrap"></div>
+ <div class="actions">
+  <button onclick="printSales()">Print sales report</button>
+  <button onclick="downloadSales()">Download PDF</button>
+  <button onclick="shareSales()">Share on WhatsApp</button>
+ </div>
+</section>
+
 <!-- EXCEL IMPORT -->
 <section id="excelView" class="panel hidden">
  <div class="topline">
   <div>
    <h2>Excel Examination Results Import</h2>
-   <p class="small">Import existing primary or secondary school examination results.</p>
+   <p class="small">Import existing primary or secondary examination results.</p>
   </div>
   <button class="secondary" onclick="backToAcademics()">Back</button>
  </div>
 
  <label>Upload Excel workbook</label>
  <input id="excelFile" type="file" accept=".xlsx,.xls">
-
  <label>School name</label>
  <input id="excelSchool" placeholder="Enter school name">
-
  <label>Class / Grade / Form</label>
  <input id="excelClass" placeholder="For example Grade 4 or Form 2">
-
  <label>Examination name</label>
  <input id="excelExam" placeholder="For example End Term Examination">
-
  <label>Term</label>
  <select id="excelTerm">
   <option value="">Select term</option>
-  <option>Term 1</option>
-  <option>Term 2</option>
-  <option>Term 3</option>
-  <option>Mid-term</option>
-  <option>End of year</option>
-  <option>Other</option>
+  <option>Term 1</option><option>Term 2</option><option>Term 3</option>
+  <option>Mid-term</option><option>End of year</option><option>Other</option>
  </select>
-
  <label>Year</label>
  <input id="excelYear" type="number" placeholder="2026">
-
  <label>Worksheet in the workbook</label>
- <select id="sheetSelect">
-  <option value="">Upload a workbook first</option>
- </select>
-
+ <select id="sheetSelect"><option value="">Upload a workbook first</option></select>
  <label>Header row number</label>
  <input id="headerRow" type="number" min="1" value="1">
- <p class="small">Enter the row containing column headings. Your sample workbook uses different header rows in different worksheets.</p>
-
+ <p class="small">Choose the row containing the column headings.</p>
  <button onclick="prepareExcel(event)">Read worksheet and prepare columns</button>
 
  <div id="mappingArea" class="hidden">
   <h3 class="section-title">Match your Excel columns</h3>
-
   <label>Pupil / Student name column</label>
   <select id="nameColumn"></select>
-
   <label>Admission / Index / Pupil number column (optional)</label>
   <select id="numberColumn"></select>
-
   <h3 class="section-title">Select subject mark columns</h3>
-  <p class="small">Select only the actual subject marks. Do not select total, position or school code columns.</p>
+  <p class="small">Select actual subject marks only. Do not select total, position or school code.</p>
   <div id="subjectColumns" class="checklist"></div>
-
   <div class="actions">
    <button onclick="previewExcel(event)">Preview results</button>
   </div>
  </div>
-
  <div id="excelPreview" class="tablewrap"></div>
  <div class="actions">
   <button id="saveExcelButton" class="hidden" onclick="saveExcelResults(event)">Save imported results online</button>
@@ -284,7 +475,6 @@ footer{text-align:center;color:var(--muted);padding:24px}
  <input id="numB" type="number" placeholder="Second number">
  <button onclick="basicCalc()">Calculate</button>
  <p id="basicResult" class="status">Result:</p>
-
  <div class="actions">
   <button onclick="printCalculator()">Print calculator report</button>
   <button onclick="shareCalculator()">Share calculator report</button>
@@ -302,7 +492,8 @@ import{
  signInWithEmailAndPassword,signOut
 }from'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import{
- getFirestore,collection,addDoc,getDocs,query,orderBy,serverTimestamp
+ getFirestore,collection,addDoc,getDocs,query,orderBy,
+ serverTimestamp,doc,updateDoc,deleteDoc
 }from'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
 const firebaseConfig={
@@ -319,22 +510,25 @@ const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
 const $=id=>document.getElementById(id);
+const recordsRef=()=>collection(db,'users',currentUser.uid,'records');
+const money=n=>'KSh '+Number(n||0).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const today=()=>new Date().toISOString().slice(0,10);
 
 const categories={
  schools:{
   title:'School Management',
-  desc:'All school administration and academic services.',
-  modules:['schoolDetails','students','teachers','finance','timetables','academics','excel','calculators']
+  desc:'School administration, academics, learners and finances.',
+  modules:['schoolDetails','students','teachers','finance','expenses','timetables','academics','excel','calculators']
  },
  businesses:{
   title:'Business Management',
-  desc:'Manage business operations and finances.',
+  desc:'Manage business operations, stock, sales and finances.',
   modules:['businessDetails','products','sales','customers','expenses','calculators']
  },
  companies:{
   title:'Company Management',
-  desc:'Manage company operations and employees.',
-  modules:['companyDetails','employees','departments','attendance','payroll']
+  desc:'Manage company operations, employees and finances.',
+  modules:['companyDetails','employees','departments','attendance','payroll','expenses']
  }
 };
 
@@ -346,18 +540,13 @@ const modules={
  },
  students:{
   title:'Pupil / Student Management',
-  desc:'Admissions and student records for primary and secondary schools.',
+  desc:'Admissions and student records.',
   fields:['Student name','Admission / index number','Class / Grade / Form','Gender','Date of birth','Parent / guardian','Parent phone','Home address']
  },
  teachers:{
   title:'Teacher Management',
   desc:'Teacher and staff information.',
   fields:['Teacher name','Staff number','TSC number','Subject','Department','Phone number','Email address']
- },
- finance:{
-  title:'School Finance & Fees',
-  desc:'Manage fees, payments and balances.',
-  fields:['Student name','Admission number','Class','Description','Amount due (KSh)','Amount paid (KSh)','Payment date','Receipt number']
  },
  timetables:{
   title:'Timetable Management',
@@ -376,23 +565,13 @@ const modules={
  },
  products:{
   title:'Products & Stock Management',
-  desc:'Manage products and stock.',
+  desc:'Register products and opening stock. Sales deduct stock automatically.',
   fields:['Product name','Product code','Category','Quantity in stock','Buying price (KSh)','Selling price (KSh)','Supplier','Date received']
- },
- sales:{
-  title:'Sales Management',
-  desc:'Record business sales.',
-  fields:['Product / item','Quantity sold','Selling price (KSh)','Total sale (KSh)','Customer name','Payment method','Sale date','Receipt number']
  },
  customers:{
   title:'Customer Records',
   desc:'Manage customer details.',
   fields:['Customer name','Phone number','Email address','Location','Customer type','Notes']
- },
- expenses:{
-  title:'Business Expenses',
-  desc:'Record operating expenses.',
-  fields:['Expense description','Expense category','Amount (KSh)','Date','Paid to','Payment method']
  },
  companyDetails:{
   title:'Company Registration & Details',
@@ -421,15 +600,13 @@ const modules={
  }
 };
 
-let currentUser=null;
-let currentCategory=null;
-let currentModule=null;
-let currentRows=[];
-let currentDocs=[];
-let workbook=null;
-let excelRows=[];
-let excelHeaders=[];
-let preparedExcel=[];
+let currentUser=null,currentCategory=null,currentModule=null;
+let currentRows=[],currentDocs=[],editingId=null;
+let workbook=null,excelRows=[],excelHeaders=[],preparedExcel=[];
+let allRecords=[];
+let selectedLearner=null,learnerPayments=[],feeStructures=[];
+let expenseRows=[],expenseEditingId=null;
+let saleProducts=[],saleRows=[];
 
 function friendlyError(e){
  const messages={
@@ -437,9 +614,22 @@ function friendlyError(e){
   'auth/weak-password':'Use a password with at least 6 characters.',
   'auth/email-already-in-use':'This email already has an account. Please sign in.',
   'auth/invalid-credential':'Email or password is incorrect.',
-  'auth/network-request-failed':'Network error. Check your internet connection.'
+  'auth/network-request-failed':'Network error. Check your internet connection.',
+  'permission-denied':'Firebase permission denied. We will check Firestore rules next.'
  };
- return messages[e.code]||e.message;
+ return messages[e.code]||e.message||'An unexpected error occurred.';
+}
+
+async function getAllRecords(){
+ const snap=await getDocs(recordsRef());
+ allRecords=[];
+ snap.forEach(d=>allRecords.push({id:d.id,...d.data()}));
+ return allRecords;
+}
+
+function hideAllViews(){
+ ['dashboard','categoryView','moduleView','financeView','expensesView',
+  'salesView','excelView','calculatorsView'].forEach(id=>$(id).classList.add('hidden'));
 }
 
 window.signIn=async()=>{
@@ -466,57 +656,64 @@ onAuthStateChanged(auth,user=>{
  if(user){
   $('dashboard').classList.remove('hidden');
   $('userLabel').textContent='Signed in as '+user.email;
+  $('globalSearch').value='';
  }
 });
-
-function hideAllViews(){
- ['dashboard','categoryView','moduleView','excelView','calculatorsView']
- .forEach(id=>$(id).classList.add('hidden'));
-}
 
 window.showDashboard=()=>{
  hideAllViews();
  $('dashboard').classList.remove('hidden');
+ $('searchSuggestions').classList.add('hidden');
  window.scrollTo(0,0);
 };
 
 window.openCategory=category=>{
  currentCategory=category;
  hideAllViews();
-
  const info=categories[category];
  $('categoryTitle').textContent=info.title;
  $('categoryDescription').textContent=info.desc;
-
  const grid=$('categoryGrid');
  grid.innerHTML='';
 
  const icons={
   schoolDetails:'🏫',students:'👨‍🎓',teachers:'👩‍🏫',
-  finance:'💰',timetables:'🗓️',academics:'📚',
-  excel:'📊',calculators:'🧮',
+  finance:'💰',expenses:'🧾',timetables:'🗓️',
+  academics:'📚',excel:'📊',calculators:'🧮',
   businessDetails:'🏪',products:'📦',sales:'🛒',
-  customers:'🤝',expenses:'💳',
-  companyDetails:'🏢',employees:'👥',departments:'🏬',
-  attendance:'🕒',payroll:'💵'
+  customers:'🤝',companyDetails:'🏢',employees:'👥',
+  departments:'🏬',attendance:'🕒',payroll:'💵'
  };
 
  info.modules.forEach(id=>{
   const b=document.createElement('button');
   b.className='module';
   const title=id==='excel'?'Excel Results Import':
-   id==='calculators'?'Calculators':modules[id].title;
-  const desc=id==='excel'?'Upload existing examination results from Excel.':
-   id==='calculators'?'Fees, profit/loss and mathematics.':modules[id].desc;
-  b.innerHTML='<strong>'+icons[id]+' '+title+'</strong><span>'+desc+'</span>';
+   id==='calculators'?'Calculators':
+   id==='finance'?'Learner Fees & Finance':
+   modules[id]?.title||id;
+  const desc=id==='excel'?'Import existing examination results from Excel.':
+   id==='calculators'?'Fees, profit/loss and mathematics.':
+   id==='finance'?'Class fee structures, learner accounts and payments.':
+   id==='expenses'?'Record expenses and calculate expenditure by date.':
+   id==='sales'?'Record sales and automatically deduct stock.':
+   modules[id]?.desc||'';
+  b.innerHTML='';
+  const strong=document.createElement('strong');
+  strong.textContent=(icons[id]||'📁')+' '+title;
+  const span=document.createElement('span');
+  span.textContent=desc;
+  b.append(strong,span);
   b.onclick=()=>{
    if(id==='excel')openExcel();
    else if(id==='calculators')openCalculators();
+   else if(id==='finance')openFinance();
+   else if(id==='expenses')openExpenses();
+   else if(id==='sales')openSales();
    else openModule(id);
   };
   grid.appendChild(b);
  });
-
  $('categoryView').classList.remove('hidden');
  window.scrollTo(0,0);
 };
@@ -528,13 +725,12 @@ window.backToCategory=()=>{
 
 window.openModule=async id=>{
  currentModule=id;
+ editingId=null;
  hideAllViews();
  $('moduleView').classList.remove('hidden');
  $('moduleTitle').textContent=modules[id].title;
  $('moduleDescription').textContent=modules[id].desc;
-
- const holder=$('formFields');
- holder.innerHTML='';
+ $('formFields').innerHTML='';
 
  modules[id].fields.forEach((field,i)=>{
   const label=document.createElement('label');
@@ -543,18 +739,16 @@ window.openModule=async id=>{
   input.name='f'+i;
   input.placeholder=field;
   input.required=true;
-
   if(/amount|salary|price|quantity|marks|number of employees/i.test(field)){
-   input.type='number';
-   input.min='0';
+   input.type='number';input.min='0';
   }
   if(/date/i.test(field))input.type='date';
   if(/email/i.test(field))input.type='email';
-
-  holder.append(label,input);
+  $('formFields').append(label,input);
  });
-
  $('recordForm').reset();
+ $('cancelEditButton').classList.add('hidden');
+ $('saveRecordButton').textContent='Save record';
  await loadRecords(id);
  window.scrollTo(0,0);
 };
@@ -562,124 +756,92 @@ window.openModule=async id=>{
 $('recordForm').addEventListener('submit',async e=>{
  e.preventDefault();
  if(!currentUser||!currentModule)return;
-
  const values=modules[currentModule].fields.map((f,i)=>
   $('formFields').querySelector('[name="f'+i+'"]').value.trim()
  );
-
- if(values.some(v=>!v)){
-  alert('Please complete all fields.');
-  return;
- }
-
+ if(values.some(v=>!v)){alert('Please complete all fields.');return;}
  try{
-  await addDoc(collection(db,'users',currentUser.uid,'records'),{
-   module:currentModule,
-   category:currentCategory,
-   values,
-   createdAt:serverTimestamp()
-  });
+  if(editingId){
+   await updateDoc(doc(db,'users',currentUser.uid,'records',editingId),{
+    values,updatedAt:serverTimestamp()
+   });
+  }else{
+   await addDoc(recordsRef(),{
+    module:currentModule,category:currentCategory,values,
+    createdAt:serverTimestamp()
+   });
+  }
   $('recordForm').reset();
+  editingId=null;
+  $('cancelEditButton').classList.add('hidden');
+  $('saveRecordButton').textContent='Save record';
   await loadRecords(currentModule);
-  alert('Record saved online.');
- }catch(err){
-  alert('Could not save record: '+friendlyError(err));
- }
+  alert('Record saved successfully.');
+ }catch(err){alert('Could not save record: '+friendlyError(err));}
 });
 
 async function loadRecords(id){
  $('recordsTable').textContent='Loading records...';
  try{
-  const snap=await getDocs(query(
-   collection(db,'users',currentUser.uid,'records'),
-   orderBy('createdAt','desc')
-  ));
-
-  currentRows=[];
-  currentDocs=[];
-
-  snap.forEach(doc=>{
-   const x=doc.data();
-   if(x.module===id){
-    currentRows.push(x.values||[]);
-    currentDocs.push(doc.id);
-   }
-  });
+  const all=await getAllRecords();
+  const filtered=all.filter(x=>x.module===id);
+  currentRows=filtered.map(x=>x.values||[]);
+  currentDocs=filtered.map(x=>x.id);
   renderRecords();
  }catch(e){
-  $('recordsTable').textContent=
-   'Could not load records. Check Firestore rules and internet connection: '+friendlyError(e);
+  $('recordsTable').textContent='Could not load records: '+friendlyError(e);
  }
 }
 
 function renderRecords(){
  const fields=modules[currentModule].fields;
  $('recordCount').textContent=currentRows.length+' record(s)';
-
- if(!currentRows.length){
-  $('recordsTable').textContent='No records saved yet.';
-  return;
- }
-
+ if(!currentRows.length){$('recordsTable').textContent='No records saved yet.';return;}
  const table=document.createElement('table');
  const thead=document.createElement('thead');
  const head=document.createElement('tr');
-
- fields.forEach(f=>{
-  const th=document.createElement('th');
-  th.textContent=f;
-  head.appendChild(th);
- });
-
- const actionHead=document.createElement('th');
- actionHead.textContent='Actions';
- head.appendChild(actionHead);
- thead.appendChild(head);
- table.appendChild(thead);
-
+ fields.forEach(f=>{const th=document.createElement('th');th.textContent=f;head.appendChild(th);});
+ const ah=document.createElement('th');ah.textContent='Actions';head.appendChild(ah);
+ thead.appendChild(head);table.appendChild(thead);
  const body=document.createElement('tbody');
-
  currentRows.forEach((row,index)=>{
   const tr=document.createElement('tr');
-
-  fields.forEach((f,j)=>{
-   const td=document.createElement('td');
-   td.textContent=row[j]||'';
-   tr.appendChild(td);
-  });
-
+  fields.forEach((f,j)=>{const td=document.createElement('td');td.textContent=row[j]||'';tr.appendChild(td);});
   const action=document.createElement('td');
-  const edit=document.createElement('button');
-  edit.textContent='Edit';
+  const edit=document.createElement('button');edit.textContent='Edit';
   edit.onclick=()=>editRecord(index);
-
-  const del=document.createElement('button');
-  del.textContent='Delete';
-  del.className='secondary';
-  del.style.marginLeft='5px';
+  const del=document.createElement('button');del.textContent='Delete';del.className='danger';del.style.marginLeft='5px';
   del.onclick=()=>deleteRecord(index);
-
-  action.append(edit,del);
-  tr.appendChild(action);
-  body.appendChild(tr);
+  action.append(edit,del);tr.appendChild(action);body.appendChild(tr);
  });
-
- table.appendChild(body);
- $('recordsTable').replaceChildren(table);
+ table.appendChild(body);$('recordsTable').replaceChildren(table);
 }
 
 window.editRecord=index=>{
  const row=currentRows[index];
  modules[currentModule].fields.forEach((f,i)=>{
-  const input=$('formFields').querySelector('[name="f'+i+'"]');
-  input.value=row[i]||'';
+  $('formFields').querySelector('[name="f'+i+'"]').value=row[i]||'';
  });
- alert('The record has been placed in the form. After editing, save it as a new record. The original remains unchanged.');
+ editingId=currentDocs[index];
+ $('cancelEditButton').classList.remove('hidden');
+ $('saveRecordButton').textContent='Update record';
+ window.scrollTo(0,0);
+};
+
+window.cancelEdit=()=>{
+ editingId=null;
+ $('recordForm').reset();
+ $('cancelEditButton').classList.add('hidden');
+ $('saveRecordButton').textContent='Save record';
 };
 
 window.deleteRecord=async index=>{
  if(!confirm('Delete this record permanently?'))return;
- alert('Record deletion will be enabled after the database security and record-management update. No record has been deleted.');
+ try{
+  await deleteDoc(doc(db,'users',currentUser.uid,'records',currentDocs[index]));
+  await loadRecords(currentModule);
+  alert('Record deleted.');
+ }catch(e){alert('Could not delete record: '+friendlyError(e));}
 };
 
 function reportText(){
@@ -693,380 +855,670 @@ function reportText(){
  return s+'Generated: '+new Date().toLocaleString();
 }
 
-window.printReport=()=>{
+function printText(title,text){
  const w=window.open('','_blank');
  if(!w){alert('Allow pop-ups to print.');return;}
- const p=w.document.createElement('pre');
- p.style.whiteSpace='pre-wrap';
- p.textContent=reportText();
- w.document.body.append(p);
- w.document.close();
- w.print();
-};
+ const h=w.document.createElement('h2');h.textContent=title;
+ const p=w.document.createElement('pre');p.style.whiteSpace='pre-wrap';p.textContent=text;
+ w.document.body.append(h,p);w.document.close();w.print();
+}
 
-window.downloadPDF=()=>{
+function pdfText(filename,text){
  if(!window.jspdf){alert('PDF library did not load. Check internet.');return;}
  const d=new window.jspdf.jsPDF();
- const lines=d.splitTextToSize(reportText(),170);
- let y=20;
+ const lines=d.splitTextToSize(text,170);
+ let y=18;
  lines.forEach(line=>{
-  if(y>275){d.addPage();y=20;}
-  d.text(line,20,y);
-  y+=7;
+  if(y>275){d.addPage();y=18;}
+  d.text(line,20,y);y+=7;
  });
- d.save(currentModule+'-report.pdf');
-};
+ d.save(filename);
+}
 
-window.shareReport=()=>{
- location.href='https://wa.me/?text='+encodeURIComponent(reportText());
-};
+window.printReport=()=>printText('Management Report',reportText());
+window.downloadPDF=()=>pdfText(currentModule+'-report.pdf',reportText());
+window.shareReport=()=>location.href='https://wa.me/?text='+encodeURIComponent(reportText());
 
-/* EXCEL IMPORT */
+/* MAIN SEARCH: NAVIGATION AND SAVED RECORDS */
+const searchMap=[
+ {name:'Schools',category:'schools'},
+ {name:'Businesses',category:'businesses'},
+ {name:'Companies',category:'companies'},
+ ...Object.entries(categories).flatMap(([cat,data])=>data.modules.map(id=>({
+  name:id==='excel'?'Excel Results Import':id==='finance'?'Learner Fees':id==='calculators'?'Calculators':modules[id]?.title||id,
+  category:cat,module:id
+ })))
+];
 
-window.openExcel=()=>{
- hideAllViews();
- $('excelView').classList.remove('hidden');
- $('excelMessage').textContent='Upload an Excel workbook to begin.';
- $('mappingArea').classList.add('hidden');
- $('excelPreview').innerHTML='';
- $('saveExcelButton').classList.add('hidden');
+$('globalSearch').addEventListener('input',async()=>{
+ const term=$('globalSearch').value.trim().toLowerCase();
+ const box=$('searchSuggestions');
+ box.innerHTML='';
+ if(!term){box.classList.add('hidden');return;}
+ const matches=searchMap.filter(x=>x.name.toLowerCase().includes(term));
+ matches.slice(0,12).forEach(item=>{
+  const b=document.createElement('button');b.className='suggestion';b.textContent='Open: '+item.name;
+  b.onclick=()=>{
+   box.classList.add('hidden');
+   if(item.category&&!item.module)openCategory(item.category);
+   else if(item.module==='finance')openFinance();
+   else if(item.module==='expenses')openExpenses(item.category);
+   else if(item.module==='sales')openSales();
+   else if(item.module==='excel')openExcel();
+   else if(item.module==='calculators')openCalculators();
+   else if(item.module){currentCategory=item.category;openModule(item.module);}
+  };
+  box.appendChild(b);
+ });
+ try{
+  const all=await getAllRecords();
+  const found=all.filter(r=>{
+   const vals=(r.values||[]).join(' ').toLowerCase();
+   const extra=[r.studentName,r.admission,r.description,r.productName,r.name].join(' ').toLowerCase();
+   return vals.includes(term)||extra.includes(term);
+  }).slice(0,10);
+  found.forEach(r=>{
+   const b=document.createElement('button');b.className='suggestion';
+   const label=(r.values||[]).slice(0,3).join(' - ')||r.description||r.studentName||r.module;
+   b.textContent='Record: '+label+' ('+r.module+')';
+   b.onclick=()=>{
+    box.classList.add('hidden');
+    const cat=r.category||'schools';
+    currentCategory=cat;
+    if(r.module==='expenses')openExpenses(cat);
+    else if(r.module==='sales')openSales();
+    else if(r.module==='feePayments'||r.module==='feeStructures')openFinance();
+    else if(modules[r.module])openModule(r.module);
+    else openCategory(cat);
+   };
+   box.appendChild(b);
+  });
+ }catch(e){}
+ if(!box.children.length){
+  const p=document.createElement('div');p.className='suggestion';p.textContent='No matching sections or records found.';
+  box.appendChild(p);
+ }
+ box.classList.remove('hidden');
+});
+document.addEventListener('click',e=>{
+ if(!e.target.closest('.searchbox'))$('searchSuggestions').classList.add('hidden');
+});
+
+/* FINANCE AND LEARNER FEE ACCOUNTS */
+window.openFinance=async()=>{
+ hideAllViews();$('financeView').classList.remove('hidden');
+ $('feeYear').value=new Date().getFullYear();
+ $('paymentDate').value=today();
+ $('learnerAccount').classList.add('hidden');
+ selectedLearner=null;
+ $('learnerSearch').value='';
+ await loadFeeStructures();
  window.scrollTo(0,0);
 };
 
-$('excelFile').addEventListener('change',async e=>{
- const file=e.target.files[0];
- if(!file)return;
-
- if(!window.XLSX){
-  $('excelMessage').textContent='Excel reading library did not load. Check your internet connection.';
-  return;
- }
-
+async function loadFeeStructures(){
  try{
-  const data=await file.arrayBuffer();
-  workbook=XLSX.read(data,{type:'array'});
-  const select=$('sheetSelect');
-  select.innerHTML='';
-
-  workbook.SheetNames.forEach(name=>{
-   const option=document.createElement('option');
-   option.value=name;
-   option.textContent=name;
-   select.appendChild(option);
+  const all=await getAllRecords();
+  feeStructures=all.filter(x=>x.module==='feeStructures'&&x.category==='schools');
+  const table=document.createElement('table');
+  const head=document.createElement('tr');
+  ['Class','Year','Term','Total fees','Actions'].forEach(t=>{const th=document.createElement('th');th.textContent=t;head.appendChild(th);});
+  const thead=document.createElement('thead');thead.appendChild(head);table.appendChild(thead);
+  const body=document.createElement('tbody');
+  feeStructures.forEach(f=>{
+   const tr=document.createElement('tr');
+   [f.className,f.year,f.term,money(f.amount)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});
+   const td=document.createElement('td');
+   const del=document.createElement('button');del.className='danger';del.textContent='Delete';
+   del.onclick=async()=>{
+    if(!confirm('Delete this fee structure?'))return;
+    await deleteDoc(doc(db,'users',currentUser.uid,'records',f.id));
+    loadFeeStructures();
+   };
+   td.appendChild(del);tr.appendChild(td);body.appendChild(tr);
   });
+  table.appendChild(body);
+  $('feeStructureList').replaceChildren(table);
+  if(!feeStructures.length)$('feeStructureList').textContent='No class fee structures saved yet.';
+ }catch(e){$('feeStructureList').textContent='Could not load fee structures: '+friendlyError(e);}
+}
 
-  $('excelMessage').textContent=
-   'Workbook loaded. '+workbook.SheetNames.length+' worksheet(s) found. Select the worksheet you want to import.';
- }catch(err){
-  $('excelMessage').textContent='Could not read this Excel file: '+err.message;
+$('feeStructureForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const data={
+  module:'feeStructures',category:'schools',
+  className:$('feeClass').value.trim(),
+  year:$('feeYear').value,term:$('feeTerm').value,
+  amount:Number($('feeStructureAmount').value),
+  createdAt:serverTimestamp()
+ };
+ if(data.amount<0){alert('Enter a valid fee amount.');return;}
+ try{
+  await addDoc(recordsRef(),data);
+  $('feeStructureForm').reset();$('feeYear').value=new Date().getFullYear();
+  await loadFeeStructures();
+  alert('Class fee structure saved.');
+ }catch(err){alert('Could not save fee structure: '+friendlyError(err));}
+});
+
+$('learnerSearch').addEventListener('input',async()=>{
+ const term=$('learnerSearch').value.trim().toLowerCase();
+ const box=$('learnerSuggestions');
+ if(!term){box.textContent='Search for a learner to open their fee account.';return;}
+ try{
+  const all=await getAllRecords();
+  const students=all.filter(r=>r.module==='students'&&(r.values||[]).join(' ').toLowerCase().includes(term));
+  box.innerHTML='';
+  if(!students.length){box.textContent='No learner found. Register the learner in Student Management first.';return;}
+  students.slice(0,15).forEach(s=>{
+   const v=s.values||[];
+   const b=document.createElement('button');b.className='suggestion';
+   b.textContent=(v[0]||'Unnamed')+' | Admission: '+(v[1]||'Not given')+' | '+(v[2]||'Class not given');
+   b.onclick=()=>selectLearner(s);
+   box.appendChild(b);
+  });
+ }catch(e){box.textContent='Could not search learners: '+friendlyError(e);}
+});
+
+async function selectLearner(student){
+ selectedLearner=student;
+ const v=student.values||[];
+ $('learnerAccount').classList.remove('hidden');
+ $('learnerName').textContent=v[0]||'Learner';
+ $('learnerDetails').textContent='Admission: '+(v[1]||'Not given')+' | Class: '+(v[2]||'Not given');
+ $('learnerSuggestions').textContent='Selected: '+(v[0]||'Learner');
+ await refreshLearnerAccount();
+}
+
+async function refreshLearnerAccount(){
+ if(!selectedLearner)return;
+ const v=selectedLearner.values||[];
+ const className=v[2]||'';
+ const year=String(new Date().getFullYear());
+ const term=$('paymentTerm')?.value||'Term 1';
+ const all=await getAllRecords();
+
+ const structures=all.filter(r=>r.module==='feeStructures'&&
+  String(r.className).toLowerCase()===className.toLowerCase()&&
+  String(r.year)===year&&r.term===term);
+ const total=structures.length?Number(structures[structures.length-1].amount):0;
+
+ learnerPayments=all.filter(r=>r.module==='feePayments'&&r.studentId===selectedLearner.id&&
+  String(r.year)===year&&r.term===term);
+ const paid=learnerPayments.reduce((sum,p)=>sum+Number(p.amount||0),0);
+ $('learnerTotal').textContent=money(total);
+ $('learnerPaid').textContent=money(paid);
+ $('learnerBalance').textContent=money(total-paid);
+ $('paymentPreview').textContent='Current balance: '+money(total-paid);
+
+ const table=document.createElement('table');
+ const h=document.createElement('tr');
+ ['Date','Purpose','Amount','Receipt','Method'].forEach(x=>{const th=document.createElement('th');th.textContent=x;h.appendChild(th);});
+ const thead=document.createElement('thead');thead.appendChild(h);table.appendChild(thead);
+ const body=document.createElement('tbody');
+ learnerPayments.forEach(p=>{
+  const tr=document.createElement('tr');
+  [p.date,p.purpose,money(p.amount),p.receipt,p.method].forEach(x=>{const td=document.createElement('td');td.textContent=x||'';tr.appendChild(td);});
+  body.appendChild(tr);
+ });
+ table.appendChild(body);
+ $('paymentHistory').replaceChildren(table);
+ if(!learnerPayments.length)$('paymentHistory').textContent='No payments recorded for this year and term.';
+}
+
+$('paymentForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(!selectedLearner){alert('Select a learner first.');return;}
+ const v=selectedLearner.values||[];
+ const term=$('paymentTerm')?.value||'Term 1';
+ const year=String(new Date().getFullYear());
+ const amount=Number($('paymentAmount').value);
+ if(amount<=0){alert('Enter a payment amount greater than zero.');return;}
+ const data={
+  module:'feePayments',category:'schools',
+  studentId:selectedLearner.id,studentName:v[0]||'',
+  admission:v[1]||'',className:v[2]||'',
+  purpose:$('paymentPurpose').value,amount,
+  date:$('paymentDate').value,receipt:$('paymentReceipt').value.trim(),
+  method:$('paymentMethod').value,year,term,
+  createdAt:serverTimestamp()
+ };
+ if(!data.purpose||!data.date||!data.receipt||!data.method){
+  alert('Complete all payment details.');return;
  }
+ try{
+  await addDoc(recordsRef(),data);
+  $('paymentForm').reset();$('paymentDate').value=today();
+  await refreshLearnerAccount();
+  alert('Payment saved and learner account updated.');
+ }catch(err){alert('Could not save payment: '+friendlyError(err));}
+});
+
+/* Add term selector to the learner payment account */
+const termLabel=document.createElement('label');
+termLabel.textContent='Account term';
+const termSelect=document.createElement('select');
+termSelect.id='paymentTerm';
+['Term 1','Term 2','Term 3','Full year'].forEach(t=>{
+ const o=document.createElement('option');o.value=t;o.textContent=t;termSelect.appendChild(o);
+});
+termSelect.addEventListener('change',()=>refreshLearnerAccount());
+$('learnerAccount').insertBefore(termLabel,$('learnerAccount').children[2]);
+$('learnerAccount').insertBefore(termSelect,$('learnerAccount').children[3]);
+
+function feeStatementText(){
+ if(!selectedLearner)return 'No learner selected.';
+ const v=selectedLearner.values||[];
+ return 'KENYA MANAGEMENT HUB\nLEARNER FEE STATEMENT\n\n'+
+ 'Learner: '+(v[0]||'')+'\nAdmission: '+(v[1]||'')+'\nClass: '+(v[2]||'')+
+ '\nTotal fees: '+$('learnerTotal').textContent+
+ '\nTotal paid: '+$('learnerPaid').textContent+
+ '\nBalance: '+$('learnerBalance').textContent+
+ '\n\nPAYMENT HISTORY\n'+learnerPayments.map(p=>
+  p.date+' | '+p.purpose+' | '+money(p.amount)+' | Receipt '+p.receipt+' | '+p.method
+ ).join('\n')+'\nGenerated: '+new Date().toLocaleString();
+}
+window.printFeeStatement=()=>printText('Learner Fee Statement',feeStatementText());
+window.downloadFeeStatement=()=>pdfText('learner-fee-statement.pdf',feeStatementText());
+window.shareFeeStatement=()=>location.href='https://wa.me/?text='+encodeURIComponent(feeStatementText());
+
+/* EXPENSE MANAGEMENT FOR SCHOOLS, BUSINESSES AND COMPANIES */
+window.openExpenses=async(category=currentCategory)=>{
+ currentCategory=category||currentCategory;
+ hideAllViews();$('expensesView').classList.remove('hidden');
+ const names={schools:'School Expenses',businesses:'Business Expenses',companies:'Company Expenses'};
+ $('expensesTitle').textContent=names[currentCategory]||'Expenses Management';
+ $('expenseDate').value=today();
+ expenseEditingId=null;
+ $('expenseCancelButton').classList.add('hidden');
+ $('expenseSaveButton').textContent='Save expense';
+ await loadExpenses();
+ window.scrollTo(0,0);
+};
+
+async function loadExpenses(){
+ try{
+  const all=await getAllRecords();
+  expenseRows=all.filter(r=>r.module==='expenses'&&r.category===currentCategory);
+  calculateExpenseSummaries();
+  renderExpenseTable(expenseRows);
+ }catch(e){$('expenseTable').textContent='Could not load expenses: '+friendlyError(e);}
+}
+
+$('expenseForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const data={
+  module:'expenses',category:currentCategory,
+  date:$('expenseDate').value,
+  description:$('expenseDescription').value.trim(),
+  amount:Number($('expenseAmount').value),
+  createdAt:serverTimestamp()
+ };
+ if(!data.date||!data.description||data.amount<=0){alert('Enter a date, description and valid amount.');return;}
+ try{
+  if(expenseEditingId){
+   await updateDoc(doc(db,'users',currentUser.uid,'records',expenseEditingId),{
+    date:data.date,description:data.description,amount:data.amount,updatedAt:serverTimestamp()
+   });
+  }else await addDoc(recordsRef(),data);
+  $('expenseForm').reset();$('expenseDate').value=today();
+  expenseEditingId=null;$('expenseCancelButton').classList.add('hidden');
+  $('expenseSaveButton').textContent='Save expense';
+  await loadExpenses();alert('Expense saved.');
+ }catch(err){alert('Could not save expense: '+friendlyError(err));}
+});
+
+function startOfWeek(d){
+ const x=new Date(d);const day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);x.setHours(0,0,0,0);return x;
+}
+function sumBetween(rows,start,end){
+ return rows.reduce((sum,r)=>{
+  const d=new Date((r.date||'')+'T00:00:00');
+  return d>=start&&d<=end?sum+Number(r.amount||0):sum;
+ },0);
+}
+function calculateExpenseSummaries(){
+ const now=new Date();const startToday=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ const endToday=new Date(now.getFullYear(),now.getMonth(),now.getDate(),23,59,59);
+ const weekStart=startOfWeek(now);
+ const monthStart=new Date(now.getFullYear(),now.getMonth(),1);
+ const yearStart=new Date(now.getFullYear(),0,1);
+ $('expenseToday').textContent=money(sumBetween(expenseRows,startToday,endToday));
+ $('expenseWeek').textContent=money(sumBetween(expenseRows,weekStart,endToday));
+ $('expenseMonth').textContent=money(sumBetween(expenseRows,monthStart,endToday));
+ $('expenseYear').textContent=money(sumBetween(expenseRows,yearStart,endToday));
+ $('expensePeriodTotal').textContent='Total expenditure for all loaded records: '+money(expenseRows.reduce((s,r)=>s+Number(r.amount||0),0));
+}
+
+function renderExpenseTable(rows){
+ if(!rows.length){$('expenseTable').textContent='No expenses recorded for this selection.';return;}
+ const table=document.createElement('table');
+ const h=document.createElement('tr');
+ ['Date','Expense description','Amount (KSh)','Actions'].forEach(x=>{const th=document.createElement('th');th.textContent=x;h.appendChild(th);});
+ const thead=document.createElement('thead');thead.appendChild(h);table.appendChild(thead);
+ const body=document.createElement('tbody');
+ rows.forEach(r=>{
+  const tr=document.createElement('tr');
+  [r.date,r.description,money(r.amount)].forEach(x=>{const td=document.createElement('td');td.textContent=x||'';tr.appendChild(td);});
+  const td=document.createElement('td');
+  const edit=document.createElement('button');edit.textContent='Edit';
+  edit.onclick=()=>{
+   $('expenseDate').value=r.date;$('expenseDescription').value=r.description;$('expenseAmount').value=r.amount;
+   expenseEditingId=r.id;$('expenseCancelButton').classList.remove('hidden');
+   $('expenseSaveButton').textContent='Update expense';window.scrollTo(0,0);
+  };
+  const del=document.createElement('button');del.textContent='Delete';del.className='danger';del.style.marginLeft='5px';
+  del.onclick=async()=>{
+   if(!confirm('Delete this expense?'))return;
+   await deleteDoc(doc(db,'users',currentUser.uid,'records',r.id));await loadExpenses();
+  };
+  td.append(edit,del);tr.appendChild(td);body.appendChild(tr);
+ });
+ table.appendChild(body);$('expenseTable').replaceChildren(table);
+}
+window.cancelExpenseEdit=()=>{
+ expenseEditingId=null;$('expenseForm').reset();$('expenseDate').value=today();
+ $('expenseCancelButton').classList.add('hidden');$('expenseSaveButton').textContent='Save expense';
+};
+
+window.filterExpenses=()=>{
+ const start=$('expenseStart').value,end=$('expenseEnd').value;
+ if(!start||!end){alert('Select both start date and end date.');return;}
+ if(start>end){alert('Start date cannot be after end date.');return;}
+ const rows=expenseRows.filter(r=>r.date>=start&&r.date<=end);
+ const total=rows.reduce((s,r)=>s+Number(r.amount||0),0);
+ $('expensePeriodTotal').textContent='Expenditure from '+start+' to '+end+': '+money(total);
+ renderExpenseTable(rows);
+};
+window.clearExpenseFilter=()=>{
+ $('expenseStart').value='';$('expenseEnd').value='';
+ $('expensePeriodTotal').textContent='Total expenditure for all loaded records: '+money(expenseRows.reduce((s,r)=>s+Number(r.amount||0),0));
+ renderExpenseTable(expenseRows);
+};
+
+function expenseReportText(){
+ return 'KENYA MANAGEMENT HUB\n'+$('expensesTitle').textContent+'\n\n'+
+ expenseRows.map(r=>r.date+' | '+r.description+' | '+money(r.amount)).join('\n')+
+ '\n\nTotal expenditure: '+money(expenseRows.reduce((s,r)=>s+Number(r.amount||0),0))+
+ '\nGenerated: '+new Date().toLocaleString();
+}
+window.printExpenses=()=>printText('Expenses Report',expenseReportText());
+window.downloadExpenses=()=>pdfText('expenses-report.pdf',expenseReportText());
+window.shareExpenses=()=>location.href='https://wa.me/?text='+encodeURIComponent(expenseReportText());
+
+/* BUSINESS SALES AND STOCK */
+window.openSales=async()=>{
+ currentCategory='businesses';
+ hideAllViews();$('salesView').classList.remove('hidden');
+ $('saleDate').value=today();
+ await loadSalesData();
+ window.scrollTo(0,0);
+};
+
+async function loadSalesData(){
+ const all=await getAllRecords();
+ saleProducts=all.filter(r=>r.module==='products'&&r.category==='businesses');
+ saleRows=all.filter(r=>r.module==='sales'&&r.category==='businesses');
+ const select=$('saleProduct');select.innerHTML='<option value="">Select a product</option>';
+ saleProducts.forEach(p=>{
+  const v=p.values||[];
+  const o=document.createElement('option');o.value=p.id;
+  o.textContent=(v[0]||'Product')+' — Stock: '+(v[3]||0);
+  select.appendChild(o);
+ });
+ renderStockTable();
+ renderSalesTable();
+ const total=saleRows.reduce((s,r)=>s+Number(r.total||0),0);
+ const cost=saleRows.reduce((s,r)=>s+Number(r.cost||0),0);
+ $('salesTotal').textContent=money(total);
+ $('salesCost').textContent=money(cost);
+ $('salesProfit').textContent=money(total-cost);
+}
+
+function selectedProduct(){
+ return saleProducts.find(p=>p.id===$('saleProduct').value);
+}
+$('saleProduct').addEventListener('change',()=>{
+ const p=selectedProduct();
+ if(!p){$('saleAvailable').value='';return;}
+ const v=p.values||[];
+ $('saleAvailable').value=v[3]||0;
+ $('salePrice').value=v[5]||'';
+ updateSalePreview();
+});
+['saleQuantity','salePrice'].forEach(id=>$(id).addEventListener('input',updateSalePreview));
+
+function updateSalePreview(){
+ const p=selectedProduct();
+ if(!p){$('salePreview').textContent='Select a product.';return;}
+ const v=p.values||[];
+ const qty=Number($('saleQuantity').value||0);
+ const price=Number($('salePrice').value||0);
+ const stock=Number(v[3]||0);
+ const total=qty*price;
+ $('salePreview').textContent='Total sale: '+money(total)+' | Remaining stock after sale: '+(stock-qty);
+ if(qty>stock)$('salePreview').textContent+=' | WARNING: Quantity exceeds available stock.';
+}
+
+$('saleForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const p=selectedProduct();
+ if(!p){alert('Select a product.');return;}
+ const v=p.values||[];
+ const stock=Number(v[3]||0);
+ const qty=Number($('saleQuantity').value);
+ const price=Number($('salePrice').value);
+ const buying=Number(v[4]||0);
+ if(!Number.isInteger(qty)||qty<=0){alert('Enter a whole-number quantity greater than zero.');return;}
+ if(qty>stock){alert('Not enough stock. Available quantity: '+stock);return;}
+ if(price<=0){alert('Enter a valid selling price.');return;}
+ const total=qty*price,cost=qty*buying;
+ const remaining=stock-qty;
+ const newValues=[...v];newValues[3]=String(remaining);
+ const data={
+  module:'sales',category:'businesses',
+  productId:p.id,productName:v[0],quantity:qty,
+  sellingPrice:price,buyingPrice:buying,total,cost,
+  profit:total-cost,remainingStock:remaining,
+  customer:$('saleCustomer').value.trim(),
+  method:$('saleMethod').value,date:$('saleDate').value,
+  receipt:$('saleReceipt').value.trim(),
+  createdAt:serverTimestamp()
+ };
+ const button=$('saveSaleButton');button.disabled=true;
+ try{
+  await updateDoc(doc(db,'users',currentUser.uid,'records',p.id),{
+   values:newValues,updatedAt:serverTimestamp()
+  });
+  await addDoc(recordsRef(),data);
+  $('saleForm').reset();$('saleDate').value=today();
+  await loadSalesData();
+  alert('Sale saved. Stock reduced from '+stock+' to '+remaining+'.');
+ }catch(err){
+  alert('Could not complete the sale: '+friendlyError(err)+'. Check the stock record before trying again.');
+ }finally{button.disabled=false;}
+});
+
+function renderStockTable(){
+ if(!saleProducts.length){$('stockTable').textContent='No products registered. Add products in Products & Stock Management first.';return;}
+ const table=document.createElement('table'),h=document.createElement('tr');
+ ['Product','Quantity remaining','Buying price','Selling price','Stock value at cost','Stock status'].forEach(x=>{const th=document.createElement('th');th.textContent=x;h.appendChild(th);});
+ const thead=document.createElement('thead');thead.appendChild(h);table.appendChild(thead);
+ const body=document.createElement('tbody');
+ saleProducts.forEach(p=>{
+  const v=p.values||[],qty=Number(v[3]||0),buy=Number(v[4]||0);
+  const tr=document.createElement('tr');
+  [v[0],qty,money(buy),money(v[5]),money(qty*buy),qty<=5?'LOW STOCK':'Available'].forEach(x=>{const td=document.createElement('td');td.textContent=x??'';tr.appendChild(td);});
+  body.appendChild(tr);
+ });
+ table.appendChild(body);$('stockTable').replaceChildren(table);
+}
+
+function renderSalesTable(){
+ if(!saleRows.length){$('salesTable').textContent='No sales recorded yet.';return;}
+ const table=document.createElement('table'),h=document.createElement('tr');
+ ['Date','Product','Quantity','Selling price','Total sale','Cost','Gross profit','Remaining stock','Receipt'].forEach(x=>{const th=document.createElement('th');th.textContent=x;h.appendChild(th);});
+ const thead=document.createElement('thead');thead.appendChild(h);table.appendChild(thead);
+ const body=document.createElement('tbody');
+ saleRows.forEach(r=>{
+  const tr=document.createElement('tr');
+  [r.date,r.productName,r.quantity,money(r.sellingPrice),money(r.total),money(r.cost),money(r.profit),r.remainingStock,r.receipt].forEach(x=>{const td=document.createElement('td');td.textContent=x??'';tr.appendChild(td);});
+  body.appendChild(tr);
+ });
+ table.appendChild(body);$('salesTable').replaceChildren(table);
+}
+function salesReportText(){
+ return 'KENYA MANAGEMENT HUB\nSALES REPORT\n\n'+
+ saleRows.map(r=>r.date+' | '+r.productName+' | Qty '+r.quantity+' | Sales '+money(r.total)+' | Cost '+money(r.cost)+' | Profit '+money(r.profit)).join('\n')+
+ '\n\nTotal sales: '+$('salesTotal').textContent+
+ '\nCost of goods sold: '+$('salesCost').textContent+
+ '\nGross profit: '+$('salesProfit').textContent;
+}
+window.printSales=()=>printText('Sales Report',salesReportText());
+window.downloadSales=()=>pdfText('sales-report.pdf',salesReportText());
+window.shareSales=()=>location.href='https://wa.me/?text='+encodeURIComponent(salesReportText());
+
+/* EXCEL RESULTS IMPORT */
+window.openExcel=()=>{
+ hideAllViews();$('excelView').classList.remove('hidden');
+ $('excelMessage').textContent='Upload an Excel workbook to begin.';
+ $('mappingArea').classList.add('hidden');$('excelPreview').innerHTML='';
+ $('saveExcelButton').classList.add('hidden');window.scrollTo(0,0);
+};
+
+$('excelFile').addEventListener('change',async e=>{
+ const file=e.target.files[0];if(!file)return;
+ if(!window.XLSX){$('excelMessage').textContent='Excel library did not load. Check internet.';return;}
+ try{
+  const data=await file.arrayBuffer();workbook=XLSX.read(data,{type:'array'});
+  const select=$('sheetSelect');select.innerHTML='';
+  workbook.SheetNames.forEach(name=>{
+   const option=document.createElement('option');option.value=name;option.textContent=name;select.appendChild(option);
+  });
+  $('excelMessage').textContent='Workbook loaded. '+workbook.SheetNames.length+' worksheets found.';
+ }catch(err){$('excelMessage').textContent='Could not read Excel file: '+err.message;}
 });
 
 window.prepareExcel=event=>{
  event.preventDefault();
-
- if(!workbook){
-  alert('Upload an Excel workbook first.');
-  return;
- }
-
- const sheetName=$('sheetSelect').value;
- const sheet=workbook.Sheets[sheetName];
+ if(!workbook){alert('Upload an Excel workbook first.');return;}
+ const sheet=workbook.Sheets[$('sheetSelect').value];
  const matrix=XLSX.utils.sheet_to_json(sheet,{header:1,defval:''});
-
  const headerIndex=Number($('headerRow').value)-1;
- if(headerIndex<0||!matrix[headerIndex]){
-  alert('Enter a valid header row number.');
-  return;
- }
-
+ if(headerIndex<0||!matrix[headerIndex]){alert('Enter a valid header row.');return;}
  excelHeaders=matrix[headerIndex].map((v,i)=>String(v||'Column '+(i+1)).trim());
  excelRows=matrix.slice(headerIndex+1).filter(row=>row.some(v=>v!==''&&v!==null));
-
- if(!excelRows.length){
-  alert('No pupil records found below the selected header row.');
-  return;
- }
-
- fillColumnSelect('nameColumn',true);
- fillColumnSelect('numberColumn',false);
-
- const subjectBox=$('subjectColumns');
- subjectBox.innerHTML='';
-
+ if(!excelRows.length){alert('No pupil rows found below the selected header.');return;}
+ fillColumnSelect('nameColumn',true);fillColumnSelect('numberColumn',false);
+ const subjectBox=$('subjectColumns');subjectBox.innerHTML='';
  excelHeaders.forEach((header,i)=>{
   const clean=header.toLowerCase();
   if(/total|position|rank|school code|^sch$|mean|grade|^no$|^number$/.test(clean))return;
-
-  const label=document.createElement('label');
-  label.className='checkitem';
-
-  const checkbox=document.createElement('input');
-  checkbox.type='checkbox';
-  checkbox.value=i;
-
-  if(/eng|math|sci|kisw|swa|sst|cre|comp|gram|insh|lugh|biology|chemistry|physics|history|geography|business|agriculture/i.test(clean)){
-   checkbox.checked=true;
-  }
-
-  label.append(checkbox,document.createTextNode(header));
-  subjectBox.appendChild(label);
+  const label=document.createElement('label');label.className='checkitem';
+  const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.value=i;
+  if(/eng|math|sci|kisw|swa|sst|cre|comp|gram|insh|lugh|biology|chemistry|physics|history|geography|business|agriculture/i.test(clean))checkbox.checked=true;
+  label.append(checkbox,document.createTextNode(header));subjectBox.appendChild(label);
  });
-
  $('mappingArea').classList.remove('hidden');
- $('excelMessage').textContent=
-  excelRows.length+' possible pupil rows found. Match the columns and select the subjects.';
+ $('excelMessage').textContent=excelRows.length+' possible pupil rows found. Select the correct columns.';
 };
 
 function fillColumnSelect(id,required){
- const select=$(id);
- select.innerHTML='';
- if(!required){
-  const none=document.createElement('option');
-  none.value='';
-  none.textContent='Not available';
-  select.appendChild(none);
- }
- excelHeaders.forEach((h,i)=>{
-  const option=document.createElement('option');
-  option.value=i;
-  option.textContent=h;
-  select.appendChild(option);
- });
- if(required){
-  const guess=excelHeaders.findIndex(h=>/name/i.test(h));
-  if(guess>=0)select.value=guess;
- }else{
-  const guess=excelHeaders.findIndex(h=>/admission|index|pupil no|student no/i.test(h));
-  if(guess>=0)select.value=guess;
- }
+ const select=$(id);select.innerHTML='';
+ if(!required){const none=document.createElement('option');none.value='';none.textContent='Not available';select.appendChild(none);}
+ excelHeaders.forEach((h,i)=>{const o=document.createElement('option');o.value=i;o.textContent=h;select.appendChild(o);});
+ if(required){const guess=excelHeaders.findIndex(h=>/name/i.test(h));if(guess>=0)select.value=guess;}
+ else{const guess=excelHeaders.findIndex(h=>/admission|index|pupil no|student no/i.test(h));if(guess>=0)select.value=guess;}
 }
 
 window.previewExcel=event=>{
  event.preventDefault();
-
  const nameIndex=Number($('nameColumn').value);
- const numberValue=$('numberColumn').value;
- const numberIndex=numberValue===''?-1:Number(numberValue);
- const subjects=[...$('subjectColumns').querySelectorAll('input:checked')]
-  .map(c=>Number(c.value));
-
- if(!subjects.length){
-  alert('Select at least one subject column.');
-  return;
- }
-
+ const numberIndex=$('numberColumn').value===''?-1:Number($('numberColumn').value);
+ const subjects=[...$('subjectColumns').querySelectorAll('input:checked')].map(c=>Number(c.value));
+ if(!subjects.length){alert('Select at least one subject column.');return;}
  preparedExcel=[];
  excelRows.forEach(row=>{
-  const name=String(row[nameIndex]||'').trim();
-  if(!name)return;
-
-  const marks={};
-  let total=0;
-  let count=0;
-
+  const name=String(row[nameIndex]||'').trim();if(!name)return;
+  const marks={};let total=0,count=0;
   subjects.forEach(i=>{
-   const value=Number(row[i]);
-   if(row[i]!==''&&row[i]!==null&&Number.isFinite(value)){
-    marks[excelHeaders[i]]=value;
-    total+=value;
-    count++;
+   const raw=row[i];const value=Number(raw);
+   if(raw!==''&&raw!==null&&Number.isFinite(value)){
+    marks[excelHeaders[i]]=value;total+=value;count++;
    }
   });
-
-  if(count){
-   preparedExcel.push({
-    name,
-    number:numberIndex>=0?String(row[numberIndex]||''):'',
-    marks,
-    total,
-    average:total/count
-   });
-  }
+  if(count)preparedExcel.push({name,number:numberIndex>=0?String(row[numberIndex]||''):'',marks,total,average:total/count});
  });
-
- if(!preparedExcel.length){
-  alert('No valid pupil names and subject marks were found. Check your column selections.');
-  return;
- }
-
- const table=document.createElement('table');
- const head=document.createElement('tr');
-
- ['Student name','Admission / index number','Subject marks','Total','Average'].forEach(t=>{
-  const th=document.createElement('th');
-  th.textContent=t;
-  head.appendChild(th);
- });
-
- const thead=document.createElement('thead');
- thead.appendChild(head);
- table.appendChild(thead);
-
+ if(!preparedExcel.length){alert('No valid pupil names and marks found.');return;}
+ const table=document.createElement('table'),head=document.createElement('tr');
+ ['Student name','Admission number','Subject marks','Total','Average'].forEach(x=>{const th=document.createElement('th');th.textContent=x;head.appendChild(th);});
+ const thead=document.createElement('thead');thead.appendChild(head);table.appendChild(thead);
  const body=document.createElement('tbody');
  preparedExcel.slice(0,20).forEach(p=>{
   const tr=document.createElement('tr');
-  [p.name,p.number,JSON.stringify(p.marks),p.total,p.average.toFixed(2)].forEach(v=>{
-   const td=document.createElement('td');
-   td.textContent=v;
-   tr.appendChild(td);
-  });
+  [p.name,p.number,JSON.stringify(p.marks),p.total,p.average.toFixed(2)].forEach(x=>{const td=document.createElement('td');td.textContent=x;tr.appendChild(td);});
   body.appendChild(tr);
  });
- table.appendChild(body);
-
- $('excelPreview').replaceChildren(table);
- $('excelMessage').textContent=
-  preparedExcel.length+' pupil records prepared. Preview shows up to 20. Check the details before saving.';
+ table.appendChild(body);$('excelPreview').replaceChildren(table);
+ $('excelMessage').textContent=preparedExcel.length+' pupil records prepared. Preview shows up to 20.';
  $('saveExcelButton').classList.remove('hidden');
 };
 
 window.saveExcelResults=async event=>{
  event.preventDefault();
-
- if(!currentUser||!preparedExcel.length){
-  alert('Sign in and prepare the Excel results first.');
-  return;
- }
-
- const school=$('excelSchool').value.trim();
- const className=$('excelClass').value.trim();
- const exam=$('excelExam').value.trim();
- const term=$('excelTerm').value;
- const year=$('excelYear').value.trim();
-
- if(!school||!className||!exam||!term||!year){
-  alert('Enter the school, class/form, examination, term and year.');
-  return;
- }
-
- const button=$('saveExcelButton');
- button.disabled=true;
- button.textContent='Saving...';
-
- let saved=0;
-
+ if(!currentUser||!preparedExcel.length){alert('Prepare Excel results first.');return;}
+ const school=$('excelSchool').value.trim(),className=$('excelClass').value.trim();
+ const exam=$('excelExam').value.trim(),term=$('excelTerm').value,year=$('excelYear').value.trim();
+ if(!school||!className||!exam||!term||!year){alert('Complete the school, class, exam, term and year fields.');return;}
+ const button=$('saveExcelButton');button.disabled=true;let saved=0;
  try{
-  for(const pupil of preparedExcel){
-   const subjectText=Object.entries(pupil.marks)
-    .map(([subject,mark])=>subject+': '+mark).join(', ');
-
-   const values=[
-    pupil.name,
-    pupil.number,
-    className,
-    subjectText,
-    String(pupil.total),
-    pupil.average.toFixed(2),
-    exam,
-    term,
-    year,
-    school
-   ];
-
-   await addDoc(collection(db,'users',currentUser.uid,'records'),{
-    module:'academics',
-    category:'schools',
-    importedFromExcel:true,
-    values,
-    createdAt:serverTimestamp()
+  for(const p of preparedExcel){
+   const subjectText=Object.entries(p.marks).map(([s,m])=>s+': '+m).join(', ');
+   const values=[p.name,p.number,className,subjectText,String(p.total),p.average.toFixed(2),exam,term,year,school];
+   await addDoc(recordsRef(),{
+    module:'academics',category:'schools',importedFromExcel:true,
+    values,createdAt:serverTimestamp()
    });
    saved++;
   }
-
-  $('excelMessage').textContent=
-   'Successfully saved '+saved+' pupil result records online. You can view them in Academic Records.';
-  preparedExcel=[];
-  $('saveExcelButton').classList.add('hidden');
-
+  $('excelMessage').textContent='Successfully saved '+saved+' pupil result records online.';
+  preparedExcel=[];$('saveExcelButton').classList.add('hidden');
  }catch(err){
-  $('excelMessage').textContent=
-   'Saved '+saved+' records before an error occurred. Error: '+friendlyError(err);
- }finally{
-  button.disabled=false;
-  button.textContent='Save imported results online';
- }
+  $('excelMessage').textContent='Saved '+saved+' records before an error. '+friendlyError(err);
+ }finally{button.disabled=false;}
 };
-
 window.backToAcademics=()=>openCategory('schools');
 
 /* CALCULATORS */
-
 window.openCalculators=()=>{
- hideAllViews();
- $('calculatorsView').classList.remove('hidden');
- window.scrollTo(0,0);
+ hideAllViews();$('calculatorsView').classList.remove('hidden');window.scrollTo(0,0);
 };
-
 window.calcFees=()=>{
- const t=$('feeTotal').value;
- const p=$('feePaid').value;
- if(t===''||p===''||Number(t)<0||Number(p)<0){
-  alert('Enter valid fee amounts.');
-  return;
- }
- const balance=Number(t)-Number(p);
- $('feeResult').textContent=balance<0?
-  'Payment is greater than total fees.':
-  'Outstanding balance: KSh '+balance.toLocaleString();
+ const t=$('feeTotal').value,p=$('feePaid').value;
+ if(t===''||p===''||Number(t)<0||Number(p)<0){alert('Enter valid fee amounts.');return;}
+ const b=Number(t)-Number(p);
+ $('feeResult').textContent=b<0?'Payment is greater than total fees.':'Outstanding balance: '+money(b);
 };
-
 window.calcProfit=()=>{
- const s=$('sales').value;
- const e=$('expenses').value;
- if(s===''||e===''||Number(s)<0||Number(e)<0){
-  alert('Enter valid sales and expenses.');
-  return;
- }
- const result=Number(s)-Number(e);
- $('profitResult').textContent=result>0?
-  'Net profit: KSh '+result.toLocaleString():
-  result<0?'Net loss: KSh '+Math.abs(result).toLocaleString():
-  'Break-even: KSh 0';
+ const s=$('sales').value,e=$('expenses').value;
+ if(s===''||e===''||Number(s)<0||Number(e)<0){alert('Enter valid sales and expenses.');return;}
+ const r=Number(s)-Number(e);
+ $('profitResult').textContent=r>0?'Net profit: '+money(r):r<0?'Net loss: '+money(Math.abs(r)):'Break-even: KSh 0';
 };
-
 window.basicCalc=()=>{
- const a=$('numA').value;
- const b=$('numB').value;
- const op=$('operator').value;
-
- if(a===''||b===''){
-  alert('Enter both numbers.');
-  return;
- }
-
+ const a=$('numA').value,b=$('numB').value,op=$('operator').value;
+ if(a===''||b===''){alert('Enter both numbers.');return;}
  const x=Number(a),y=Number(b);
- if(op==='/'&&y===0){
-  $('basicResult').textContent='Cannot divide by zero.';
-  return;
- }
-
- const result=op==='+'?x+y:op==='-'?x-y:op==='*'?x*y:x/y;
- $('basicResult').textContent='Result: '+result;
+ if(op==='/'&&y===0){$('basicResult').textContent='Cannot divide by zero.';return;}
+ const r=op==='+'?x+y:op==='-'?x-y:op==='*'?x*y:x/y;
+ $('basicResult').textContent='Result: '+r;
 };
-
 function calcReport(){
- return 'KENYA MANAGEMENT HUB\nCALCULATOR REPORT\n'+
- $('feeResult').textContent+'\n'+
- $('profitResult').textContent+'\n'+
- $('basicResult').textContent+'\n'+
- new Date().toLocaleString();
+ return 'KENYA MANAGEMENT HUB\nCALCULATOR REPORT\n'+$('feeResult').textContent+'\n'+
+ $('profitResult').textContent+'\n'+$('basicResult').textContent+'\n'+new Date().toLocaleString();
 }
-
-window.printCalculator=()=>{
- const w=window.open('','_blank');
- if(!w){alert('Allow pop-ups to print.');return;}
- const p=w.document.createElement('pre');
- p.style.whiteSpace='pre-wrap';
- p.textContent=calcReport();
- w.document.body.append(p);
- w.document.close();
- w.print();
-};
-
-window.shareCalculator=()=>{
- location.href='https://wa.me/?text='+encodeURIComponent(calcReport());
-};
+window.printCalculator=()=>printText('Calculator Report',calcReport());
+window.shareCalculator=()=>location.href='https://wa.me/?text='+encodeURIComponent(calcReport());
 
 </script>
 </body>
