@@ -294,6 +294,60 @@ document.getElementById("result").innerText = "Result: " + result;
     "Outstanding Balance: KSh " + balance;
   }
 </script>
+    
+<div style="margin-top:20px; padding:15px;">
+  <button onclick="printHubReport()">
+    🖨️ Print Report
+  </button>
+
+  <button onclick="shareHubReport()">
+    📤 Share Report
+  </button>
+</div>
+
+<script>
+function getHubReport() {
+  return `
+KENYA MANAGEMENT HUB
+School & Business Report
+
+School Fees:
+${document.getElementById("feesResult").innerText}
+
+Business:
+${document.getElementById("profitResult").innerText}
+
+Mathematics:
+${document.getElementById("result").innerText}
+
+Date: ${new Date().toLocaleDateString()}
+`;
+}
+
+function printHubReport() {
+  const w = window.open("", "_blank");
+
+  if (!w) {
+    alert("Please allow pop-ups to print.");
+    return;
+  }
+
+  w.document.write("<html><body><pre id='report'></pre></body></html>");
+  w.document.close();
+  w.document.getElementById("report").textContent = getHubReport();
+  w.print();
+}
+
+function shareHubReport() {
+  const report = getHubReport();
+
+  window.open(
+    "https://wa.me/?text=" + encodeURIComponent(report),
+    "_blank"
+  );
+}
+</script>
+    
   </section>
   <section id="records" style="background:white;padding:20px;margin:20px;border-radius:12px;display:none;">
 <h2>School & Business Records</h2>
