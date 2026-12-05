@@ -152,6 +152,26 @@ function printSchoolReport() {
 
 
 function downloadSchoolReport() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+
+  const report = getSchoolReport();
+
+  doc.setFontSize(18);
+  doc.text("KENYA MANAGEMENT HUB", 20, 20);
+
+  doc.setFontSize(14);
+  doc.text("School Registration Report", 20, 32);
+
+  doc.setFontSize(11);
+
+  const lines = doc.splitTextToSize(report, 170);
+  doc.text(lines, 20, 45);
+
+  doc.save("Kenya-Management-Hub-School-Report.pdf");
+}
+  
+  
   const report = getSchoolReport();
 
   const blob = new Blob([report], {
