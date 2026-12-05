@@ -149,8 +149,22 @@ function printSchoolReport() {
   w.print();
 }
 
+
 function downloadSchoolReport() {
-  alert("Next we will connect the PDF generator so this downloads as a real PDF.");
+  const report = getSchoolReport();
+
+  const blob = new Blob([report], {
+    type: "text/plain;charset=utf-8"
+  });
+
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "Kenya-Management-Hub-School-Report.txt";
+  link.click();
+
+  URL.revokeObjectURL(link.href);
+}
+  
 }
 
 function shareSchoolReport() {
