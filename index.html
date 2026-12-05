@@ -189,6 +189,19 @@ footer{text-align:center;color:var(--muted);padding:24px}
   <button class="secondary" onclick="backToCategory()">Back to sections</button>
  </div>
 
+ <div id="timetableTools" class="panel hidden" style="margin:14px 0;background:#f7faf8">
+  <h3>Weekly timetable (periods 1–12 × Monday–Friday)</h3>
+  <p class="small">Choose a teacher to see their complete week and daily lesson count, or choose a class to see the class programme.</p>
+  <div class="grid">
+   <div><label>View</label><select id="timetableViewMode"><option value="teacher">Teacher weekly workload</option><option value="class">Class weekly timetable</option></select></div>
+   <div><label>Teacher</label><select id="timetableTeacherFilter"><option value="">Select teacher</option></select></div>
+   <div><label>Class / Grade / Form</label><select id="timetableClassFilter"><option value="">Select class</option></select></div>
+   <div><label>Stream (optional)</label><select id="timetableStreamFilter"><option value="">All streams</option></select></div>
+  </div>
+  <div id="timetableSummary" class="statgrid"></div>
+  <div id="weeklyTimetable" class="tablewrap"></div>
+ </div>
+
  <form id="recordForm">
   <div id="formFields"></div>
   <div class="actions">
@@ -201,18 +214,6 @@ footer{text-align:center;color:var(--muted);padding:24px}
  <div class="topline">
   <h3>Saved records</h3>
   <span id="recordCount" class="small"></span>
- </div>
- <div id="timetableTools" class="panel hidden" style="margin:14px 0;background:#f7faf8">
-  <h3>Weekly timetable view</h3>
-  <p class="small">Choose a teacher to see their complete week and daily lesson count, or choose a class to see the class programme.</p>
-  <div class="grid">
-   <div><label>View</label><select id="timetableViewMode"><option value="teacher">Teacher weekly workload</option><option value="class">Class weekly timetable</option></select></div>
-   <div><label>Teacher</label><select id="timetableTeacherFilter"><option value="">Select teacher</option></select></div>
-   <div><label>Class / Grade / Form</label><select id="timetableClassFilter"><option value="">Select class</option></select></div>
-   <div><label>Stream (optional)</label><select id="timetableStreamFilter"><option value="">All streams</option></select></div>
-  </div>
-  <div id="timetableSummary" class="statgrid"></div>
-  <div id="weeklyTimetable" class="tablewrap"></div>
  </div>
  <div id="studentFilters" class="grid hidden">
   <div><label>Filter by class / grade</label><select id="filterStudentClass"><option value="">All classes</option></select></div>
@@ -603,7 +604,7 @@ const modules={
  },
  timetables:{
   title:'Weekly School Timetable & Teacher Workload',
-  desc:'Build the full Monday-Saturday timetable. See each teacher’s lessons per day, weekly total, class, stream, subject and lesson time. Use up to 12 periods per day; record breaks and lunch separately.',
+  desc:'Weekly timetable: periods 1–12 are rows and Monday–Friday are columns. View each teacher’s daily and weekly lesson totals or the full class timetable. Record breaks, lunch and assembly separately.',
   fields:['Teacher full name','Day','Lesson / Period number (1-12)','Start time','End time','Class / Grade / Form','Stream','Subject / Learning area','Activity type (Lesson / Break / Lunch)','Room / Venue','Term','Year','Notes']
  },
  academics:{
@@ -847,7 +848,7 @@ window.openModule=async id=>{
   let input;
   if(id==='timetables'&&field==='Day'){
    input=document.createElement('select');
-   ['','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v||'Select day';input.appendChild(o);});
+   ['','Monday','Tuesday','Wednesday','Thursday','Friday'].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v||'Select day';input.appendChild(o);});
   }else if(id==='timetables'&&field.startsWith('Activity type')){
    input=document.createElement('select');
    ['Lesson','Break','Lunch','Assembly','Other'].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;input.appendChild(o);});
@@ -961,7 +962,7 @@ async function loadRecords(id){
 }
 
 function renderWeeklyTimetable(){
- const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+ const days=['Monday','Tuesday','Wednesday','Thursday','Friday'];
  const teacherSel=$('timetableTeacherFilter'),classSel=$('timetableClassFilter'),streamSel=$('timetableStreamFilter');
  const mode=$('timetableViewMode').value;
  const fill=(sel,values,placeholder,keep=true)=>{
@@ -991,7 +992,7 @@ function renderWeeklyTimetable(){
   addStat('Total lessons this week',String(total));
  }else{
   const prompt=document.createElement('p');prompt.className='small';
-  prompt.textContent='The timetable grid is ready. Select a teacher or class above to display saved lessons in the cells.';
+  prompt.textContent='Select a teacher or class above to display saved lessons in the weekly grid below.';
   summary.appendChild(prompt);
  }
  const table=document.createElement('table');const head=document.createElement('tr');
@@ -1019,7 +1020,7 @@ function renderWeeklyTimetable(){
  addGridRow('Lunch',r=>(r[8]||'').toLowerCase()==='lunch');
  addGridRow('Assembly / Other',r=>['assembly','other'].includes((r[8]||'').toLowerCase()));
  table.appendChild(body);grid.appendChild(table);
- const note=document.createElement('p');note.className='small';note.textContent='Breaks and lunch are shown in their period cells but are not included in lesson totals. Each lesson record should have its own period number, day, teacher, class, stream and subject.';grid.appendChild(note);
+ const note=document.createElement('p');note.className='small';note.textContent='The grid has 12 lesson rows and five weekday columns. Break, lunch and assembly/other appear in separate rows and are excluded from lesson totals. Save one record for each lesson with its period, day, teacher, class, stream and subject.';grid.appendChild(note);
 }
 ['timetableViewMode','timetableTeacherFilter','timetableClassFilter','timetableStreamFilter'].forEach(id=>$(id).addEventListener('change',renderWeeklyTimetable));
 
