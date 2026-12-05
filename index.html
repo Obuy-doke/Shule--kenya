@@ -77,6 +77,8 @@ footer{text-align:center;color:var(--muted);padding:24px}
  .panel{padding:13px}
  .cover-photo{height:105px}
  .main-card{min-height:220px}
+ #weeklyTimetable table{min-width:900px}
+ #weeklyTimetable td{vertical-align:top;min-width:130px}
  nav button{font-size:12px;padding:8px}
  th,td{font-size:12px;padding:7px}
 }
@@ -433,7 +435,12 @@ footer{text-align:center;color:var(--muted);padding:24px}
   <button class="secondary" onclick="backToAcademics()">Back</button>
  </div>
 
- <label>Upload Excel workbook</label>
+ <div class="status small">You can open the Excel application if it is installed, or choose an existing workbook below to import its results into the Hub.</div>
+ <div class="actions">
+  <button type="button" onclick="launchExcelApp()">Open Excel app</button>
+  <button type="button" class="secondary" onclick="document.getElementById('excelFile').click()">Choose Excel workbook</button>
+ </div>
+ <label>Upload Excel workbook (.xlsx or .xls)</label>
  <input id="excelFile" type="file" accept=".xlsx,.xls">
  <label>School name</label>
  <input id="excelSchool" placeholder="Enter school name">
@@ -515,6 +522,7 @@ footer{text-align:center;color:var(--muted);padding:24px}
  <p id="basicResult" class="status">Result:</p>
  <div class="actions">
   <button onclick="printCalculator()">Print calculator report</button>
+  <button onclick="downloadCalculatorPDF()">Download PDF report</button>
   <button onclick="shareCalculator()">Share calculator report</button>
  </div>
 </section>
@@ -978,7 +986,7 @@ function renderWeeklyTimetable(){
  const chosen=mode==='teacher'?teacherSel.value:classSel.value;
  const stream=streamSel.value;
  const summary=$('timetableSummary'),grid=$('weeklyTimetable');summary.innerHTML='';grid.innerHTML='';
- let rows=chosen?currentRows.filter(r=>mode==='teacher'?r[0]===chosen:r[5]===chosen):[];
+ let rows=chosen?currentRows.filter(r=>mode==='teacher'?r[0]===chosen:r[5]===chosen):currentRows.slice();
  if(mode==='class'&&stream)rows=rows.filter(r=>r[6]===stream);
  const lessonRows=rows.filter(r=>(r[8]||'Lesson').toLowerCase()==='lesson');
  const counts=days.map(day=>lessonRows.filter(r=>r[1]===day).length);
@@ -991,7 +999,7 @@ function renderWeeklyTimetable(){
   addStat('Total lessons this week',String(total));
  }else{
   const prompt=document.createElement('p');prompt.className='small';
-  prompt.textContent='The timetable grid is ready. Select a teacher or class above to display saved lessons in the cells.';
+  prompt.textContent=currentRows.length?'Showing all saved timetable entries. Select a teacher or class to narrow the weekly view.':'The weekly timetable is ready. Add lessons in the cells; saved lessons will appear here.';
   summary.appendChild(prompt);
  }
  const table=document.createElement('table');const head=document.createElement('tr');
@@ -1013,8 +1021,8 @@ function renderWeeklyTimetable(){
     matches.forEach(({r,index})=>{
      const item=document.createElement('div');item.className='panel';item.style.padding='7px';item.style.margin='3px 0';
      item.textContent=describe(r);
-     const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.style.marginTop='5px';
-     edit.onclick=()=>{window.editRecord(index);$('formFields').scrollIntoView({behavior:'smooth',block:'center'});};
+     const edit=document.createElement('button');edit.type='button';edit.textContent='Edit in cell';edit.style.marginTop='5px';edit.className='secondary';
+     edit.onclick=()=>startInlineTimetableEdit(td,r,index);
      item.appendChild(document.createElement('br'));item.appendChild(edit);td.appendChild(item);
     });
    }else if(periodNumber){
@@ -1035,6 +1043,46 @@ function renderWeeklyTimetable(){
  table.appendChild(body);grid.appendChild(table);
  const note=document.createElement('p');note.className='small';note.textContent='Breaks and lunch are shown in their period cells but are not included in lesson totals. Each lesson record should have its own period number, day, teacher, class, stream and subject.';grid.appendChild(note);
 }
+function startInlineTimetableEdit(cell,row,index){
+ const docId=currentDocs[index];
+ if(!docId){alert('This timetable record could not be identified. Refresh the timetable and try again.');return;}
+ const editor=document.createElement('div');
+ editor.className='panel';editor.style.cssText='margin-top:8px;padding:8px;background:#f7faf8;min-width:190px';
+ const make=(label,value,type='text')=>{
+  const wrap=document.createElement('label');wrap.textContent=label;
+  const input=document.createElement('input');input.type=type;input.value=value||'';input.style.margin='4px 0';wrap.appendChild(input);editor.appendChild(wrap);return input;
+ };
+ const teacher=make('Teacher',row[0]);
+ const period=make('Period (1–12)',row[2],'number');period.min='1';period.max='12';
+ const start=make('Start time',row[3]);
+ const end=make('End time',row[4]);
+ const className=make('Class / Grade / Form',row[5]);
+ const stream=make('Stream',row[6]);
+ const subject=make('Subject / Learning area',row[7]);
+ const room=make('Room / Venue',row[9]);
+ const actions=document.createElement('div');actions.className='actions';actions.style.margin='8px 0 0';
+ const save=document.createElement('button');save.type='button';save.textContent='Save';
+ const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancel';cancel.className='secondary';
+ actions.append(save,cancel);editor.appendChild(actions);
+ cell.appendChild(editor);
+ cancel.onclick=()=>editor.remove();
+ save.onclick=async()=>{
+  const values=[...row];
+  values[0]=teacher.value.trim();values[2]=period.value.trim();values[3]=start.value;values[4]=end.value;
+  values[5]=className.value.trim();values[6]=stream.value.trim();values[7]=subject.value.trim();values[9]=room.value.trim();
+  if(!values[0]||!values[5]||!values[7]){alert('Teacher, class and subject are required for a lesson.');return;}
+  const n=Number(values[2]);if(!Number.isInteger(n)||n<1||n>12){alert('Period must be a whole number from 1 to 12.');return;}
+  const clash=currentRows.some((other,i)=>i!==index&&Number(other[2])===n&&other[1]===values[1]&&(other[8]||'Lesson')==='Lesson'&&(other[0]===values[0]||(other[5]===values[5]&&(other[6]||'')===(values[6]||''))));
+  if(clash){alert('Timetable clash: this teacher or class/stream already has a lesson in that period.');return;}
+  save.disabled=true;
+  try{
+   await updateDoc(doc(db,'users',currentUser.uid,'records',docId),{values,updatedAt:serverTimestamp()});
+   await logActivity('Updated timetable cell','Updated '+values[7]+' for '+values[5]+' on '+values[1]);
+   await loadRecords('timetables');
+  }catch(err){save.disabled=false;alert('Could not update timetable: '+friendlyError(err));}
+ };
+}
+
 window.addTimetableCell=(day,period)=>{
  $('recordForm').reset();editingId=null;
  const put=(i,v)=>{const el=$('formFields').querySelector('[name="f'+i+'"]');if(el)el.value=v||'';};
@@ -1688,6 +1736,16 @@ window.downloadSales=()=>pdfText('sales-report.pdf',salesReportText());
 window.shareSales=()=>location.href='https://wa.me/?text='+encodeURIComponent(salesReportText());
 
 /* EXCEL RESULTS IMPORT */
+window.launchExcelApp=()=>{
+ $('excelMessage').textContent='Trying to open Microsoft Excel. If Excel is installed, your device may ask you to allow it to open.';
+ try{
+  window.location.href='ms-excel:';
+  setTimeout(()=>{
+   $('excelMessage').textContent='If Excel opened, you can work in the app. To import an existing workbook into Kenya Management Hub, return here and use Choose Excel workbook. Opening Excel alone does not automatically transfer a local file.';
+  },1200);
+ }catch(e){$('excelMessage').textContent='Excel could not be launched from this browser. Use Choose Excel workbook to import your file.';}
+};
+
 window.openExcel=()=>{
  hideAllViews();$('excelView').classList.remove('hidden');
  $('excelMessage').textContent='Upload an Excel workbook to begin.';
@@ -1827,6 +1885,7 @@ function calcReport(){
  $('profitResult').textContent+'\n'+$('basicResult').textContent+'\n'+new Date().toLocaleString();
 }
 window.printCalculator=()=>printText('Calculator Report',calcReport());
+window.downloadCalculatorPDF=()=>pdfText('kenya-management-hub-calculator-report.pdf',calcReport());
 window.shareCalculator=()=>location.href='https://wa.me/?text='+encodeURIComponent(calcReport());
 
 </script>
