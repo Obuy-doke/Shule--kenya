@@ -989,25 +989,29 @@ function renderWeeklyTimetable(){
   addStat('Teacher',chosen);days.forEach((day,i)=>addStat(day+' lessons',String(counts[i])));addStat('Total lessons this week',String(total));
  }else{addStat('Class',chosen+(stream?' · '+stream:''));days.forEach((day,i)=>addStat(day+' lessons',String(counts[i])));addStat('Total lessons this week',String(total));}
  const table=document.createElement('table');const head=document.createElement('tr');
- const first=document.createElement('th');first.textContent='Period';head.appendChild(first);
+ const first=document.createElement('th');first.textContent='Lesson / Time';head.appendChild(first);
  days.forEach(day=>{const th=document.createElement('th');th.textContent=day;head.appendChild(th);});
  const thead=document.createElement('thead');thead.appendChild(head);table.appendChild(thead);
  const body=document.createElement('tbody');
- for(let period=1;period<=12;period++){
-  const tr=document.createElement('tr');const th=document.createElement('th');th.textContent='Lesson '+period;tr.appendChild(th);
+ const describe=(r)=>{
+  const type=r[8]||'Lesson';
+  const parts=[type==='Lesson'?(r[7]||'Subject not set'):type,r[3]&&r[4]?r[3]+'–'+r[4]:'',mode==='teacher'?[r[5],r[6]].filter(Boolean).join(' '):r[0],r[9]||''].filter(Boolean);
+  return parts.join(' · ');
+ };
+ const addGridRow=(label,filter)=>{
+  const tr=document.createElement('tr');const th=document.createElement('th');th.textContent=label;tr.appendChild(th);
   days.forEach(day=>{
    const td=document.createElement('td');
-   const match=rows.filter(r=>r[1]===day&&Number(r[2])===period);
-   if(match.length){
-    td.textContent=match.map(r=>{
-     const type=r[8]||'Lesson';
-     const parts=[type==='Lesson'?(r[7]||'Subject not set'):type,r[3]&&r[4]?r[3]+'–'+r[4]:'',mode==='teacher'?[r[5],r[6]].filter(Boolean).join(' '):r[0],r[9]||''].filter(Boolean);
-     return parts.join(' · ');
-    }).join(' / ');
-   }else td.textContent='—';
+   const matches=rows.filter(r=>r[1]===day&&filter(r));
+   td.textContent=matches.length?matches.map(describe).join(' / '):'—';
    tr.appendChild(td);
-  });body.appendChild(tr);
- }
+  });
+  body.appendChild(tr);
+ };
+ for(let period=1;period<=12;period++)addGridRow('Period '+period,r=>(r[8]||'Lesson').toLowerCase()==='lesson'&&Number(r[2])===period);
+ addGridRow('Break',r=>(r[8]||'').toLowerCase()==='break');
+ addGridRow('Lunch',r=>(r[8]||'').toLowerCase()==='lunch');
+ addGridRow('Assembly / Other',r=>['assembly','other'].includes((r[8]||'').toLowerCase()));
  table.appendChild(body);grid.appendChild(table);
  const note=document.createElement('p');note.className='small';note.textContent='Breaks and lunch are shown in their period cells but are not included in lesson totals. Each lesson record should have its own period number, day, teacher, class, stream and subject.';grid.appendChild(note);
 }
