@@ -202,6 +202,18 @@ footer{text-align:center;color:var(--muted);padding:24px}
   <h3>Saved records</h3>
   <span id="recordCount" class="small"></span>
  </div>
+ <div id="timetableTools" class="panel hidden" style="margin:14px 0;background:#f7faf8">
+  <h3>Weekly timetable view</h3>
+  <p class="small">Choose a teacher to see their complete week and daily lesson count, or choose a class to see the class programme.</p>
+  <div class="grid">
+   <div><label>View</label><select id="timetableViewMode"><option value="teacher">Teacher weekly workload</option><option value="class">Class weekly timetable</option></select></div>
+   <div><label>Teacher</label><select id="timetableTeacherFilter"><option value="">Select teacher</option></select></div>
+   <div><label>Class / Grade / Form</label><select id="timetableClassFilter"><option value="">Select class</option></select></div>
+   <div><label>Stream (optional)</label><select id="timetableStreamFilter"><option value="">All streams</option></select></div>
+  </div>
+  <div id="timetableSummary" class="statgrid"></div>
+  <div id="weeklyTimetable" class="tablewrap"></div>
+ </div>
  <div id="studentFilters" class="grid hidden">
   <div><label>Filter by class / grade</label><select id="filterStudentClass"><option value="">All classes</option></select></div>
   <div><label>Filter by stream</label><select id="filterStudentStream"><option value="">All streams</option></select></div>
@@ -590,9 +602,9 @@ const modules={
   fields:['Teacher full name','Staff number','TSC number','Subject','Department','Phone number','Email address','Teacher photo','Physical address','Emergency contact name','Emergency contact phone']
  },
  timetables:{
-  title:'Timetable Management',
-  desc:'Manage class and teacher schedules.',
-  fields:['Class / Form','Subject','Teacher','Day','Start time','End time','Room']
+  title:'Weekly School Timetable & Teacher Workload',
+  desc:'Build the full Monday-Saturday timetable. See each teacher’s lessons per day, weekly total, class, stream, subject and lesson time. Use up to 12 periods per day; record breaks and lunch separately.',
+  fields:['Teacher full name','Day','Lesson / Period number (1-12)','Start time','End time','Class / Grade / Form','Stream','Subject / Learning area','Activity type (Lesson / Break / Lunch)','Room / Venue','Term','Year','Notes']
  },
  academics:{
   title:'Academic Records & Examination Results',
@@ -827,20 +839,28 @@ window.openModule=async id=>{
  $('moduleTitle').textContent=modules[id].title;
  $('moduleDescription').textContent=modules[id].desc;
  $('formFields').innerHTML='';
+ $('timetableTools').classList.toggle('hidden',id!=='timetables');
 
  modules[id].fields.forEach((field,i)=>{
   const label=document.createElement('label');
   label.textContent=field;
-  const input=document.createElement('input');
-  input.name='f'+i;
-  input.placeholder=field;
-  input.required=!/photo/i.test(field);
-  if(/photo/i.test(field)){input.type='file';input.accept='image/*';}
-  if(/amount|salary|price|quantity|marks|number of employees/i.test(field)){
-   input.type='number';input.min='0';
+  let input;
+  if(id==='timetables'&&field==='Day'){
+   input=document.createElement('select');
+   ['','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v||'Select day';input.appendChild(o);});
+  }else if(id==='timetables'&&field.startsWith('Activity type')){
+   input=document.createElement('select');
+   ['Lesson','Break','Lunch','Assembly','Other'].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;input.appendChild(o);});
+  }else{
+   input=document.createElement('input');
+   input.placeholder=field;
+   if(/photo/i.test(field)){input.type='file';input.accept='image/*';}
+   if(/amount|salary|price|quantity|marks|number of employees|period number|year/i.test(field)){input.type='number';input.min='0';}
+   if(/date/i.test(field))input.type='date';
+   if(/email/i.test(field))input.type='email';
   }
-  if(/date/i.test(field))input.type='date';
-  if(/email/i.test(field))input.type='email';
+  input.name='f'+i;
+  input.required=!/photo|notes|room|venue|term|year/i.test(field);
   $('formFields').append(label,input);
  });
  $('recordForm').reset();
@@ -892,7 +912,13 @@ $('recordForm').addEventListener('submit',async e=>{
    }else values[i]='';
   }else values[i]=input.value.trim();
  }
- if(values.some((v,i)=>!v&&!/photo/i.test(modules[currentModule].fields[i]))){alert('Please complete all required fields.');return;}
+ if(values.some((v,i)=>!v&&!/photo|notes|room|venue|term|year/i.test(modules[currentModule].fields[i]))){alert('Please complete all required fields.');return;}
+ if(currentModule==='timetables'&&(values[8]||'Lesson')==='Lesson'){
+  const period=Number(values[2]);
+  if(!Number.isInteger(period)||period<1||period>12){alert('Enter a lesson number from 1 to 12.');return;}
+  const clash=currentRows.some((r,i)=>currentDocs[i]!==editingId&&Number(r[2])===period&&r[1]===values[1]&&(r[8]||'Lesson')==='Lesson'&&(r[0]===values[0]||(r[5]===values[5]&&(r[6]||'')===(values[6]||''))));
+  if(clash){alert('Timetable clash: this teacher or this class/stream already has a lesson in that period. Choose another period or review the existing entry.');return;}
+ }
  try{
   if(editingId){
    await updateDoc(doc(db,'users',currentUser.uid,'records',editingId),{
@@ -934,10 +960,66 @@ async function loadRecords(id){
  }
 }
 
+function renderWeeklyTimetable(){
+ const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+ const teacherSel=$('timetableTeacherFilter'),classSel=$('timetableClassFilter'),streamSel=$('timetableStreamFilter');
+ const mode=$('timetableViewMode').value;
+ const fill=(sel,values,placeholder,keep=true)=>{
+  const old=keep?sel.value:'';
+  sel.innerHTML='';
+  const first=document.createElement('option');first.value='';first.textContent=placeholder;sel.appendChild(first);
+  [...new Set(values.filter(Boolean))].sort().forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;sel.appendChild(o);});
+  if([...sel.options].some(o=>o.value===old))sel.value=old;
+ };
+ fill(teacherSel,currentRows.map(r=>r[0]),'Select teacher');
+ fill(classSel,currentRows.map(r=>r[5]),'Select class');
+ fill(streamSel,currentRows.map(r=>r[6]),'All streams');
+ teacherSel.disabled=mode!=='teacher';classSel.disabled=mode!=='class';streamSel.disabled=mode!=='class';
+ const chosen=mode==='teacher'?teacherSel.value:classSel.value;
+ const stream=streamSel.value;
+ const summary=$('timetableSummary'),grid=$('weeklyTimetable');summary.innerHTML='';grid.innerHTML='';
+ if(!chosen){grid.textContent=mode==='teacher'?'Select a teacher to view their weekly timetable and lesson counts.':'Select a class to view its weekly timetable.';return;}
+ let rows=currentRows.filter(r=>mode==='teacher'?r[0]===chosen:r[5]===chosen);
+ if(mode==='class'&&stream)rows=rows.filter(r=>r[6]===stream);
+ const lessonRows=rows.filter(r=>(r[8]||'Lesson').toLowerCase()==='lesson');
+ const counts=days.map(day=>lessonRows.filter(r=>r[1]===day).length);
+ const total=counts.reduce((a,b)=>a+b,0);
+ const addStat=(label,value)=>{const d=document.createElement('div');d.className='stat';const l=document.createElement('span');l.className='small';l.textContent=label;const v=document.createElement('strong');v.textContent=value;d.append(l,v);summary.appendChild(d);};
+ if(mode==='teacher'){
+  addStat('Teacher',chosen);days.forEach((day,i)=>addStat(day+' lessons',String(counts[i])));addStat('Total lessons this week',String(total));
+ }else{addStat('Class',chosen+(stream?' · '+stream:''));days.forEach((day,i)=>addStat(day+' lessons',String(counts[i])));addStat('Total lessons this week',String(total));}
+ const table=document.createElement('table');const head=document.createElement('tr');
+ const first=document.createElement('th');first.textContent='Period';head.appendChild(first);
+ days.forEach(day=>{const th=document.createElement('th');th.textContent=day;head.appendChild(th);});
+ const thead=document.createElement('thead');thead.appendChild(head);table.appendChild(thead);
+ const body=document.createElement('tbody');
+ for(let period=1;period<=12;period++){
+  const tr=document.createElement('tr');const th=document.createElement('th');th.textContent='Lesson '+period;tr.appendChild(th);
+  days.forEach(day=>{
+   const td=document.createElement('td');
+   const match=rows.filter(r=>r[1]===day&&Number(r[2])===period);
+   if(match.length){
+    td.textContent=match.map(r=>{
+     const type=r[8]||'Lesson';
+     const parts=[type==='Lesson'?(r[7]||'Subject not set'):type,r[3]&&r[4]?r[3]+'–'+r[4]:'',mode==='teacher'?[r[5],r[6]].filter(Boolean).join(' '):r[0],r[9]||''].filter(Boolean);
+     return parts.join(' · ');
+    }).join(' / ');
+   }else td.textContent='—';
+   tr.appendChild(td);
+  });body.appendChild(tr);
+ }
+ table.appendChild(body);grid.appendChild(table);
+ const note=document.createElement('p');note.className='small';note.textContent='Breaks and lunch are shown in their period cells but are not included in lesson totals. Each lesson record should have its own period number, day, teacher, class, stream and subject.';grid.appendChild(note);
+}
+['timetableViewMode','timetableTeacherFilter','timetableClassFilter','timetableStreamFilter'].forEach(id=>$(id).addEventListener('change',renderWeeklyTimetable));
+
 function renderRecords(){
  const fields=modules[currentModule].fields;
  const isStudents=currentModule==='students';
+ const isTimetables=currentModule==='timetables';
  $('studentFilters').classList.toggle('hidden',!isStudents);
+ $('timetableTools').classList.toggle('hidden',!isTimetables);
+ if(isTimetables)renderWeeklyTimetable();
 
  if(isStudents){
   const classSelect=$('filterStudentClass'),streamSelect=$('filterStudentStream');
