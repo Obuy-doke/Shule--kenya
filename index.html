@@ -135,19 +135,20 @@ function getSchoolReport() {
     + "\n\nDate: " + new Date().toLocaleDateString();
 }
 
-function printSchoolReport() {
-  const w = window.open("", "_blank");
-  if (!w) {
-    alert("Please allow pop-ups to print.");
-    return;
-  }
 
+function printSchoolReport() {
   const report = getSchoolReport();
-  const pre = w.document.createElement("pre");
-  pre.textContent = report;
-  w.document.body.appendChild(pre);
-  w.document.close();
-  w.print();
+
+  const printArea = document.createElement("div");
+  printArea.id = "schoolPrintArea";
+  printArea.style.padding = "20px";
+  printArea.style.background = "white";
+  printArea.style.color = "black";
+  printArea.innerText = report;
+
+  document.body.appendChild(printArea);
+  window.print();
+  printArea.remove();
 }
 
 
