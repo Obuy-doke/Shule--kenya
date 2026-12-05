@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -15,107 +14,61 @@
  --red:#b52b2b;
 }
 *{box-sizing:border-box}
-body{
- margin:0;font-family:Arial,sans-serif;
- background:var(--bg);color:var(--ink)
-}
-header{
- background:var(--green);color:white;
- padding:22px 14px;text-align:center
-}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--green);color:white;padding:22px 14px;text-align:center}
 header h1{margin:0 0 8px;font-size:25px}
-header p{margin:5px}
-nav{
- display:flex;flex-wrap:wrap;justify-content:center;
- background:#064532;position:sticky;top:0;z-index:5
-}
-nav button{
- background:none;color:white;border:0;
- padding:12px 13px;cursor:pointer;font-weight:bold
-}
+nav{display:flex;flex-wrap:wrap;justify-content:center;background:#064532;position:sticky;top:0;z-index:5}
+nav button{background:none;color:white;border:0;padding:12px 10px;cursor:pointer;font-weight:bold}
 nav button:hover,nav button.selected{background:#087b45}
-main{max-width:1200px;margin:auto;padding:15px}
+main{max-width:1250px;margin:auto;padding:15px}
 section.page{display:none}
 section.page.active{display:block}
-.panel{
- background:white;padding:18px;margin:14px 0;
- border-radius:10px;box-shadow:0 2px 8px #0001
-}
+.panel{background:white;padding:18px;margin:14px 0;border-radius:10px;box-shadow:0 2px 8px #0001}
 h2,h3{color:var(--green)}
 h2{margin-top:0}
-.cards{
- display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
- gap:12px;margin:15px 0
-}
-.card{
- background:var(--light);padding:18px 12px;
- border:1px solid #d4e9dd;border-radius:9px;
- text-align:center;cursor:pointer
-}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:15px 0}
+.card{background:var(--light);padding:18px 12px;border:1px solid #d4e9dd;border-radius:9px;text-align:center;cursor:pointer}
 .card strong{display:block;color:var(--green);margin-bottom:7px}
-.card:hover{background:#d9eee2}
-input,select,textarea{
- width:100%;padding:12px;margin:6px 0 13px;
- border:1px solid #cbd5df;border-radius:6px;
- font-size:15px;background:white;color:var(--ink)
-}
+input,select,textarea{width:100%;padding:11px;margin:6px 0 13px;border:1px solid #cbd5df;border-radius:6px;font-size:15px;background:white;color:var(--ink)}
 textarea{min-height:75px}
 label{font-weight:bold;font-size:14px}
-button.action{
- background:#087b45;color:white;border:0;
- border-radius:6px;padding:11px 15px;
- margin:4px 3px;cursor:pointer
-}
+button.action{background:#087b45;color:white;border:0;border-radius:6px;padding:10px 13px;margin:4px 3px;cursor:pointer}
 button.secondary{background:#28618a}
 button.danger{background:var(--red)}
 button.light{background:#e7edf2;color:#243247}
-button:disabled{opacity:.5;cursor:not-allowed}
-.grid{
- display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
- gap:12px
-}
-.metric{
- background:var(--light);padding:16px;border-radius:8px;
- border-left:4px solid var(--green)
-}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.metric{background:var(--light);padding:16px;border-radius:8px;border-left:4px solid var(--green)}
 .metric strong{display:block;font-size:23px;color:var(--green);margin-top:7px}
-.record{
- border:1px solid #dce3e9;border-radius:8px;
- padding:13px;margin:10px 0;background:#fff;
- overflow-wrap:anywhere
-}
+.record{border:1px solid #dce3e9;border-radius:8px;padding:13px;margin:10px 0;background:#fff;overflow-wrap:anywhere}
 .record h3{margin:0 0 8px}
 .record p{margin:5px 0;font-size:14px}
 .muted{color:#657384;font-size:13px}
-.result{
- background:var(--light);padding:13px;
- border-radius:7px;margin:10px 0;font-weight:bold
-}
+.result{background:var(--light);padding:13px;border-radius:7px;margin:10px 0}
+.notice{background:#fff4d8;border-left:4px solid #d89b19;padding:12px;border-radius:5px;font-size:14px}
+.action-row{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}
+.table-wrap{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;min-width:850px;background:white}
+th,td{border:1px solid #ccd6dc;padding:7px;text-align:left;font-size:13px}
+th{background:#e9f5ef;color:#075b43}
+table input{min-width:100px;margin:0;padding:8px;font-size:13px}
+.small-input{min-width:75px}
 hr{border:0;border-top:1px solid #ddd;margin:20px 0}
-footer{
- background:var(--green);color:white;
- padding:20px;text-align:center;margin-top:25px
-}
-.notice{
- background:#fff4d8;border-left:4px solid #d89b19;
- padding:12px;border-radius:5px;font-size:14px
-}
+footer{background:var(--green);color:white;padding:20px;text-align:center;margin-top:25px}
 @media(max-width:600px){
  header h1{font-size:21px}
- nav button{padding:11px 9px;font-size:12px}
- main{padding:9px}
- .panel{padding:13px}
+ nav button{padding:10px 7px;font-size:11px}
+ main{padding:8px}
+ .panel{padding:12px}
 }
 @media print{
- header,nav,footer,.no-print{display:none!important}
+ header,nav,footer,.no-print,.action-row,button{display:none!important}
  body{background:white}
  section.page{display:none!important}
  section.page.active{display:block!important}
- .panel{box-shadow:none}
+ .panel{box-shadow:none;border:0}
 }
 </style>
 </head>
-
 <body>
 
 <header>
@@ -143,7 +96,6 @@ footer{
 
 <main>
 
-<!-- HOME -->
 <section class="page active" id="home">
 <div class="panel">
 <h2>Welcome to Kenya Management Hub</h2>
@@ -153,8 +105,8 @@ footer{
 <div class="card" onclick="showPage('students')"><strong>Students</strong>Admissions and records</div>
 <div class="card" onclick="showPage('teachers')"><strong>Teachers</strong>Staff management</div>
 <div class="card" onclick="showPage('finance')"><strong>Finance</strong>Fees and payments</div>
-<div class="card" onclick="showPage('timetable')"><strong>Timetables</strong>Lessons and schedules</div>
-<div class="card" onclick="showPage('academics')"><strong>Academics</strong>Exams and results</div>
+<div class="card" onclick="showPage('timetable')"><strong>Timetables</strong>Weekly teaching schedules</div>
+<div class="card" onclick="showPage('academics')"><strong>Academics</strong>Examinations and results</div>
 <div class="card" onclick="showPage('companies')"><strong>Companies</strong>Company registration</div>
 <div class="card" onclick="showPage('employees')"><strong>Employees</strong>Payroll and attendance</div>
 <div class="card" onclick="showPage('business')"><strong>Businesses</strong>Stock and sales</div>
@@ -163,14 +115,12 @@ footer{
 <div class="card" onclick="showPage('reports')"><strong>Reports</strong>Print and share</div>
 </div>
 </div>
-
 <div class="panel">
 <h2>Management Dashboard</h2>
 <div class="grid" id="dashboardMetrics"></div>
 </div>
 </section>
 
-<!-- MODULE PAGES -->
 <section class="page" id="schools"><div class="panel" id="module-schools"></div></section>
 <section class="page" id="students"><div class="panel" id="module-students"></div></section>
 <section class="page" id="teachers"><div class="panel" id="module-teachers"></div></section>
@@ -181,33 +131,27 @@ footer{
 <section class="page" id="employees"><div class="panel" id="module-employees"></div></section>
 <section class="page" id="business"><div class="panel" id="module-business"></div></section>
 
-<!-- CALCULATORS -->
 <section class="page" id="calculator">
 <div class="panel">
 <h2>School and Business Calculators</h2>
-
 <h3>School Fees Calculator</h3>
 <label>Total fees required (KSh)</label>
-<input type="number" id="feeTotal" min="0" placeholder="Total fees">
+<input type="number" id="feeTotal" min="0">
 <label>Amount paid (KSh)</label>
-<input type="number" id="feePaid" min="0" placeholder="Amount paid">
+<input type="number" id="feePaid" min="0">
 <button class="action" onclick="calcFees()">Calculate Fees Balance</button>
 <div class="result" id="feeOutput">Balance will appear here.</div>
-
 <hr>
-
 <h3>Business Profit and Loss</h3>
 <label>Total sales (KSh)</label>
-<input type="number" id="salesTotal" min="0" placeholder="Total sales">
+<input type="number" id="salesTotal" min="0">
 <label>Cost of goods sold (KSh)</label>
-<input type="number" id="costGoods" min="0" placeholder="Cost of goods sold">
+<input type="number" id="costGoods" min="0">
 <label>Other expenses (KSh)</label>
-<input type="number" id="otherExpenses" min="0" placeholder="Other expenses">
+<input type="number" id="otherExpenses" min="0">
 <button class="action" onclick="calcProfit()">Calculate Profit / Loss</button>
 <div class="result" id="profitOutput">Result will appear here.</div>
-
 <hr>
-
 <h3>Stock Value Calculator</h3>
 <label>Quantity in stock</label>
 <input type="number" id="stockQuantity" min="0">
@@ -215,9 +159,7 @@ footer{
 <input type="number" id="stockCost" min="0">
 <button class="action" onclick="calcStock()">Calculate Stock Value</button>
 <div class="result" id="stockOutput">Stock value will appear here.</div>
-
 <hr>
-
 <h3>Basic Calculator</h3>
 <input type="number" id="numberOne" placeholder="First number">
 <select id="mathOperation">
@@ -232,36 +174,31 @@ footer{
 </div>
 </section>
 
-<!-- ALL RECORDS -->
 <section class="page" id="records">
 <div class="panel">
 <h2>All Management Records</h2>
-<p>Search, review, edit or delete saved records.</p>
-<input id="recordSearch" placeholder="Search by name, reference or details" oninput="renderAllRecords()">
+<input id="recordSearch" placeholder="Search records..." oninput="renderAllRecords()">
 <select id="recordFilter" onchange="renderAllRecords()">
 <option value="all">All modules</option>
-<option value="schools">Schools</option>
-<option value="students">Students</option>
-<option value="teachers">Teachers</option>
-<option value="finance">Finance</option>
-<option value="timetable">Timetables</option>
-<option value="academics">Academics</option>
-<option value="companies">Companies</option>
-<option value="employees">Employees</option>
+<option value="schools">Schools</option><option value="students">Students</option>
+<option value="teachers">Teachers</option><option value="finance">Finance</option>
+<option value="timetable">Timetables</option><option value="academics">Academics</option>
+<option value="companies">Companies</option><option value="employees">Employees</option>
 <option value="business">Businesses</option>
 </select>
+<div class="action-row">
+<button class="action" onclick="printSection('records')">Print</button>
+<button class="action secondary" onclick="shareModule('all')">Share</button>
+<button class="action" onclick="downloadModule('all')">Download CSV</button>
+</div>
 <div id="allRecords"></div>
 </div>
 </section>
 
-<!-- USERS -->
 <section class="page" id="users">
 <div class="panel">
 <h2>User Roles</h2>
-<div class="notice">
-This is a local demonstration role selector, not secure authentication.
-Changing it does not create a real user account or protect the data.
-</div>
+<div class="notice">This role selector is a local demonstration only. It does not provide secure accounts or protect records. Real access control will be configured with Firebase.</div>
 <label>Working role on this device</label>
 <select id="userRole" onchange="changeRole()">
 <option value="admin">Administrator</option>
@@ -279,24 +216,24 @@ Changing it does not create a real user account or protect the data.
 <li>Business staff: authorised business operations.</li>
 <li>Viewer: read-only access where permitted.</li>
 </ul>
-<p>Real accounts, passwords, permissions and shared access will be connected using Firebase Authentication and Firestore security rules.</p>
+<p>Real accounts, passwords, permissions and shared access require Firebase Authentication and Firestore security rules.</p>
 </div>
 </section>
 
-<!-- REPORTS -->
 <section class="page" id="reports">
 <div class="panel">
 <h2>Reports and Printing</h2>
-<p>Generate a summary of the records currently saved on this device.</p>
 <div id="reportSummary" class="result"></div>
-<button class="action" onclick="window.print()">Print / Save as PDF</button>
-<button class="action secondary" onclick="shareReport()">Share via WhatsApp</button>
-<p class="muted">To create a PDF, choose Save as PDF in your phone's print options.</p>
+<div class="action-row">
+<button class="action" onclick="printSection('reports')">Print</button>
+<button class="action secondary" onclick="shareModule('all')">Share via WhatsApp</button>
+<button class="action" onclick="downloadModule('all')">Download CSV</button>
+</div>
+<p class="muted">Choose Save as PDF in your phone's print options to create a PDF.</p>
 </div>
 </section>
 
 </main>
-
 <footer>
 <p>Kenya Management Hub © 2026</p>
 <p>School | Company | Business Management</p>
@@ -305,599 +242,480 @@ Changing it does not create a real user account or protect the data.
 <script>
 "use strict";
 
-/* MODULE SPECIFICATIONS */
+const days=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const periods=8;
 
-const modules = {
-schools:{
- title:"School Management",
- description:"Register schools and manage their profiles.",
- fields:[
- ["schoolName","School Name","text",true],
- ["registrationNo","School Registration Number","text",true],
- ["schoolType","School Type","select",true,["Public","Private","Community","Other"]],
- ["schoolLevel","Education Level","select",true,["ECDE","Primary","Junior Secondary","Senior Secondary","Mixed","College","University"]],
- ["county","County","text",true],
- ["subCounty","Sub-county","text"],
- ["location","Physical Address / Location","text"],
- ["phone","Official Phone Number","tel"],
- ["email","Official Email","email"],
- ["headName","Head Teacher / Principal","text"],
- ["schoolCategory","Boarding / Day","select",false,["Day","Boarding","Mixed"]],
- ["details","Additional Information","textarea"]
- ]
-},
-students:{
- title:"Student Admissions and Records",
- description:"Record admissions, student information and guardians.",
- fields:[
- ["admissionNo","Admission Number","text",true],
- ["studentName","Full Student Name","text",true],
- ["gender","Gender","select",true,["Male","Female","Other"]],
- ["dob","Date of Birth","date",true],
- ["className","Class / Grade","text",true],
- ["stream","Stream","text"],
- ["schoolName","School Name","text",true],
- ["indexNo","Examination / Index Number","text"],
- ["guardianName","Parent / Guardian Name","text",true],
- ["guardianPhone","Guardian Phone Number","tel",true],
- ["guardianEmail","Guardian Email","email"],
- ["address","Home Address","text"],
- ["admissionDate","Admission Date","date"],
- ["status","Student Status","select",true,["Active","Transferred","Completed","Withdrawn"]],
- ["details","Medical / Other Notes","textarea"]
- ]
-},
-teachers:{
- title:"Teacher and Staff Management",
- description:"Manage teaching staff, qualifications and assignments.",
- fields:[
- ["teacherName","Full Name","text",true],
- ["tscNo","TSC Number","text"],
- ["nationalId","National ID / Staff Reference","text"],
- ["gender","Gender","select",false,["Male","Female","Other"]],
- ["phone","Phone Number","tel",true],
- ["email","Email Address","email"],
- ["qualification","Academic / Professional Qualifications","text",true],
- ["subjects","Subjects Taught","text"],
- ["classAssigned","Assigned Class","text"],
- ["employmentType","Employment Type","select",false,["Permanent","Contract","Part-time","Intern"]],
- ["dateJoined","Date Joined","date"],
- ["status","Employment Status","select",false,["Active","On Leave","Exited"]],
- ["details","Additional Information","textarea"]
- ]
-},
-finance:{
- title:"Finance and School Fees Management",
- description:"Record fees, payments, expenses and balances.",
- fields:[
- ["transactionNo","Transaction / Receipt Number","text",true],
- ["schoolName","School / Institution","text",true],
- ["studentName","Student / Payer Name","text"],
- ["admissionNo","Admission / Reference Number","text"],
- ["transactionType","Transaction Type","select",true,["School Fees","Other Income","Expense","Refund"]],
- ["description","Description","text",true],
- ["amount","Amount (KSh)","number",true],
- ["paymentMethod","Payment Method","select",true,["M-Pesa","Cash","Bank","Cheque","Other"]],
- ["paymentDate","Transaction Date","date",true],
- ["receivedBy","Received / Recorded By","text"],
- ["reference","M-Pesa / Bank Reference","text"],
- ["details","Additional Notes","textarea"]
- ]
-},
-timetable:{
- title:"Timetable and Scheduling",
- description:"Organise lessons, classes, teachers and activities.",
- fields:[
- ["schoolName","School Name","text",true],
- ["className","Class / Grade","text",true],
- ["stream","Stream","text"],
- ["day","Day","select",true,["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"]],
- ["subject","Subject / Activity","text",true],
- ["teacherName","Teacher Name","text",true],
- ["startTime","Start Time","time",true],
- ["endTime","End Time","time",true],
- ["venue","Classroom / Venue","text"],
- ["term","Term","select",false,["Term 1","Term 2","Term 3","Other"]],
- ["details","Additional Notes","textarea"]
- ]
-},
-academics:{
- title:"Academic and Examination Management",
- description:"Record examination results and student performance.",
- fields:[
- ["examName","Examination Name","text",true],
- ["schoolName","School Name","text",true],
- ["studentName","Student Name","text",true],
- ["admissionNo","Admission Number","text",true],
- ["className","Class / Grade","text",true],
- ["subject","Subject","text",true],
- ["marks","Marks Obtained","number",true],
- ["outOf","Maximum Marks","number",true],
- ["examDate","Examination Date","date"],
- ["teacherName","Teacher / Examiner","text"],
- ["comments","Teacher's Comments","textarea"]
- ]
-},
-companies:{
- title:"Company Management",
- description:"Register companies and manage company information.",
- fields:[
- ["companyName","Registered Company Name","text",true],
- ["registrationNo","Business Registration Number","text",true],
- ["kraPin","KRA PIN","text"],
- ["industry","Industry / Sector","text",true],
- ["county","County","text"],
- ["address","Physical Address","text"],
- ["phone","Official Phone Number","tel"],
- ["email","Official Email","email"],
- ["manager","Director / Manager","text"],
- ["dateRegistered","Registration Date","date"],
- ["status","Company Status","select",false,["Active","Inactive","Under Review"]],
- ["details","Additional Information","textarea"]
- ]
-},
-employees:{
- title:"Employee and Payroll Management",
- description:"Manage employee records, salaries and attendance.",
- fields:[
- ["employeeNo","Employee Number","text",true],
- ["employeeName","Full Name","text",true],
- ["companyName","Company Name","text",true],
- ["nationalId","National ID","text"],
- ["jobTitle","Job Title / Position","text",true],
- ["department","Department","text"],
- ["phone","Phone Number","tel",true],
- ["email","Email Address","email"],
- ["employmentType","Employment Type","select",false,["Permanent","Contract","Casual","Part-time"]],
- ["dateJoined","Employment Date","date"],
- ["basicSalary","Basic Salary (KSh)","number"],
- ["allowances","Allowances (KSh)","number"],
- ["deductions","Deductions (KSh)","number"],
- ["attendance","Attendance Status","select",false,["Present","Absent","On Leave"]],
- ["details","Additional Information","textarea"]
- ]
-},
-business:{
- title:"Business, Stock and Sales Management",
- description:"Manage products, stock, customers, purchases and sales.",
- fields:[
- ["businessName","Business Name","text",true],
- ["productName","Product / Item Name","text",true],
- ["productCode","Product Code / SKU","text"],
- ["category","Product Category","text"],
- ["supplier","Supplier Name","text"],
- ["customer","Customer Name","text"],
- ["transactionType","Record Type","select",true,["Stock Entry","Purchase","Sale","Stock Adjustment","Return"]],
- ["quantity","Quantity","number",true],
- ["unitCost","Unit Cost (KSh)","number"],
- ["unitPrice","Selling Price per Unit (KSh)","number"],
- ["transactionDate","Transaction Date","date",true],
- ["paymentMethod","Payment Method","select",false,["M-Pesa","Cash","Bank","Credit","Other"]],
- ["reference","Receipt / Invoice Reference","text"],
- ["details","Additional Notes","textarea"]
- ]
-}
+const modules={
+schools:{title:"School Management",description:"Register schools and manage their profiles.",fields:[
+["schoolName","School Name","text",1],["registrationNo","School Registration Number","text",1],
+["schoolType","School Type","select",1,["Public","Private","Community","Other"]],
+["schoolLevel","Education Level","select",1,["ECDE","Primary","Junior Secondary","Senior Secondary","Mixed","College","University"]],
+["county","County","text",1],["subCounty","Sub-county"],["location","Physical Address / Location"],
+["phone","Official Phone Number","tel"],["email","Official Email","email"],
+["headName","Head Teacher / Principal"],["schoolCategory","Boarding / Day","select",0,["Day","Boarding","Mixed"]],
+["details","Additional Information","textarea"]
+]},
+students:{title:"Student Admissions and Records",description:"Record admissions, student information and guardians.",fields:[
+["admissionNo","Admission Number","text",1],["studentName","Full Student Name","text",1],
+["gender","Gender","select",1,["Male","Female","Other"]],["dob","Date of Birth","date",1],
+["className","Class / Grade","text",1],["stream","Stream"],["schoolName","School Name","text",1],
+["indexNo","Examination / Index Number"],["guardianName","Parent / Guardian Name","text",1],
+["guardianPhone","Guardian Phone Number","tel",1],["guardianEmail","Guardian Email","email"],
+["address","Home Address"],["admissionDate","Admission Date","date"],
+["status","Student Status","select",1,["Active","Transferred","Completed","Withdrawn"]]
+]},
+teachers:{title:"Teacher and Staff Management",description:"Manage teaching staff and assignments.",fields:[
+["teacherName","Full Name","text",1],["tscNo","TSC Number"],["phone","Phone Number","tel",1],
+["email","Email Address","email"],["qualification","Qualifications","text",1],
+["subjects","Subjects / Learning Areas Taught"],["classAssigned","Assigned Class"],
+["employmentType","Employment Type","select",0,["Permanent","Contract","Part-time","Intern"]],
+["dateJoined","Date Joined","date"],["status","Employment Status","select",0,["Active","On Leave","Exited"]]
+]},
+finance:{title:"Finance and School Fees Management",description:"Record fees, payments, expenses and balances.",fields:[
+["transactionNo","Transaction / Receipt Number","text",1],["schoolName","School / Institution","text",1],
+["studentName","Student / Payer Name"],["admissionNo","Admission / Reference Number"],
+["transactionType","Transaction Type","select",1,["School Fees","Other Income","Expense","Refund"]],
+["description","Description","text",1],["amount","Amount (KSh)","number",1],
+["paymentMethod","Payment Method","select",1,["M-Pesa","Cash","Bank","Cheque","Other"]],
+["paymentDate","Transaction Date","date",1],["receivedBy","Received / Recorded By"],
+["reference","M-Pesa / Bank Reference"]
+]},
+academics:{title:"Examination and Results Management",description:"Enter marks, generate class results and prepare individual student reports.",fields:[
+["examName","Examination Name","text",1],["term","Term","select",1,["Term 1","Term 2","Term 3","Other"]],
+["year","Year","number",1],["schoolName","School Name","text",1],
+["className","Class / Grade","text",1],["studentName","Student Name","text",1],
+["admissionNo","Admission Number","text",1],["pin","Student Results PIN","text",1],
+["subject","Subject / Learning Area","text",1],["marks","Marks Obtained","number",1],
+["outOf","Maximum Marks","number",1],["grade","Grade / Descriptor (optional)"],
+["teacherName","Teacher / Examiner"],["status","Publication Status","select",1,["Draft","Published"]],
+["comments","Teacher's Comments","textarea"]
+]},
+companies:{title:"Company Management",description:"Register companies and manage company information.",fields:[
+["companyName","Registered Company Name","text",1],["registrationNo","Business Registration Number","text",1],
+["kraPin","KRA PIN"],["industry","Industry / Sector","text",1],["county","County"],
+["address","Physical Address"],["phone","Official Phone Number","tel"],
+["email","Official Email","email"],["manager","Director / Manager"],["dateRegistered","Registration Date","date"]
+]},
+employees:{title:"Employee and Payroll Management",description:"Manage employee records, salaries and attendance.",fields:[
+["employeeNo","Employee Number","text",1],["employeeName","Full Name","text",1],
+["companyName","Company Name","text",1],["nationalId","National ID"],
+["jobTitle","Job Title / Position","text",1],["department","Department"],
+["phone","Phone Number","tel",1],["email","Email Address","email"],
+["employmentType","Employment Type","select",0,["Permanent","Contract","Casual","Part-time"]],
+["dateJoined","Employment Date","date"],["basicSalary","Basic Salary (KSh)","number"],
+["allowances","Allowances (KSh)","number"],["deductions","Deductions (KSh)","number"],
+["attendance","Attendance Status","select",0,["Present","Absent","On Leave"]]
+]},
+business:{title:"Business, Stock and Sales Management",description:"Manage products, stock, customers, purchases and sales.",fields:[
+["businessName","Business Name","text",1],["productName","Product / Item Name","text",1],
+["productCode","Product Code / SKU"],["category","Product Category"],["supplier","Supplier Name"],
+["customer","Customer Name"],["transactionType","Record Type","select",1,["Stock Entry","Purchase","Sale","Stock Adjustment","Return"]],
+["quantity","Quantity","number",1],["unitCost","Unit Cost (KSh)","number"],
+["unitPrice","Selling Price per Unit (KSh)","number"],["transactionDate","Transaction Date","date",1],
+["paymentMethod","Payment Method","select",0,["M-Pesa","Cash","Bank","Credit","Other"]],
+["reference","Receipt / Invoice Reference"]
+]}
 };
 
 let records=[];
 let currentRole="admin";
 let editingId=null;
-let currentModule=null;
 
-/* STORAGE */
-
+function makeId(){
+ return "KMH-"+Date.now()+"-"+Math.random().toString(36).slice(2,8);
+}
 function loadRecords(){
  try{
   records=JSON.parse(localStorage.getItem("kmh_v2_records")||"[]");
   if(!Array.isArray(records))records=[];
  }catch(e){records=[]}
 }
-
 function saveRecords(){
  try{
   localStorage.setItem("kmh_v2_records",JSON.stringify(records));
   updateDashboard();
+  updateReport();
   return true;
- }catch(e){
-  alert("Unable to save. Your device storage may be full.");
-  return false;
- }
+ }catch(e){alert("Unable to save records on this device.");return false}
 }
-
-/* NAVIGATION */
-
 function showPage(id){
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
- const page=document.getElementById(id);
- if(page)page.classList.add("active");
-
+ document.getElementById(id)?.classList.add("active");
  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("selected"));
- const navButton=[...document.querySelectorAll("nav button")]
-  .find(b=>b.getAttribute("onclick")===`showPage('${id}')`);
- if(navButton)navButton.classList.add("selected");
-
+ const btn=[...document.querySelectorAll("nav button")].find(b=>b.getAttribute("onclick")===`showPage('${id}')`);
+ if(btn)btn.classList.add("selected");
  if(id==="home")updateDashboard();
  if(id==="records")renderAllRecords();
  if(id==="reports")updateReport();
  window.scrollTo(0,0);
 }
-
-/* FORM GENERATION */
-
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
 function makeField(field){
- const [id,label,type,required,options]=field;
+ const [id,label,type="text",required=0,options=[]]=field;
  let html=`<label for="f_${id}">${label}${required?" *":""}</label>`;
-
  if(type==="select"){
-  html+=`<select id="f_${id}" ${required?"required":""}>
-  <option value="">Select ${label}</option>
-  ${options.map(o=>`<option value="${o}">${o}</option>`).join("")}
-  </select>`;
+  html+=`<select id="f_${id}" ${required?"required":""}><option value="">Select ${label}</option>${options.map(o=>`<option>${escapeHTML(o)}</option>`).join("")}</select>`;
  }else if(type==="textarea"){
-  html+=`<textarea id="f_${id}" ${required?"required":""} placeholder="${label}"></textarea>`;
+  html+=`<textarea id="f_${id}" ${required?"required":""}></textarea>`;
  }else{
-  const safeType=["text","number","date","time","email","tel"].includes(type)?type:"text";
-  html+=`<input id="f_${id}" type="${safeType}" ${required?"required":""}
-  ${type==="number"?'min="0" step="any"':""} placeholder="${label}">`;
+  html+=`<input id="f_${id}" type="${type}" ${required?"required":""} ${type==="number"?'min="0" step="any"':""}>`;
  }
  return html;
 }
-
+function actionButtons(key){
+ return `<div class="action-row no-print">
+ <button class="action" onclick="printSection('${key}')">Print</button>
+ <button class="action secondary" onclick="shareModule('${key}')">Share</button>
+ <button class="action" onclick="downloadModule('${key}')">Download CSV</button>
+ </div>`;
+}
 function renderModule(key){
- const module=modules[key];
- const container=document.getElementById("module-"+key);
+ const m=modules[key],container=document.getElementById("module-"+key);
  if(!container)return;
-
  container.innerHTML=`
- <h2>${module.title}</h2>
- <p>${module.description}</p>
- <p class="muted">Fields marked * are required.</p>
+ <h2>${m.title}</h2><p>${m.description}</p>
+ ${actionButtons(key)}
  <form id="form-${key}" onsubmit="submitRecord(event,'${key}')">
- <div class="grid">
- ${module.fields.map(makeField).join("")}
- </div>
+ <div class="grid">${m.fields.map(makeField).join("")}</div>
  <button class="action" id="save-${key}" type="submit">Save Record</button>
  <button class="action light" type="button" onclick="resetForm('${key}')">Clear Form</button>
  </form>
- <hr>
- <h3>Saved ${module.title} Records</h3>
+ <hr><h3>Saved ${m.title} Records</h3>
  <input placeholder="Search this module..." oninput="renderModuleRecords('${key}',this.value)">
- <div id="list-${key}"></div>
- `;
+ <div id="list-${key}"></div>`;
  renderModuleRecords(key);
 }
-
-/* CREATE AND UPDATE */
-
+function renderTimetable(){
+ const container=document.getElementById("module-timetable");
+ let rows=days.map((day,d)=>`<tr><th>${day}</th>${Array.from({length:periods},(_,p)=>`
+ <td><input aria-label="${day} lesson ${p+1}" id="tt_${d}_${p}" placeholder="Subject / Class"></td>`).join("")}</tr>`).join("");
+ container.innerHTML=`
+ <h2>Weekly Teacher Timetable</h2>
+ <p>Enter the teacher's teaching areas for each lesson. There are eight lesson columns for every day of the week.</p>
+ ${actionButtons("timetable")}
+ <form id="form-timetable" onsubmit="saveTimetable(event)">
+ <div class="grid">
+ <div><label>School Name *</label><input id="tt_school" required></div>
+ <div><label>Teacher Name *</label><input id="tt_teacher" required></div>
+ <div><label>TSC / Staff Number</label><input id="tt_staff"></div>
+ <div><label>Class / Grade (if applicable)</label><input id="tt_class"></div>
+ <div><label>Term</label><select id="tt_term"><option>Term 1</option><option>Term 2</option><option>Term 3</option></select></div>
+ <div><label>Year</label><input id="tt_year" type="number" value="${new Date().getFullYear()}"></div>
+ </div>
+ <h3>Weekly Teaching Schedule</h3>
+ <p class="muted">Enter the subject or learning area and class for each lesson. Example: Mathematics - Grade 6 Blue.</p>
+ <div class="table-wrap"><table><thead><tr><th>Day</th>${Array.from({length:periods},(_,i)=>`<th>Lesson ${i+1}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>
+ <button class="action" type="submit" id="save-timetable">Save Weekly Timetable</button>
+ <button class="action light" type="button" onclick="resetTimetable()">Clear Timetable</button>
+ </form>
+ <hr><h3>Saved Teacher Timetables</h3>
+ <input placeholder="Search teacher or class..." oninput="renderModuleRecords('timetable',this.value)">
+ <div id="list-timetable"></div>`;
+ renderModuleRecords("timetable");
+}
 function submitRecord(event,key){
  event.preventDefault();
-
- if(currentRole==="viewer"){
-  alert("Viewers cannot add or edit records.");
-  return;
- }
-
- const module=modules[key];
+ if(currentRole==="viewer"){alert("Viewers cannot add or edit records.");return}
  const data={};
-
- for(const field of module.fields){
-  const [id,label,type,required]=field;
-  const element=document.getElementById("f_"+id);
-  const value=element.value.trim();
-
-  if(required&&!value){
-   alert("Please complete: "+label);
-   element.focus();
-   return;
-  }
-
-  if(type==="number"&&value!==""&&(!Number.isFinite(Number(value))||Number(value)<0)){
-   alert("Enter a valid amount for "+label);
-   element.focus();
-   return;
-  }
-
+ for(const f of modules[key].fields){
+  const [id,label,type="text",required=0]=f;
+  const el=document.getElementById("f_"+id),value=el.value.trim();
+  if(required&&!value){alert("Please complete: "+label);el.focus();return}
+  if(type==="number"&&value!==""&&(!Number.isFinite(Number(value))||Number(value)<0)){alert("Enter a valid number for "+label);el.focus();return}
   data[id]=value;
  }
-
- // Validate examination marks
  if(key==="academics"){
-  const marks=Number(data.marks);
-  const maximum=Number(data.outOf);
-  if(maximum<=0||marks>maximum){
-   alert("Marks must not exceed the maximum marks, and maximum marks must be above zero.");
-   return;
-  }
+  if(Number(data.outOf)<=0||Number(data.marks)>Number(data.outOf)){alert("Marks cannot exceed the maximum. Maximum marks must be above zero.");return}
+  if(!/^\d{4}$/.test(data.year)){alert("Enter a valid four-digit year.");return}
  }
-
- // Validate timetable
- if(key==="timetable"&&data.endTime<=data.startTime){
-  alert("Lesson end time must be later than start time.");
-  return;
- }
-
- // Validate business transactions
- if(key==="business"&&Number(data.quantity)<=0){
-  alert("Quantity must be greater than zero.");
-  return;
- }
-
- if(editingId!==null){
-  const existing=records.find(r=>r.id===editingId);
-  if(!existing)return;
-  existing.data=data;
-  existing.updatedAt=new Date().toISOString();
+ if(editingId){
+  const r=records.find(x=>x.id===editingId);
+  if(!r)return;
+  r.data=data;r.updatedAt=new Date().toISOString();
  }else{
-  records.push({
-   id:makeId(),
-   module:key,
-   data:data,
-   createdAt:new Date().toISOString()
-  });
+  records.push({id:makeId(),module:key,data,createdAt:new Date().toISOString()});
  }
-
  if(!saveRecords())return;
-
- editingId=null;
- resetForm(key);
- renderModuleRecords(key);
- renderAllRecords();
+ editingId=null;resetForm(key);renderModuleRecords(key);renderAllRecords();
  alert("Record saved successfully.");
 }
-
-function makeId(){
- return "KMH-"+Date.now()+"-"+Math.random().toString(36).slice(2,8);
-}
-
-function resetForm(key){
- const form=document.getElementById("form-"+key);
- if(form)form.reset();
- editingId=null;
- const button=document.getElementById("save-"+key);
- if(button)button.textContent="Save Record";
-}
-
-/* EDIT */
-
-function editRecord(id){
- if(currentRole==="viewer"){
-  alert("You do not have permission to edit.");
-  return;
- }
-
- const record=records.find(r=>r.id===id);
- if(!record)return;
-
- currentModule=record.module;
- editingId=id;
- showPage(record.module);
-
- const form=document.getElementById("form-"+record.module);
- for(const [field,value] of Object.entries(record.data)){
-  const element=document.getElementById("f_"+field);
-  if(element)element.value=value;
- }
-
- document.getElementById("save-"+record.module).textContent="Update Record";
- form.scrollIntoView({behavior:"smooth"});
-}
-
-/* DELETE */
-
-function deleteRecord(id){
- if(currentRole!=="admin"){
-  alert("Only administrators can delete records.");
-  return;
- }
- if(!confirm("Permanently delete this record from this device?"))return;
-
- records=records.filter(r=>r.id!==id);
- saveRecords();
- renderAllRecords();
- Object.keys(modules).forEach(k=>renderModuleRecords(k));
-}
-
-/* DISPLAY */
-
-function displayRecord(record){
- const fields=modules[record.module].fields;
- let output=`<div class="record"><h3>${modules[record.module].title}</h3>`;
-
- fields.forEach(([id,label,type])=>{
-  const value=record.data[id];
-  if(value!==undefined&&value!==""){
-   output+=`<p><strong>${label}:</strong> ${escapeHTML(value)}</p>`;
-  }
+function saveTimetable(event){
+ event.preventDefault();
+ if(currentRole==="viewer"){alert("Viewers cannot add or edit records.");return}
+ const data={
+  schoolName:document.getElementById("tt_school").value.trim(),
+  teacherName:document.getElementById("tt_teacher").value.trim(),
+  staffNo:document.getElementById("tt_staff").value.trim(),
+  className:document.getElementById("tt_class").value.trim(),
+  term:document.getElementById("tt_term").value,
+  year:document.getElementById("tt_year").value,
+  schedule:{}
+ };
+ if(!data.schoolName||!data.teacherName){alert("Enter the school and teacher name.");return}
+ days.forEach((day,d)=>{
+  data.schedule[day]=[];
+  for(let p=0;p<periods;p++)data.schedule[day].push(document.getElementById(`tt_${d}_${p}`).value.trim());
  });
-
- output+=`<p class="muted">Record ID: ${escapeHTML(record.id)}</p>`;
- if(currentRole!=="viewer"){
-  output+=`<button class="action secondary" onclick="editRecord('${record.id}')">Edit</button>`;
- }
- if(currentRole==="admin"){
-  output+=`<button class="action danger" onclick="deleteRecord('${record.id}')">Delete</button>`;
- }
- output+="</div>";
- return output;
+ if(editingId){
+  const r=records.find(x=>x.id===editingId);
+  if(!r)return;
+  r.data=data;r.updatedAt=new Date().toISOString();
+ }else records.push({id:makeId(),module:"timetable",data,createdAt:new Date().toISOString()});
+ if(!saveRecords())return;
+ editingId=null;resetTimetable();renderModuleRecords("timetable");alert("Weekly timetable saved.");
 }
-
-function escapeHTML(value){
- return String(value).replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",
- '"':"&quot;","'":"&#39;"
- })[c]);
+function resetTimetable(){
+ document.getElementById("form-timetable")?.reset();
+ for(let d=0;d<days.length;d++)for(let p=0;p<periods;p++)document.getElementById(`tt_${d}_${p}`).value="";
+ editingId=null;
+ const b=document.getElementById("save-timetable");if(b)b.textContent="Save Weekly Timetable";
 }
-
+function resetForm(key){
+ document.getElementById("form-"+key)?.reset();editingId=null;
+ const b=document.getElementById("save-"+key);if(b)b.textContent="Save Record";
+}
+function editRecord(id){
+ if(currentRole==="viewer"){alert("You do not have permission to edit.");return}
+ const r=records.find(x=>x.id===id);if(!r)return;
+ editingId=id;showPage(r.module);
+ if(r.module==="timetable"){
+  const d=r.data;
+  document.getElementById("tt_school").value=d.schoolName||"";
+  document.getElementById("tt_teacher").value=d.teacherName||"";
+  document.getElementById("tt_staff").value=d.staffNo||"";
+  document.getElementById("tt_class").value=d.className||"";
+  document.getElementById("tt_term").value=d.term||"Term 1";
+  document.getElementById("tt_year").value=d.year||"";
+  days.forEach((day,di)=>(d.schedule?.[day]||[]).forEach((v,p)=>{const el=document.getElementById(`tt_${di}_${p}`);if(el)el.value=v}));
+  document.getElementById("save-timetable").textContent="Update Weekly Timetable";
+ }else{
+  Object.entries(r.data).forEach(([k,v])=>{const el=document.getElementById("f_"+k);if(el)el.value=v});
+  document.getElementById("save-"+r.module).textContent="Update Record";
+ }
+}
+function deleteRecord(id){
+ if(currentRole!=="admin"){alert("Only administrators can delete records.");return}
+ if(!confirm("Permanently delete this record from this device?"))return;
+ records=records.filter(r=>r.id!==id);saveRecords();
+ Object.keys(modules).forEach(renderModuleRecords);renderModuleRecords("timetable");renderAllRecords();
+}
+function displayRecord(r){
+ let html=`<div class="record"><h3>${modules[r.module]?.title||"Record"}</h3>`;
+ if(r.module==="timetable"){
+  html+=`<p><strong>Teacher:</strong> ${escapeHTML(r.data.teacherName)}</p><p><strong>School:</strong> ${escapeHTML(r.data.schoolName)}</p><p><strong>Class:</strong> ${escapeHTML(r.data.className)}</p>`;
+  html+=`<div class="table-wrap"><table><tr><th>Day</th>${Array.from({length:8},(_,i)=>`<th>Lesson ${i+1}</th>`).join("")}</tr>`;
+  days.forEach(day=>{html+=`<tr><th>${day}</th>${Array.from({length:8},(_,i)=>`<td>${escapeHTML(r.data.schedule?.[day]?.[i]||"—")}</td>`).join("")}</tr>`});
+  html+="</table></div>";
+ }else{
+  Object.entries(r.data).forEach(([k,v])=>{
+   if(v!==""&&k!=="pin")html+=`<p><strong>${escapeHTML(k.replace(/([A-Z])/g," $1"))}:</strong> ${escapeHTML(v)}</p>`;
+  });
+  if(r.module==="academics")html+=`<p><strong>Results PIN:</strong> Hidden in record display</p>`;
+ }
+ html+=`<p class="muted">Record ID: ${escapeHTML(r.id)}</p>`;
+ if(currentRole!=="viewer")html+=`<button class="action secondary" onclick="editRecord('${r.id}')">Edit</button>`;
+ if(currentRole==="admin")html+=`<button class="action danger" onclick="deleteRecord('${r.id}')">Delete</button>`;
+ html+="</div>";return html;
+}
 function renderModuleRecords(key,search=""){
- const container=document.getElementById("list-"+key);
- if(!container)return;
-
- const query=search.toLowerCase();
- const items=records.filter(r=>r.module===key)
- .filter(r=>JSON.stringify(r.data).toLowerCase().includes(query));
-
- container.innerHTML=items.length
- ?items.map(displayRecord).join("")
- :"<p>No records found.</p>";
+ const c=document.getElementById("list-"+key);if(!c)return;
+ const q=search.toLowerCase();
+ const items=records.filter(r=>r.module===key).filter(r=>JSON.stringify(r.data).toLowerCase().includes(q));
+ c.innerHTML=items.length?items.map(displayRecord).join(""):"<p>No records found.</p>";
 }
-
 function renderAllRecords(){
- const container=document.getElementById("allRecords");
- if(!container)return;
-
- const query=(document.getElementById("recordSearch")?.value||"").toLowerCase();
- const filter=document.getElementById("recordFilter")?.value||"all";
-
- const items=records.filter(r=>
- (filter==="all"||r.module===filter)&&
- (JSON.stringify(r.data)+" "+r.id).toLowerCase().includes(query)
- );
-
- container.innerHTML=items.length
- ?items.map(displayRecord).join("")
- :"<p>No matching records found.</p>";
+ const c=document.getElementById("allRecords");if(!c)return;
+ const q=(document.getElementById("recordSearch")?.value||"").toLowerCase();
+ const f=document.getElementById("recordFilter")?.value||"all";
+ const items=records.filter(r=>(f==="all"||r.module===f)&&(JSON.stringify(r.data)+" "+r.id).toLowerCase().includes(q));
+ c.innerHTML=items.length?items.map(displayRecord).join(""):"<p>No matching records found.</p>";
 }
-
-/* ROLE DEMONSTRATION */
-
 function changeRole(){
  currentRole=document.getElementById("userRole").value;
  document.getElementById("roleOutput").textContent=
  currentRole==="admin"?"Administrator: Can add, edit and delete records.":
- currentRole==="staff"?"Staff: Can add and edit records.":
- "Viewer: Can only view records.";
-
- Object.keys(modules).forEach(k=>renderModuleRecords(k));
- renderAllRecords();
+ currentRole==="staff"?"Staff: Can add and edit records.":"Viewer: Can only view records.";
+ Object.keys(modules).forEach(renderModuleRecords);renderModuleRecords("timetable");renderAllRecords();
 }
-
-/* DASHBOARD */
-
 function updateDashboard(){
- const container=document.getElementById("dashboardMetrics");
- if(!container)return;
-
- const counts=Object.keys(modules).map(key=>({
- name:modules[key].title,
- count:records.filter(r=>r.module===key).length
- }));
-
- container.innerHTML=`
- <div class="metric">All saved records<strong>${records.length}</strong></div>
- ${counts.map(c=>`<div class="metric">${c.name}<strong>${c.count}</strong></div>`).join("")}
- `;
+ const c=document.getElementById("dashboardMetrics");if(!c)return;
+ const keys=[...Object.keys(modules),"timetable"];
+ c.innerHTML=`<div class="metric">All saved records<strong>${records.length}</strong></div>`+
+ keys.map(k=>`<div class="metric">${k==="timetable"?"Teacher Timetables":modules[k].title}<strong>${records.filter(r=>r.module===k).length}</strong></div>`).join("");
 }
 
-/* CALCULATIONS */
+/* EXAMINATION RESULTS */
+function getExamRecords(){
+ return records.filter(r=>r.module==="academics");
+}
+function generateClassResults(){
+ const exam=document.getElementById("resultExam").value.trim().toLowerCase();
+ const cls=document.getElementById("resultClass").value.trim().toLowerCase();
+ const year=document.getElementById("resultYear").value.trim();
+ const term=document.getElementById("resultTerm").value;
+ const list=getExamRecords().filter(r=>{
+  const d=r.data;
+  return d.examName.toLowerCase()===exam&&d.className.toLowerCase()===cls&&d.year===year&&d.term===term&&d.status==="Published";
+ });
+ const students={};
+ list.forEach(r=>{
+  const d=r.data,k=d.admissionNo;
+  if(!students[k])students[k]={name:d.studentName,admission:k,subjects:[],total:0,max:0};
+  students[k].subjects.push({subject:d.subject,marks:Number(d.marks),outOf:Number(d.outOf),grade:d.grade||""});
+  students[k].total+=Number(d.marks);students[k].max+=Number(d.outOf);
+ });
+ const arr=Object.values(students).map(s=>({...s,average:s.max?s.total/s.max*100:0}));
+ arr.sort((a,b)=>b.average-a.average);
+ arr.forEach((s,i)=>s.position=i+1);
+ const c=document.getElementById("classResultsOutput");
+ if(!arr.length){c.innerHTML="<p>No published results found for those details. Check the exam, class, term, year and publication status.</p>";return}
+ let html=`<h3>${escapeHTML(document.getElementById("resultExam").value)} — ${escapeHTML(document.getElementById("resultClass").value)}</h3>
+ <div class="table-wrap"><table><tr><th>Position</th><th>Admission No.</th><th>Student</th><th>Total</th><th>Average %</th></tr>`;
+ arr.forEach(s=>html+=`<tr><td>${s.position}</td><td>${escapeHTML(s.admission)}</td><td>${escapeHTML(s.name)}</td><td>${s.total}/${s.max}</td><td>${s.average.toFixed(2)}%</td></tr>`);
+ html+="</table></div><p class='muted'>Class ranking is a basic percentage ranking. Schools should configure their own grading and assessment policies.</p>";
+ c.innerHTML=html;
+}
+function showIndividualResult(){
+ const admission=document.getElementById("individualAdmission").value.trim().toLowerCase();
+ const pin=document.getElementById("individualPin").value.trim();
+ const exam=document.getElementById("individualExam").value.trim().toLowerCase();
+ const list=getExamRecords().filter(r=>{
+  const d=r.data;
+  return d.admissionNo.toLowerCase()===admission&&d.pin===pin&&d.examName.toLowerCase()===exam&&d.status==="Published";
+ });
+ const c=document.getElementById("individualOutput");
+ if(!list.length){c.innerHTML="<p>No published results found. Check the admission number, PIN and examination name.</p>";return}
+ const first=list[0].data;
+ let total=0,max=0;
+ let html=`<div class="record"><h2>Student Examination Report</h2>
+ <p><strong>School:</strong> ${escapeHTML(first.schoolName)}</p>
+ <p><strong>Student:</strong> ${escapeHTML(first.studentName)}</p>
+ <p><strong>Admission Number:</strong> ${escapeHTML(first.admissionNo)}</p>
+ <p><strong>Class:</strong> ${escapeHTML(first.className)}</p>
+ <p><strong>Examination:</strong> ${escapeHTML(first.examName)}</p>
+ <p><strong>Term / Year:</strong> ${escapeHTML(first.term)} / ${escapeHTML(first.year)}</p>
+ <div class="table-wrap"><table><tr><th>Subject / Learning Area</th><th>Marks</th><th>Out Of</th><th>Grade / Descriptor</th></tr>`;
+ list.forEach(r=>{const d=r.data;total+=Number(d.marks);max+=Number(d.outOf);html+=`<tr><td>${escapeHTML(d.subject)}</td><td>${escapeHTML(d.marks)}</td><td>${escapeHTML(d.outOf)}</td><td>${escapeHTML(d.grade||"—")}</td></tr>`});
+ html+=`</table></div><h3>Total: ${total} / ${max}</h3><h3>Average: ${max?(total/max*100).toFixed(2):0}%</h3>`;
+ list.forEach(r=>{if(r.data.comments)html+=`<p><strong>Teacher's comment:</strong> ${escapeHTML(r.data.comments)}</p>`});
+ html+=`<p class="muted">This report contains published results only.</p></div>`;
+ c.innerHTML=html;
+}
+function renderAcademics(){
+ renderModule("academics");
+ const c=document.getElementById("module-academics");
+ c.innerHTML+=`
+ <hr><h2>Class Examination Results</h2>
+ <p>Generate a results list for a class after the examination marks have been entered and published.</p>
+ <div class="grid">
+ <div><label>Examination Name</label><input id="resultExam" placeholder="e.g. End Term Examination"></div>
+ <div><label>Class / Grade</label><input id="resultClass" placeholder="e.g. Grade 6"></div>
+ <div><label>Term</label><select id="resultTerm"><option>Term 1</option><option>Term 2</option><option>Term 3</option><option>Other</option></select></div>
+ <div><label>Year</label><input id="resultYear" type="number" value="${new Date().getFullYear()}"></div>
+ </div>
+ <button class="action" onclick="generateClassResults()">Generate Class Results</button>
+ <div id="classResultsOutput"></div>
+ <hr><h2>Individual Student Results Portal</h2>
+ <p>Parents or students can enter the student's admission number, private PIN and examination name to view published results.</p>
+ <div class="notice">This is a local demonstration. Do not use real student PINs or sensitive information until Firebase authentication and secure access rules are configured.</div>
+ <label>Admission Number</label><input id="individualAdmission">
+ <label>Private Results PIN</label><input id="individualPin" type="password">
+ <label>Examination Name</label><input id="individualExam">
+ <button class="action" onclick="showIndividualResult()">View Individual Results</button>
+ <div id="individualOutput"></div>`;
+}
+function renderAllModules(){
+ Object.keys(modules).forEach(k=>renderModule(k));
+ renderTimetable();
+ renderAcademics();
+}
 
+/* PRINT, SHARE AND DOWNLOAD */
+function moduleRecords(key){
+ return key==="all"?records:records.filter(r=>r.module===key);
+}
+function printSection(pageId){
+ showPage(pageId);
+ window.print();
+}
+function shareModule(key){
+ const list=moduleRecords(key);
+ if(!list.length){alert("There are no records to share.");return}
+ let lines=list.map(r=>{
+  const title=modules[r.module]?.title||"Timetable";
+  if(r.module==="timetable")return `${title}: ${r.data.teacherName} - ${r.data.schoolName}`;
+  return `${title}: ${Object.entries(r.data).filter(([k])=>k!=="pin").map(([k,v])=>`${k}: ${v}`).join(", ")}`;
+ });
+ const message="KENYA MANAGEMENT HUB\n\n"+lines.join("\n\n");
+ window.open("https://wa.me/?text="+encodeURIComponent(message),"_blank");
+}
+function csvEscape(v){
+ return '"'+String(v??"").replace(/"/g,'""')+'"';
+}
+function downloadModule(key){
+ const list=moduleRecords(key);
+ if(!list.length){alert("There are no records to download.");return}
+ const rows=[["Module","Record ID","Field","Value","Created"]];
+ list.forEach(r=>{
+  if(r.module==="timetable"){
+   rows.push(["Timetable",r.id,"Teacher",r.data.teacherName,r.createdAt||""]);
+   days.forEach(day=>(r.data.schedule?.[day]||[]).forEach((v,i)=>rows.push(["Timetable",r.id,`${day} Lesson ${i+1}`,v,r.createdAt||""])));
+  }else{
+   Object.entries(r.data).filter(([k])=>k!=="pin").forEach(([k,v])=>rows.push([modules[r.module]?.title||r.module,r.id,k,v,r.createdAt||""]));
+  }
+ });
+ const csv=rows.map(row=>row.map(csvEscape).join(",")).join("\r\n");
+ const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download=(key==="all"?"kenya-management-hub":key)+"-records.csv";
+ document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
+function updateReport(){
+ const c=document.getElementById("reportSummary");if(!c)return;
+ c.innerHTML=`<strong>Total records: ${records.length}</strong><br>`+
+ [...Object.keys(modules),"timetable"].map(k=>`${k==="timetable"?"Teacher Timetables":modules[k].title}: ${records.filter(r=>r.module===k).length}`).join("<br>");
+}
+
+/* CALCULATORS */
 function validNumbers(ids){
- const values=ids.map(id=>document.getElementById(id).value);
- if(values.some(v=>v===""||!Number.isFinite(Number(v))||Number(v)<0)){
-  alert("Please enter valid non-negative numbers in all fields.");
-  return null;
- }
- return values.map(Number);
+ const vals=ids.map(id=>document.getElementById(id).value);
+ if(vals.some(v=>v===""||!Number.isFinite(Number(v))||Number(v)<0)){alert("Enter valid non-negative numbers in all fields.");return null}
+ return vals.map(Number);
 }
-
-function money(value){
- return "KSh "+value.toLocaleString("en-KE",{maximumFractionDigits:2});
-}
-
+function money(v){return "KSh "+v.toLocaleString("en-KE",{maximumFractionDigits:2})}
 function calcFees(){
- const v=validNumbers(["feeTotal","feePaid"]);
- if(!v)return;
- const balance=v[0]-v[1];
- document.getElementById("feeOutput").textContent=
- balance>0?"Outstanding fees: "+money(balance):
- balance<0?"Overpayment: "+money(Math.abs(balance)):
- "Fees fully paid: "+money(v[0]);
+ const v=validNumbers(["feeTotal","feePaid"]);if(!v)return;
+ const b=v[0]-v[1];
+ document.getElementById("feeOutput").textContent=b>0?"Outstanding fees: "+money(b):b<0?"Overpayment: "+money(Math.abs(b)):"Fees fully paid: "+money(v[0]);
 }
-
 function calcProfit(){
- const v=validNumbers(["salesTotal","costGoods","otherExpenses"]);
- if(!v)return;
-
- const profit=v[0]-v[1]-v[2];
- document.getElementById("profitOutput").textContent=
- profit>0?"Net Profit: "+money(profit):
- profit<0?"Net Loss: "+money(Math.abs(profit)):
- "Break-even: "+money(0);
+ const v=validNumbers(["salesTotal","costGoods","otherExpenses"]);if(!v)return;
+ const p=v[0]-v[1]-v[2];
+ document.getElementById("profitOutput").textContent=p>0?"Net Profit: "+money(p):p<0?"Net Loss: "+money(Math.abs(p)):"Break-even: "+money(0);
 }
-
 function calcStock(){
- const v=validNumbers(["stockQuantity","stockCost"]);
- if(!v)return;
- document.getElementById("stockOutput").textContent=
- "Total Stock Value: "+money(v[0]*v[1]);
+ const v=validNumbers(["stockQuantity","stockCost"]);if(!v)return;
+ document.getElementById("stockOutput").textContent="Total Stock Value: "+money(v[0]*v[1]);
 }
-
 function basicCalc(){
- const a=document.getElementById("numberOne").value;
- const b=document.getElementById("numberTwo").value;
- const op=document.getElementById("mathOperation").value;
-
- if(a===""||b===""){
-  alert("Enter both numbers.");
-  return;
- }
-
+ const a=document.getElementById("numberOne").value,b=document.getElementById("numberTwo").value,op=document.getElementById("mathOperation").value;
+ if(a===""||b===""){alert("Enter both numbers.");return}
  const x=Number(a),y=Number(b);
- if(!Number.isFinite(x)||!Number.isFinite(y)){
-  alert("Enter valid numbers.");
-  return;
- }
- if(op==="/"&&y===0){
-  alert("Cannot divide by zero.");
-  return;
- }
-
- const result=op==="+"?x+y:
- op==="-"?x-y:
- op==="*"?x*y:x/y;
-
+ if(op==="/"&&y===0){alert("Cannot divide by zero.");return}
+ const result=op==="+"?x+y:op==="-"?x-y:op==="*"?x*y:x/y;
  document.getElementById("basicOutput").textContent="Result: "+result;
 }
 
-/* REPORTS */
-
-function updateReport(){
- const container=document.getElementById("reportSummary");
- if(!container)return;
-
- const summary=Object.keys(modules).map(key=>
- modules[key].title+": "+records.filter(r=>r.module===key).length
- ).join("\n");
-
- container.innerHTML=
- "<strong>Total records: "+records.length+"</strong><br><br>"+
- summary.replace(/\n/g,"<br>");
-}
-
-function shareReport(){
- const summary=records.map(r=>{
-  const title=modules[r.module].title;
-  const mainValue=Object.values(r.data)[0]||"Record";
-  return title+": "+mainValue;
- }).join("\n");
-
- const message=
- "KENYA MANAGEMENT HUB REPORT\n"+
- "Total records: "+records.length+"\n\n"+
- summary;
-
- window.open("https://wa.me/?text="+encodeURIComponent(message),"_blank");
-}
-
-/* INITIALISE */
-
+/* START */
 loadRecords();
-
-Object.keys(modules).forEach(renderModule);
-
+renderAllModules();
 document.getElementById("userRole").value="admin";
 changeRole();
 updateDashboard();
-
+updateReport();
 </script>
 </body>
 </html>
