@@ -42,7 +42,11 @@ nav button{margin:3px;background:transparent;color:white;border:1px solid #fffff
 .module-icon{font-size:27px;line-height:1.2}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #8bc6a5;outline-offset:2px}
 button{min-height:42px}
-.module span,.module-photo{display:none}
+.module span{display:none}
+.module-photo{display:block;width:44px;height:32px;object-fit:cover;border-radius:6px;margin:0 auto 1px;flex:0 0 auto}
+.module{min-height:88px;padding:8px 7px;gap:4px}
+.module-icon{font-size:21px;line-height:1.1}
+.module strong{font-size:13px}
 button{cursor:pointer;border:0;border-radius:7px;padding:11px 14px;background:var(--green2);color:white;font-weight:600}
 button.secondary{background:#e8eef2;color:var(--ink)}
 button.danger{background:#b42318;color:white}
@@ -561,49 +565,26 @@ footer{text-align:center;color:var(--muted);padding:24px}
  <div id="excelMessage" class="status">Your original Excel file will not be changed.</div>
 </section>
 
-<!-- CALCULATORS -->
+<!-- SMART CALCULATOR -->
 <section id="calculatorsView" class="panel hidden">
- <div class="topline">
-  <h2>School & Business Calculators</h2>
-  <button class="secondary" onclick="backToCategory()">Back</button>
- </div>
-
- <h3>School fees calculator</h3>
- <label>Total fees required (KSh)</label>
- <input id="feeTotal" type="number" min="0">
- <label>Amount paid (KSh)</label>
- <input id="feePaid" type="number" min="0">
- <button onclick="calcFees()">Calculate balance</button>
- <p id="feeResult" class="status">Outstanding balance: KSh 0</p>
-
+ <div class="topline"><h2>Smart Calculator & Answer Assistant</h2><button class="secondary" onclick="backToCategory()">Back</button></div>
+ <p class="small">Ask a calculation question in ordinary language. The assistant calculates the result and explains the steps for the sector you are working in.</p>
+ <label for="smartCalcQuestion">What would you like to calculate or find out?</label>
+ <textarea id="smartCalcQuestion" rows="4" placeholder="Examples: Calculate profit if sales are 85,000 and expenses are 52,000.
+What is 15% of 24,000?
+We harvested 3,600 kg from 2 acres. What is the yield per acre?
+There are 80 beds and 62 are occupied. Calculate bed occupancy."></textarea>
+ <div class="actions"><button onclick="runSmartCalculation()">Generate answer</button><button class="secondary" onclick="clearSmartCalculation()">Clear</button></div>
+ <div id="smartCalcAnswer" class="status" aria-live="polite">Your calculated answer and explanation will appear here.</div>
  <hr>
- <h3>Business profit and loss</h3>
- <label>Total sales (KSh)</label>
- <input id="sales" type="number" min="0">
- <label>Total expenses (KSh)</label>
- <input id="expenses" type="number" min="0">
- <button onclick="calcProfit()">Calculate profit / loss</button>
- <p id="profitResult" class="status">Result: KSh 0</p>
-
- <hr>
- <h3>Basic calculator</h3>
- <input id="numA" type="number" placeholder="First number">
- <label>Operation</label>
- <select id="operator">
-  <option value="+">Addition (+)</option>
-  <option value="-">Subtraction (-)</option>
-  <option value="*">Multiplication (×)</option>
-  <option value="/">Division (÷)</option>
- </select>
- <input id="numB" type="number" placeholder="Second number">
- <button onclick="basicCalc()">Calculate</button>
- <p id="basicResult" class="status">Result:</p>
- <div class="actions">
-  <button onclick="printCalculator()">Print calculator report</button>
-  <button onclick="downloadCalculatorPDF()">Download PDF report</button>
-  <button onclick="shareCalculator()">Share calculator report</button>
-  <button class="secondary" onclick="downloadCalculatorExcel()">Download Excel report</button>
- </div>
+ <h3>Quick calculations</h3>
+ <label>First amount / number</label><input id="smartNumA" type="number" step="any" placeholder="Enter first number">
+ <label>Operation</label><select id="smartOperator"><option value="+">Add (+)</option><option value="-">Subtract (−)</option><option value="*">Multiply (×)</option><option value="/">Divide (÷)</option><option value="percent">Percentage: A% of B</option></select>
+ <label>Second amount / number</label><input id="smartNumB" type="number" step="any" placeholder="Enter second number">
+ <button onclick="runQuickSmartCalculation()">Calculate and explain</button>
+ <div id="smartQuickAnswer" class="status" aria-live="polite">Quick calculation result will appear here.</div>
+ <div class="actions"><button onclick="printCalculator()">Print answer</button><button onclick="downloadCalculatorPDF()">Download PDF</button><button onclick="shareCalculator()">Share answer on WhatsApp</button><button class="secondary" onclick="downloadCalculatorExcel()">Download Excel</button></div>
+ <p class="small">Note: This version generates answers using built-in calculation logic in the Hub. Open-ended research, advice and answers that require live or external information need a securely connected AI service; no AI service or external data connection is claimed to be active.</p>
 </section>
 
 </main>
@@ -653,22 +634,22 @@ const categories={
   companies:{
   title:'Company Management',
   desc:'Manage company operations, employees and finances.',
-  modules:['companyDetails','employees','departments','attendance','payroll','leave','contacts','expenses','inventoryAssets','documents','notifications','branches','managementDashboard','securityBackups','myActivity']
+  modules:['companyDetails','employees','departments','attendance','payroll','leave','contacts','expenses','inventoryAssets','documents','notifications','branches','managementDashboard','securityBackups','calculators','myActivity']
  },
  hospitals:{
   title:'Hospital Management',
   desc:'Manage hospital administration, departments, staff, patients and billing.',
-  modules:['hospitalDetails','hospitalDepartments','doctors','nurses','hospitalStaff','patients','appointments','wards','hospitalBilling','attendance','leave','contacts','expenses','myActivity']
+  modules:['hospitalDetails','hospitalDepartments','doctors','nurses','hospitalStaff','patients','appointments','wards','hospitalBilling','attendance','leave','contacts','expenses','calculators','myActivity']
  },
  airports:{
   title:'Airport Management',
   desc:'Manage airport operations, staff, flights, passengers and cargo.',
-  modules:['airportDetails','airportDepartments','airportStaff','pilots','groundCrew','flights','passengers','airportCargo','airportBaggage','attendance','leave','contacts','expenses','myActivity']
+  modules:['airportDetails','airportDepartments','airportStaff','pilots','groundCrew','flights','passengers','airportCargo','airportBaggage','attendance','leave','contacts','expenses','calculators','myActivity']
  },
  ports:{
   title:'Port & Inland Container Depot Management',
   desc:'Manage seaports and inland container depots, cargo, vessels, staff and payments.',
-  modules:['portDetails','portDepartments','portStaff','vessels','shipments','cargoTracking','portPayments','attendance','leave','contacts','expenses','myActivity']
+  modules:['portDetails','portDepartments','portStaff','vessels','shipments','cargoTracking','portPayments','attendance','leave','contacts','expenses','calculators','myActivity']
  },
  agriculture:{
   title:'Agriculture & Farm Management',
@@ -910,6 +891,7 @@ window.openCategory=category=>{
   farmDetails:'🌾',farmCrops:'🌱',farmLivestock:'🐄',farmWorkers:'👩‍🌾',farmMachinery:'🚜',farmInputs:'🧺',farmActivities:'🧑‍🌾',farmProduction:'🌽',farmSales:'🛒',farmCustomers:'🤝',farmExpenses:'🧾',farmFinance:'💰'
  };
 
+ const categoryPhotos={schools:'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=300&q=75',businesses:'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=300&q=75',companies:'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=300&q=75',hospitals:'https://images.unsplash.com/photo-1586773860418-d37222d8fce3?auto=format&fit=crop&w=300&q=75',airports:'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=300&q=75',ports:'https://images.unsplash.com/photo-1494412519320-aa613dfb7738?auto=format&fit=crop&w=300&q=75',agriculture:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=300&q=75'};
  const modulePhotos={farmDetails:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=700&q=80',farmCrops:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=700&q=80',farmLivestock:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=700&q=80',farmWorkers:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=700&q=80',farmMachinery:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=700&q=80',farmInputs:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=700&q=80',farmActivities:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=700&q=80',farmProduction:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=700&q=80',farmSales:'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=700&q=80',farmCustomers:'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=700&q=80',farmExpenses:'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=700&q=80',farmFinance:'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=700&q=80',students:'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=700&q=80',teachers:'https://images.unsplash.com/photo-1580894732444-8ecded7900cd?auto=format&fit=crop&w=700&q=80',schoolEmployees:'https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=700&q=80',attendance:'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=700&q=80',leave:'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=700&q=80',pupilLeaveOut:'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=700&q=80',parentPortal:'https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=700&q=80',reportsCertificates:'https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=700&q=80',library:'https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=700&q=80',transport:'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=700&q=80',inventoryAssets:'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=700&q=80',documents:'https://images.unsplash.com/photo-1568667256549-094345857637?auto=format&fit=crop&w=700&q=80',notifications:'https://images.unsplash.com/photo-1557200134-90327ee9fafa?auto=format&fit=crop&w=700&q=80',branches:'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=700&q=80',managementDashboard:'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=700&q=80',securityBackups:'https://images.unsplash.com/photo-1563013544-824ae1b704d3?auto=format&fit=crop&w=700&q=80',finance:'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=700&q=80',timetables:'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=700&q=80'};
  info.modules.forEach(id=>{
   const b=document.createElement('button');
@@ -923,9 +905,14 @@ window.openCategory=category=>{
   icon.className='module-icon';
   icon.textContent=icons[id]||'📁';
   icon.setAttribute('aria-hidden','true');
+  const photo=document.createElement('img');
+  photo.className='module-photo';
+  photo.src=modulePhotos[id]||categoryPhotos[currentCategory]||categoryPhotos.schools;
+  photo.alt='';
+  photo.loading='lazy';
   const strong=document.createElement('strong');
   strong.textContent=title;
-  b.append(icon,strong);
+  b.append(photo,icon,strong);
   b.onclick=()=>{
    if(id==='excel')openExcel();
    else if(id==='calculators')openCalculators();
@@ -2143,37 +2130,77 @@ window.saveExcelResults=async event=>{
 
 window.backToAcademics=()=>openCategory('schools');
 
-/* CALCULATORS */
+/* SMART CALCULATOR & ANSWER GENERATOR */
+let latestSmartAnswer='No calculation has been generated yet.';
 window.openCalculators=()=>{
- hideAllViews();$('calculatorsView').classList.remove('hidden');window.scrollTo(0,0);
+ hideAllViews();$('calculatorsView').classList.remove('hidden');
+ const sector=categories[currentCategory]?.title||'General';
+ $('smartCalcQuestion').placeholder='You are working in '+sector+'. Example: Calculate totals, percentages, balances, profit/loss or relevant sector figures.';
+ $('smartCalcAnswer').textContent='Ready to help with '+sector+' calculations. Enter a question in ordinary language.';
+ window.scrollTo(0,0);
 };
-window.calcFees=()=>{
- const t=$('feeTotal').value,p=$('feePaid').value;
- if(t===''||p===''||Number(t)<0||Number(p)<0){alert('Enter valid fee amounts.');return;}
- const b=Number(t)-Number(p);
- $('feeResult').textContent=b<0?'Payment is greater than total fees.':'Outstanding balance: '+money(b);
-};
-window.calcProfit=()=>{
- const s=$('sales').value,e=$('expenses').value;
- if(s===''||e===''||Number(s)<0||Number(e)<0){alert('Enter valid sales and expenses.');return;}
- const r=Number(s)-Number(e);
- $('profitResult').textContent=r>0?'Net profit: '+money(r):r<0?'Net loss: '+money(Math.abs(r)):'Break-even: KSh 0';
-};
-window.basicCalc=()=>{
- const a=$('numA').value,b=$('numB').value,op=$('operator').value;
- if(a===''||b===''){alert('Enter both numbers.');return;}
- const x=Number(a),y=Number(b);
- if(op==='/'&&y===0){$('basicResult').textContent='Cannot divide by zero.';return;}
- const r=op==='+'?x+y:op==='-'?x-y:op==='*'?x*y:x/y;
- $('basicResult').textContent='Result: '+r;
-};
-function calcReport(){
- return 'KENYA MANAGEMENT HUB\nCALCULATOR REPORT\n'+$('feeResult').textContent+'\n'+
- $('profitResult').textContent+'\n'+$('basicResult').textContent+'\n'+new Date().toLocaleString();
+function answerBox(title,result,steps,extra=''){
+ const out=title+'\n'+result+'\n\nHow it was calculated: '+steps+(extra?'\n\n'+extra:'')+'\n\nSector: '+(categories[currentCategory]?.title||'General')+'\nGenerated: '+new Date().toLocaleString();
+ latestSmartAnswer=out;
+ return out;
 }
+function extractNums(t){return (t.match(/-?\d[\d,]*(?:\.\d+)?/g)||[]).map(v=>Number(v.replace(/,/g,''))).filter(v=>Number.isFinite(v));}
+window.runSmartCalculation=()=>{
+ const q=$('smartCalcQuestion').value.trim(),t=q.toLowerCase(),n=extractNums(q);
+ if(!q){$('smartCalcAnswer').textContent='Please type a question first.';return;}
+ let result='',steps='',extra='';
+ const has=(...words)=>words.some(w=>t.includes(w));
+ if(has('profit','loss','sales','revenue','expenses','cost')&&n.length>=2){
+  let income=n[0],cost=n[1]; if(has('expenses','cost')){income=n[0];cost=n[1];}
+  const v=income-cost,margin=income?100*v/income:0;
+  result=v>0?'Net profit: '+money(v):v<0?'Net loss: '+money(Math.abs(v)):'Break-even: '+money(0);
+  steps='Income / sales '+money(income)+' minus expenses / costs '+money(cost)+' = '+money(v)+'.';
+  extra='Profit margin: '+margin.toFixed(2)+'% of sales. Check that all costs have been included.';
+ }else if(has('percent','percentage','%')&&n.length>=2){
+  let pct=n[0],base=n[1]; if(t.includes('increase')||t.includes('discount')){result=money(base*pct/100)+' ('+pct+'% of '+money(base)+')';}else{result=money(base*pct/100)+' ('+pct+'% of '+base+')';}
+  steps=pct+' ÷ 100 × '+base+' = '+(base*pct/100).toLocaleString('en-KE');
+  if(has('increase'))extra='Amount after increase: '+money(base*(1+pct/100));
+  if(has('discount'))extra='Amount after discount: '+money(base*(1-pct/100));
+ }else if(has('fee','fees','paid','balance','outstanding')&&n.length>=2){
+  const balance=n[0]-n[1];result=balance>=0?'Outstanding balance: '+money(balance):'Overpayment: '+money(Math.abs(balance));
+  steps='Total amount due '+money(n[0])+' minus amount paid '+money(n[1])+' = '+money(balance)+'.';
+ }else if(has('yield','harvest','acre','hectare','production')&&n.length>=2){
+  const v=n[0]/n[1];result='Average production: '+v.toLocaleString('en-KE',{maximumFractionDigits:2})+' units per area unit.';
+  steps=n[0].toLocaleString('en-KE')+' total production ÷ '+n[1]+' area units = '+v.toFixed(2)+'.';
+  extra='Confirm that the quantity and area use consistent units (for example, kg and acres).';
+ }else if(has('occupancy','occupied','beds','patients')&&n.length>=2){
+  const pct=n[1]/n[0]*100;result='Occupancy: '+pct.toFixed(2)+'%; available capacity: '+(n[0]-n[1]);
+  steps=n[1]+' occupied beds ÷ '+n[0]+' total beds × 100 = '+pct.toFixed(2)+'%.';
+ }else if(has('livestock','animals','herd','flock','population')&&n.length>=2){
+  const total=n.reduce((a,b)=>a+b,0);result='Combined animal count: '+total.toLocaleString('en-KE');
+  steps='Added the quantities provided: '+n.join(' + ')+' = '+total+'.';
+ }else if(has('passenger','passengers','cargo','tonnes','containers','container','shipments','flights')&&n.length>=2){
+  const total=n.reduce((a,b)=>a+b,0);result='Combined operational total: '+total.toLocaleString('en-KE');
+  steps='Added the figures provided: '+n.join(' + ')+' = '+total+'.';
+  extra='Make sure the figures cover the same reporting period and use the same unit.';
+ }else if(n.length>=2){
+  const a=n[0],b=n[1];let op=t.includes('divide')||t.includes('÷')?'/' : t.includes('multiply')||t.includes('times')||t.includes('×')?'*':t.includes('subtract')||t.includes('minus')?'−':t.includes('add')||t.includes('plus')?'+' : null;
+  if(!op){$('smartCalcAnswer').textContent='I found the numbers '+a+' and '+b+'. Please specify whether to add, subtract, multiply, divide, calculate a percentage, profit/loss, balance or another supported calculation.';return;}
+  if(op==='/'&&b===0){$('smartCalcAnswer').textContent='Cannot divide by zero.';return;}
+  const v=op==='+'?a+b:op==='−'?a-b:op==='*'?a*b:a/b;result='Answer: '+v.toLocaleString('en-KE',{maximumFractionDigits:6});steps=a+' '+op+' '+b+' = '+v;
+ }else{
+  $('smartCalcAnswer').textContent='I could not identify enough numbers or a supported calculation. Include the figures and say what you want calculated. For example: “Add 450 and 275”, “Find 12% of 8,000”, or “Calculate profit from sales 50,000 and expenses 32,000”.';return;
+ }
+ $('smartCalcAnswer').textContent=answerBox('GENERATED ANSWER',result,steps,extra);
+};
+window.runQuickSmartCalculation=()=>{
+ const a=$('smartNumA').value,b=$('smartNumB').value,op=$('smartOperator').value;
+ if(a===''||b===''){$('smartQuickAnswer').textContent='Enter both numbers.';return;}
+ const x=Number(a),y=Number(b);if(op==='/'&&y===0){$('smartQuickAnswer').textContent='Cannot divide by zero.';return;}
+ const v=op==='+'?x+y:op==='-'?x-y:op==='*'?x*y:op==='/'?x/y:x*y/100;
+ const label=op==='percent'?x+'% of '+y:x+' '+op+' '+y;
+ $('smartQuickAnswer').textContent=answerBox('QUICK CALCULATION','Answer: '+v.toLocaleString('en-KE',{maximumFractionDigits:6}),op==='percent'?x+' ÷ 100 × '+y+' = '+v:label+' = '+v);
+};
+window.clearSmartCalculation=()=>{$('smartCalcQuestion').value='';$('smartCalcAnswer').textContent='Enter a new question.';latestSmartAnswer='No calculation has been generated yet.';};
+function calcReport(){return 'KENYA MANAGEMENT HUB\nSMART CALCULATOR REPORT\n'+latestSmartAnswer+'\n'+$('smartQuickAnswer').textContent+'\n'+new Date().toLocaleString();}
 window.printCalculator=()=>printText('Calculator Report',calcReport());
 window.downloadCalculatorPDF=()=>pdfText('kenya-management-hub-calculator-report.pdf',calcReport());
-window.downloadCalculatorExcel=()=>{if(!window.XLSX){alert('Excel library did not load.');return;}const rows=[['Calculation','Result'],['School fees', $('feeResult').textContent],['Profit / Loss',$('profitResult').textContent],['Basic calculation',$('basicResult').textContent],['Generated',new Date().toLocaleString()]];const ws=XLSX.utils.aoa_to_sheet(rows),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Calculator Report');XLSX.writeFile(wb,'kenya-management-hub-calculations.xlsx');};
+window.downloadCalculatorExcel=()=>{if(!window.XLSX){alert('Excel library did not load.');return;}const rows=[['Calculation','Result'],['Smart answer',latestSmartAnswer],['Quick calculation',$('smartQuickAnswer').textContent],['Generated',new Date().toLocaleString()]];const ws=XLSX.utils.aoa_to_sheet(rows),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Calculator Report');XLSX.writeFile(wb,'kenya-management-hub-calculations.xlsx');};
 window.shareCalculator=()=>location.href='https://wa.me/?text='+encodeURIComponent(calcReport());
 
 
