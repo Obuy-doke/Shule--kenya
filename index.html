@@ -40,6 +40,10 @@ nav button{margin:3px;background:transparent;color:white;border:1px solid #fffff
 .module{cursor:pointer;text-align:left;border:1px solid var(--line);color:var(--ink);font:inherit}
 .module strong{display:block;color:var(--green);font-size:16px;margin-bottom:7px}
 .module span{color:var(--muted);font-size:13px}
+.module-photo{display:block;width:100%;height:104px;object-fit:cover;border-radius:9px;margin-bottom:10px;background:#edf4f0}
+.module{padding:12px;overflow:hidden;min-width:0}
+.module strong{line-height:1.3}
+@media(max-width:600px){.module-photo{height:92px}}
 button{cursor:pointer;border:0;border-radius:7px;padding:11px 14px;background:var(--green2);color:white;font-weight:600}
 button.secondary{background:#e8eef2;color:var(--ink)}
 button.danger{background:#b42318;color:white}
@@ -264,7 +268,9 @@ footer{text-align:center;color:var(--muted);padding:24px}
  <div class="actions">
   <button onclick="printReport()">Print report</button>
   <button onclick="downloadPDF()">Download PDF</button>
-  <button onclick="shareReport()">Share on WhatsApp</button>
+  <button onclick="shareReport()">WhatsApp</button>
+  <button class="secondary" onclick="emailReport()">Email</button>
+  <button class="secondary" onclick="smsReport()">SMS</button>
   <button class="secondary" onclick="exportModuleExcel()">Download Excel</button>
  </div>
 </section>
@@ -610,17 +616,17 @@ const categories={
  schools:{
   title:'School Management',
   desc:'School administration, academics, learners and finances.',
-  modules:['schoolDetails','students','teachers','schoolEmployees','attendance','leave','contacts','finance','expenses','timetables','academics','excel','calculators','myActivity']
+  modules:['schoolDetails','students','teachers','schoolEmployees','attendance','leave','pupilLeaveOut','parentPortal','contacts','finance','expenses','timetables','academics','reportsCertificates','library','transport','inventoryAssets','documents','notifications','branches','managementDashboard','securityBackups','excel','calculators','myActivity']
  },
  businesses:{
   title:'Business Management',
   desc:'Manage business operations, stock, sales and finances.',
-  modules:['businessDetails','products','sales','customers','contacts','expenses','calculators','myActivity']
+  modules:['businessDetails','products','sales','customers','inventoryAssets','employees','attendance','leave','contacts','expenses','documents','notifications','branches','managementDashboard','securityBackups','calculators','myActivity']
  },
   companies:{
   title:'Company Management',
   desc:'Manage company operations, employees and finances.',
-  modules:['companyDetails','employees','departments','attendance','payroll','leave','contacts','expenses','myActivity']
+  modules:['companyDetails','employees','departments','attendance','payroll','leave','contacts','expenses','inventoryAssets','documents','notifications','branches','managementDashboard','securityBackups','myActivity']
  },
  hospitals:{
   title:'Hospital Management',
@@ -653,7 +659,7 @@ const modules={
  teachers:{
   title:'Teacher Management',
   desc:'Teacher and staff information.',
-  fields:['Teacher full name','Staff number','TSC number','Subject','Department','Phone number','Email address','Teacher photo','Physical address','Emergency contact name','Emergency contact phone']
+  fields:['Teacher full name','Staff number','TSC number','Subject','Department','Phone number','Email address','Teacher photo','Physical address','Emergency contact name','Emergency contact phone','Employment date','Employment status','Qualifications']
  },
  timetables:{
   title:'Weekly School Timetable & Teacher Workload',
@@ -688,7 +694,7 @@ const modules={
  employees:{
   title:'Employee Management',
   desc:'Manage employee information.',
-  fields:['Employee name','Employee number','Job title','Department','Phone number','Email address','Employment date','Employment status']
+  fields:['Employee name','Employee number','Job title','Department','Phone number','Email address','Employee photo','Physical address','Emergency contact name','Emergency contact phone','Employment date','Employment status','Qualifications']
  },
  departments:{
   title:'Departments',
@@ -696,19 +702,30 @@ const modules={
   fields:['Department name','Department head','Number of employees','Description']
  },
  attendance:{
-  title:'Employee Attendance',
-  desc:'Record staff attendance.',
-  fields:['Employee name','Employee number','Date','Time in','Time out','Attendance status','Notes']
+  title:'Pupil, Teacher & Employee Attendance',
+  desc:'Record daily attendance for learners, teachers and employees.',
+  fields:['Person type (Pupil / Teacher / Employee)','Full name','Admission / staff number','Class / department','Date','Time in','Time out','Attendance status (Present / Absent / Late / Excused)','Reason / notes']
  },
  payroll:{
   title:'Payroll Management',
   desc:'Record salary and payroll information.',
   fields:['Employee name','Employee number','Basic salary (KSh)','Allowances (KSh)','Deductions (KSh)','Net salary (KSh)','Payment date','Payment reference']
  },
- schoolEmployees:{title:'School Employee Management',desc:'Manage non-teaching employees such as secretaries, bursars, cleaners, cooks and security staff.',fields:['Employee full name','Staff number','Job title','Department','Phone number','Email address','Physical address','Emergency contact name','Emergency contact phone','Employment date','Employment status','Basic salary (KSh)','Leave days entitlement','Leave days taken','Leave days remaining']},
- leave:{title:'Leave & Absence Management',desc:'Record staff leave and learner authorised absences, reasons, approvals and history.',fields:['Person full name','Staff / admission number','Person type','Leave / absence type','Start date','End date','Number of days','Annual leave entitlement (if applicable)','Leave days already taken','Leave days remaining','Reason','Requested by','Approved by','Approval status','Decision date','Notes']},
+ schoolEmployees:{title:'School Employee Management',desc:'Manage non-teaching employees such as secretaries, bursars, cleaners, cooks and security staff.',fields:['Employee full name','Staff number','Job title','Department','Phone number','Email address','Employee photo','Physical address','Emergency contact name','Emergency contact phone','Employment date','Employment status','Basic salary (KSh)','Leave days entitlement','Leave days taken','Leave days remaining']},
+ leave:{title:'Staff Leave Management Sheet',desc:'Manage teacher and employee leave applications, approvals, days taken and remaining balances.',fields:['Staff full name','Staff number','Job title','Department','Leave type','Start date','Expected return date','Number of leave days','Annual leave entitlement','Leave days already taken','Leave days remaining','Reason','Requested by','Approved by','Approval status','Decision date','Notes']},
+ pupilLeaveOut:{title:'Pupil Leave-Out Register',desc:'Record and authorise pupils leaving school, identify the collecting guardian and confirm safe return.',fields:['Pupil full name','Admission number','Grade / class','Stream','Reason for leaving','Date out','Time out','Expected return date','Expected return time','Parent / guardian name','Guardian phone number','Person collecting pupil','Collector ID / relationship','Authorised by','Actual return date','Actual return time','Return confirmed by','Status (Out / Returned)','Notes']},
  contacts:{title:'Contacts Directory',desc:'Keep institution, parent/guardian, staff, supplier and emergency contact details.',fields:['Contact category','Related person / institution','Full name / organisation','Relationship / role','Phone number','Alternative phone','Email address','Postal / physical address','Emergency contact name','Emergency contact phone','Notes']},
  myActivity:{title:'My Activity & Login History',desc:'View activity recorded under this signed-in account. Platform-wide audit access will be configured securely later.',fields:['Activity','Details','Account email','Date and time']},
+ parentPortal:{title:'Parent & Guardian Portal Access',desc:'Register parent contacts and manage which learner records each guardian may view. Individual logins and access controls require Firebase role setup.',fields:['Parent / guardian full name','Phone number','Email address','Relationship to learner','Learner name','Learner admission number','Class / grade','Portal access status (Pending / Active / Suspended)','Consent / verification date','Notes']},
+ reportsCertificates:{title:'Reports & Certificates',desc:'Keep a register of generated report cards, progress reports, receipts and certificates. Printing and PDF tools are available for saved module records.',fields:['Document type','Learner / staff / organisation name','Admission / staff / reference number','Class / department','Term / reporting period','Academic year','Date generated','Prepared by','Approval status','Notes']},
+ library:{title:'Library Management',desc:'Register books, track borrowing, returns, overdue books and borrower history.',fields:['Book title','ISBN / book code','Author','Category / subject','Copies available','Borrower name','Admission / staff number','Date borrowed','Due date','Date returned','Book condition','Fine (KSh)','Status (Available / Borrowed / Overdue)']},
+ transport:{title:'Transport Management',desc:'Manage school vehicles, drivers, routes, assigned learners and transport payments.',fields:['Vehicle registration number','Vehicle type','Capacity','Driver name','Driver phone','Route name','Pickup point','Learner name','Admission number','Parent / guardian phone','Transport fee (KSh)','Vehicle status','Notes']},
+ inventoryAssets:{title:'Inventory & Asset Management',desc:'Track stock, furniture, computers, equipment, purchases, assignment and maintenance.',fields:['Item / asset name','Asset code','Category','Description','Quantity','Unit','Purchase date','Purchase cost (KSh)','Supplier','Assigned to / location','Condition','Reorder level','Last maintenance date','Status']},
+ documents:{title:'Document Management',desc:'Keep a register of important school, staff, business and company documents. Secure file storage requires Firebase Storage configuration.',fields:['Document title','Document category','Related person / department','Reference number','Issue date','Expiry date','Uploaded by','File name / link','Access level','Notes']},
+ notifications:{title:'Notifications & Reminders',desc:'Prepare reminders for fees, absences, leave approvals and deadlines. Automatic email/SMS delivery requires configured providers.',fields:['Notification title','Recipient name','Recipient email','Recipient phone','Channel (Email / SMS)','Message','Related module','Scheduled date','Delivery status','Notes']},
+ branches:{title:'Branches & Multi-Site Management',desc:'Register branches, campuses and offices under one organisation. Data separation and shared access require Firebase role rules.',fields:['Organisation name','Branch / campus name','Branch code','Branch type','County / location','Physical address','Branch manager','Manager phone','Manager email','Branch status']},
+ managementDashboard:{title:'Management Dashboard Metrics',desc:'Record and review key performance figures for enrolment, attendance, fees, sales, expenses and staffing. Live summaries depend on connected records.',fields:['Reporting date','Organisation / branch','Total learners / customers','Total staff','Attendance percentage','Fees / revenue collected (KSh)','Outstanding balances (KSh)','Sales (KSh)','Expenses (KSh)','Net profit / loss (KSh)','Notes']},
+ securityBackups:{title:'Security, Access & Backup Register',desc:'Document user roles, access reviews and backup checks. Actual account permissions, automated backups and recovery must be configured in Firebase.',fields:['User full name','User email','Organisation / branch','Assigned role','Modules permitted','Access status','Last access review date','Backup date','Backup status','Reviewed by','Notes']},
  hospitalDetails:{title:'Hospital Registration & Details',desc:'Register hospital profile and official contacts.',fields:['Hospital name','Registration / licence number','Hospital type','County / location','Physical address','Postal address','Main phone','Email address','Website','Medical superintendent / administrator']},
  hospitalDepartments:{title:'Hospital Departments',desc:'Manage hospital units and department heads.',fields:['Department name','Department head','Phone / extension','Location / ward','Description']},
  doctors:{title:'Doctor Records',desc:'Manage doctor profiles and professional contacts.',fields:['Doctor full name','Registration number','Specialisation','Department','Phone number','Email address','Physical address','Emergency contact name','Emergency contact phone']},
@@ -842,12 +859,13 @@ window.openCategory=category=>{
   academics:'📚',excel:'📊',calculators:'🧮',
   businessDetails:'🏪',products:'📦',sales:'🛒',
   customers:'🤝',companyDetails:'🏢',employees:'👥',
-  departments:'🏬',attendance:'🕒',payroll:'💵',schoolEmployees:'🧑‍💼',leave:'📅',contacts:'☎️',myActivity:'📋',
+  departments:'🏬',attendance:'🕒',payroll:'💵',schoolEmployees:'🧑‍💼',leave:'📅',pupilLeaveOut:'🚸',parentPortal:'👨‍👩‍👧',reportsCertificates:'📑',library:'📚',transport:'🚌',inventoryAssets:'🗃️',documents:'📂',notifications:'🔔',branches:'🏢',managementDashboard:'📊',securityBackups:'🔐',contacts:'☎️',myActivity:'📋',
   hospitalDetails:'🏥',hospitalDepartments:'🩺',doctors:'👨‍⚕️',nurses:'👩‍⚕️',hospitalStaff:'👥',patients:'🧑',appointments:'🗓️',wards:'🛏️',hospitalBilling:'💳',
   airportDetails:'✈️',airportDepartments:'🛫',airportStaff:'👥',pilots:'🧑‍✈️',groundCrew:'🦺',flights:'🛬',passengers:'🧳',airportCargo:'📦',airportBaggage:'🧳',
   portDetails:'⚓',portDepartments:'🚢',portStaff:'👷',vessels:'🚢',shipments:'📦',cargoTracking:'🚚',portPayments:'💳'
  };
 
+ const modulePhotos={students:'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=700&q=80',teachers:'https://images.unsplash.com/photo-1580894732444-8ecded7900cd?auto=format&fit=crop&w=700&q=80',schoolEmployees:'https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=700&q=80',attendance:'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=700&q=80',leave:'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=700&q=80',pupilLeaveOut:'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=700&q=80',parentPortal:'https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=700&q=80',reportsCertificates:'https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=700&q=80',library:'https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=700&q=80',transport:'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=700&q=80',inventoryAssets:'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=700&q=80',documents:'https://images.unsplash.com/photo-1568667256549-094345857637?auto=format&fit=crop&w=700&q=80',notifications:'https://images.unsplash.com/photo-1557200134-90327ee9fafa?auto=format&fit=crop&w=700&q=80',branches:'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=700&q=80',managementDashboard:'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=700&q=80',securityBackups:'https://images.unsplash.com/photo-1563013544-824ae1b704d3?auto=format&fit=crop&w=700&q=80',finance:'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=700&q=80',timetables:'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=700&q=80'};
  info.modules.forEach(id=>{
   const b=document.createElement('button');
   b.className='module';
@@ -862,11 +880,12 @@ window.openCategory=category=>{
    id==='sales'?'Record sales and automatically deduct stock.':
    modules[id]?.desc||'';
   b.innerHTML='';
+  const photo=document.createElement('img');photo.className='module-photo';photo.alt=title+' illustration';photo.src=modulePhotos[id]||'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=700&q=80';photo.loading='lazy';
   const strong=document.createElement('strong');
   strong.textContent=(icons[id]||'📁')+' '+title;
   const span=document.createElement('span');
   span.textContent=desc;
-  b.append(strong,span);
+  b.append(photo,strong,span);
   b.onclick=()=>{
    if(id==='excel')openExcel();
    else if(id==='calculators')openCalculators();
@@ -1332,6 +1351,8 @@ function pdfText(filename,text){
 window.printReport=()=>printText('Management Report',reportText());
 window.downloadPDF=()=>pdfText(currentModule+'-report.pdf',reportText());
 window.shareReport=()=>location.href='https://wa.me/?text='+encodeURIComponent(reportText());
+window.emailReport=()=>{const subject=encodeURIComponent('Kenya Management Hub - '+(modules[currentModule]?.title||'Report'));const body=encodeURIComponent(reportText());location.href='mailto:?subject='+subject+'&body='+body;};
+window.smsReport=()=>{const body=encodeURIComponent(reportText().slice(0,1200));location.href='sms:?body='+body;};
 
 /* SECTION-WIDE EXCEL IMPORT / EXPORT */
 window.openExcelOnline=()=>{
