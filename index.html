@@ -111,6 +111,41 @@ footer{text-align:center;color:var(--muted);padding:24px}
 .back-footer{display:flex;justify-content:flex-start;align-items:center;margin:24px 0 4px;padding:16px 0 4px;border-top:1px solid var(--line);}
 .back-bottom-button{min-width:150px;max-width:260px;width:100%;}
 
+
+/* Simple, friendly interface refinements */
+body{line-height:1.45}
+.container{max-width:1080px;padding:12px}
+header{padding:17px 12px}
+header h1{font-size:clamp(21px,4vw,27px)}
+.panel,.authbox{padding:clamp(13px,3vw,20px);border:1px solid #e4ebe7}
+h2{font-size:clamp(19px,3vw,23px);color:var(--green);margin:4px 0 8px}
+h3{font-size:17px;color:var(--green);margin:10px 0}
+.grid{grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:10px}
+.main-card{min-height:116px;padding:9px 7px;box-shadow:0 1px 4px #00000008}
+.cover-photo{width:54px;height:38px}
+.module{min-height:84px;background:#fff;box-shadow:0 1px 4px #00000008}
+.module-photo{width:38px;height:27px}
+.main-card:focus-visible,.module:focus-visible{outline:3px solid #8bc6a5;outline-offset:2px}
+.topline{align-items:flex-start}
+.topline>button{flex:0 0 auto;min-width:92px}
+.form-help{font-size:13px;line-height:1.45}
+.actions{gap:8px}
+.actions button{flex:0 1 auto}
+label{line-height:1.35}
+input,select,textarea{min-height:44px}
+button{font-size:14px}
+.status{line-height:1.45}
+@media(max-width:480px){
+ .container{padding:9px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .main-card{min-height:108px}
+ .module{min-height:82px}
+ .topline{gap:8px}
+ .topline>div{min-width:0;flex:1}
+ .topline>button{padding:9px 10px;min-width:78px;font-size:13px}
+ .actions button{flex:1 1 140px}
+}
+
 </style>
 </head>
 
@@ -147,10 +182,10 @@ footer{text-align:center;color:var(--muted);padding:24px}
 <!-- MAIN DASHBOARD -->
 <section id="dashboard" class="hidden">
  <div class="panel">
-  <h2>Management Dashboard</h2>
-  <p class="small">Search for a section or choose an organisation below.</p>
+  <h2>Choose a sector</h2>
+  <p class="small">Tap a picture to open your sector.</p>
   <div id="userLabel" class="small"></div>
-  <div class="form-help">Welcome. Choose the section you want to manage. Open a section to see its tools and instructions.</div>
+  
 
   <div class="searchbox">
    <input id="globalSearch" type="search"
@@ -205,7 +240,7 @@ footer{text-align:center;color:var(--muted);padding:24px}
    <h2 id="categoryTitle"></h2>
    <p id="categoryDescription" class="small"></p>
   </div>
-  <button class="secondary" onclick="showDashboard()">Back</button>
+  <button class="secondary" onclick="showDashboard()">← Home</button>
  </div>
  <section id="schoolRegistrationShortcuts" class="registration-shortcuts hidden">
   <h3>Quick School Registration</h3>
@@ -226,9 +261,9 @@ footer{text-align:center;color:var(--muted);padding:24px}
   <div>
    <h2 id="moduleTitle"></h2>
    <p id="moduleDescription" class="small"></p>
-   <p class="form-help">Fill in the information below, then press <b>Save</b>. You can find saved information underneath to view, edit or remove it.</p>
+   <p class="form-help">Enter the details and tap <b>Save</b>. Your saved records appear below.</p>
   </div>
-  <button class="secondary" onclick="backToCategory()">Back to sections</button>
+  <button class="secondary" onclick="backToCategory()">← Sections</button>
  </div>
 
  <div id="moduleRegistrationActions" class="registration-shortcuts hidden">
@@ -635,41 +670,42 @@ const categories={
  schools:{
   title:'School Management',
   desc:'School administration, academics, learners and finances.',
-  modules:['schoolDetails','students','teachers','schoolEmployees','attendance','leave','pupilLeaveOut','parentPortal','contacts','finance','expenses','timetables','academics','reportsCertificates','library','transport','inventoryAssets','documents','notifications','branches','managementDashboard','securityBackups','excel','calculators','myActivity']
+  modules:['schoolDetails','students','teachers','schoolEmployees','attendance','leave','pupilLeaveOut','parentPortal','contacts','finance','expenses','timetables','academics','reportsCertificates','library','transport','inventoryAssets','documents','notifications','branches','managementDashboard','securityBackups','excel','calculators','institutionProfile','myActivity']
  },
  businesses:{
   title:'Business Management',
   desc:'Manage business operations, stock, sales and finances.',
-  modules:['businessDetails','products','sales','customers','inventoryAssets','employees','attendance','leave','contacts','expenses','documents','notifications','branches','managementDashboard','securityBackups','calculators','myActivity']
+  modules:['businessDetails','products','sales','customers','inventoryAssets','employees','attendance','leave','contacts','expenses','documents','notifications','branches','managementDashboard','securityBackups','calculators','institutionProfile','myActivity']
  },
   companies:{
   title:'Company Management',
   desc:'Manage company operations, employees and finances.',
-  modules:['companyDetails','employees','departments','attendance','payroll','leave','contacts','expenses','inventoryAssets','documents','notifications','branches','managementDashboard','securityBackups','calculators','myActivity']
+  modules:['companyDetails','employees','departments','attendance','payroll','leave','contacts','expenses','inventoryAssets','documents','notifications','branches','managementDashboard','securityBackups','calculators','institutionProfile','myActivity']
  },
  hospitals:{
   title:'Hospital Management',
   desc:'Manage hospital administration, departments, staff, patients and billing.',
-  modules:['hospitalDetails','hospitalDepartments','doctors','nurses','hospitalStaff','patients','appointments','wards','hospitalBilling','attendance','leave','contacts','expenses','calculators','myActivity']
+  modules:['hospitalDetails','hospitalDepartments','doctors','nurses','hospitalStaff','patients','appointments','wards','hospitalBilling','attendance','leave','contacts','expenses','calculators','institutionProfile','myActivity']
  },
  airports:{
   title:'Airport Management',
   desc:'Manage airport operations, staff, flights, passengers and cargo.',
-  modules:['airportDetails','airportDepartments','airportStaff','pilots','groundCrew','flights','passengers','airportCargo','airportBaggage','attendance','leave','contacts','expenses','calculators','myActivity']
+  modules:['airportDetails','airportDepartments','airportStaff','pilots','groundCrew','flights','passengers','airportCargo','airportBaggage','attendance','leave','contacts','expenses','calculators','institutionProfile','myActivity']
  },
  ports:{
   title:'Port & Inland Container Depot Management',
   desc:'Manage seaports and inland container depots, cargo, vessels, staff and payments.',
-  modules:['portDetails','portDepartments','portStaff','vessels','shipments','cargoTracking','portPayments','attendance','leave','contacts','expenses','calculators','myActivity']
+  modules:['portDetails','portDepartments','portStaff','vessels','shipments','cargoTracking','portPayments','attendance','leave','contacts','expenses','calculators','institutionProfile','myActivity']
  },
  agriculture:{
   title:'Agriculture & Farm Management',
   desc:'Manage crop farming, livestock, farm workers, equipment, inputs, production, sales and finances.',
-  modules:['farmDetails','farmCrops','farmLivestock','farmWorkers','farmMachinery','farmInputs','farmActivities','farmProduction','farmSales','farmCustomers','farmExpenses','farmFinance','contacts','documents','reportsCertificates','managementDashboard','securityBackups','excel','calculators','myActivity']
+  modules:['farmDetails','farmCrops','farmLivestock','farmWorkers','farmMachinery','farmInputs','farmActivities','farmProduction','farmSales','farmCustomers','farmExpenses','farmFinance','contacts','documents','reportsCertificates','managementDashboard','securityBackups','excel','calculators','institutionProfile','myActivity']
  }
 };
 
 const modules={
+ institutionProfile:{title:'Institution Profile & Logo',desc:'Set your institution identity. The saved name, contact details and logo can appear on receipts and official documents.',fields:['Institution name','Registration / licence number','Institution type / sector','County / location','Postal / physical address','Phone number','Email address','Website','Institution logo photo']},
  schoolDetails:{
   title:'School Registration & Details',
   desc:'Register and manage school profiles.',
@@ -890,7 +926,7 @@ window.openCategory=category=>{
  grid.innerHTML='';
 
  const icons={
-  schoolDetails:'🏫',students:'👨‍🎓',teachers:'👩‍🏫',
+  institutionProfile:'🏷️',schoolDetails:'🏫',students:'👨‍🎓',teachers:'👩‍🏫',
   finance:'💰',expenses:'🧾',timetables:'🗓️',
   academics:'📚',excel:'📊',calculators:'🧮',
   businessDetails:'🏪',products:'📦',sales:'🛒',
@@ -1016,6 +1052,21 @@ window.openModule=async id=>{
  $('cancelEditButton').classList.add('hidden');
  $('saveRecordButton').textContent='Save';
  await loadRecords(id);
+ if(id==='institutionProfile'){
+  const all=await getAllRecords();
+  const profile=all.find(r=>r.module==='institutionProfile'&&r.category===currentCategory);
+  if(profile){
+   editingId=profile.id;
+   (profile.values||[]).forEach((value,i)=>{
+    const input=$('formFields').querySelector('[name=\"f'+i+'\"]');
+    if(!input)return;
+    if(/photo/i.test(modules[id].fields[i])){
+     if(value){const preview=document.createElement('img');preview.src=value;preview.alt='Saved institution logo';preview.style.cssText='max-width:130px;max-height:100px;display:block;margin-top:8px;object-fit:contain';input.parentElement.appendChild(preview);}
+    }else input.value=value||'';
+   });
+   $('saveRecordButton').textContent='Update profile';
+  }
+ }
  window.scrollTo(0,0);
 };
 
@@ -1068,8 +1119,7 @@ $('recordForm').addEventListener('submit',async e=>{
  for(let i=0;i<modules[currentModule].fields.length;i++){
   const field=modules[currentModule].fields[i];
   if(currentModule==='academics'&&i===3){values[i]='';continue;}
-  cons
-  t input=$('formFields').querySelector('[name="f'+i+'"]');
+  const input=$('formFields').querySelector('[name="f'+i+'"]');
   if(/photo/i.test(field)){
    const file=input.files&&input.files[0];
    if(file){
@@ -1095,15 +1145,16 @@ $('recordForm').addEventListener('submit',async e=>{
   if(clash){alert('Timetable clash: this teacher or this class/stream already has a lesson in that period. Choose another period or review the existing entry.');return;}
  }
  try{
-  if(editingId){
-   await updateDoc(doc(db,'users',currentUser.uid,'records',editingId),{
-    values,updatedAt:serverTimestamp()
-   });
+  if(currentModule==='institutionProfile'){
+   const all=await getAllRecords();
+   const existing=all.find(r=>r.module==='institutionProfile'&&r.category===currentCategory);
+   const target=editingId||existing?.id;
+   if(target) await updateDoc(doc(db,'users',currentUser.uid,'records',target),{values,updatedAt:serverTimestamp()});
+   else await addDoc(recordsRef(),{module:currentModule,category:currentCategory,values,createdAt:serverTimestamp()});
+  }else if(editingId){
+   await updateDoc(doc(db,'users',currentUser.uid,'records',editingId),{values,updatedAt:serverTimestamp()});
   }else{
-   await addDoc(recordsRef(),{
-    module:currentModule,category:currentCategory,values,
-    createdAt:serverTimestamp()
-   });
+   await addDoc(recordsRef(),{module:currentModule,category:currentCategory,values,createdAt:serverTimestamp()});
   }
   await logActivity(editingId?'Updated record':'Added record',modules[currentModule].title+' in '+(currentCategory||'platform'));
   $('recordForm').reset();
@@ -1700,7 +1751,7 @@ async function refreshLearnerAccount(){
   [p.date,p.purpose,money(p.amount),p.receipt,p.method].forEach(x=>{const td=document.createElement('td');td.textContent=x||'';tr.appendChild(td);});
   const action=document.createElement('td'),printBtn=document.createElement('button');
   printBtn.type='button';printBtn.className='secondary';printBtn.textContent='Print receipt';
-  printBtn.onclick=()=>printFeeReceipt(p);action.appendChild(printBtn);const pdfBtn=document.createElement('button');pdfBtn.type='button';pdfBtn.className='secondary';pdfBtn.textContent='PDF';pdfBtn.onclick=()=>downloadFeeReceiptPDF(p);action.appendChild(pdfBtn);tr.appendChild(action);
+  printBtn.onclick=()=>printFeeReceipt(p);action.appendChild(printBtn);const pdfBtn=document.createElement('button');pdfBtn.type='button';pdfBtn.className='secondary';pdfBtn.textContent='PDF';pdfBtn.onclick=()=>downloadFeeReceiptPDF(p);action.appendChild(pdfBtn);const waBtn=document.createElement('button');waBtn.type='button';waBtn.className='secondary';waBtn.textContent='WhatsApp';waBtn.onclick=()=>shareFeeReceipt(p);action.appendChild(waBtn);tr.appendChild(action);
   body.appendChild(tr);
  });
  table.appendChild(body);
@@ -1761,38 +1812,51 @@ termSelect.addEventListener('change',()=>refreshLearnerAccount());
 $('learnerAccount').insertBefore(termLabel,$('learnerAccount').children[2]);
 $('learnerAccount').insertBefore(termSelect,$('learnerAccount').children[3]);
 
-function feeReceiptText(payment){
+async function getInstitutionProfile(category='schools'){
+ const all=await getAllRecords();
+ const record=all.find(r=>r.module==='institutionProfile'&&r.category===category);
+ const v=record?.values||[];
+ return {name:v[0]||'Institution name',registration:v[1]||'',sector:v[2]||'',location:v[3]||'',address:v[4]||'',phone:v[5]||'',email:v[6]||'',website:v[7]||'',logo:v[8]||''};
+}
+function feeReceiptText(payment,profile={}){
  if(!payment)return 'No payment receipt is available.';
  const v=selectedLearner?.values||[];
- return 'KENYA MANAGEMENT HUB\nOFFICIAL SCHOOL FEE RECEIPT\n\n'+
- 'School / Institution: '+(window.institutionName||'Institution name')+'\n'+
- 'Receipt number: '+(payment.receipt||'Not assigned')+'\n'+
- 'Date: '+(payment.date||'')+'\n\n'+
- 'Learner: '+(payment.studentName||v[0]||'')+'\n'+
- 'Admission number: '+(payment.admission||v[1]||'')+'\n'+
- 'Class: '+(payment.className||v[2]||'')+'\n'+
- 'Academic year: '+(payment.year||new Date().getFullYear())+'\n'+
- 'Term: '+(payment.term||'')+'\n\n'+
- 'Fee category: '+(payment.purpose||'')+'\n'+
- 'Amount received: '+money(payment.amount)+'\n'+
- 'Payment method: '+(payment.method||'')+'\n\n'+
- 'Total fees: '+($('learnerTotal')?.textContent||'KSh 0')+'\n'+
- 'Total paid to date: '+($('learnerPaid')?.textContent||'KSh 0')+'\n'+
- 'Outstanding balance: '+($('learnerBalance')?.textContent||'KSh 0')+'\n\n'+
- 'Received by: __________________________\n'+
- 'Authorised signature / stamp: __________________________\n\n'+
- 'Thank you. Keep this receipt for your records.\n'+
- 'Generated by Kenya Management Hub on '+new Date().toLocaleString();
+ return (profile.name||'KENYA MANAGEMENT HUB')+'\nOFFICIAL SCHOOL FEE RECEIPT\n\n'+
+ (profile.registration?'Registration: '+profile.registration+'\n':'')+
+ (profile.location?'Location: '+profile.location+'\n':'')+
+ (profile.address?'Address: '+profile.address+'\n':'')+
+ (profile.phone?'Phone: '+profile.phone+'\n':'')+
+ (profile.email?'Email: '+profile.email+'\n':'')+'\n'+
+ 'Receipt number: '+(payment.receipt||'Not assigned')+'\nDate: '+(payment.date||'')+'\n\n'+
+ 'Learner: '+(payment.studentName||v[0]||'')+'\nAdmission number: '+(payment.admission||v[1]||'')+'\nClass: '+(payment.className||v[2]||'')+'\n'+
+ 'Academic year: '+(payment.year||new Date().getFullYear())+'\nTerm: '+(payment.term||'')+'\n\n'+
+ 'Fee category: '+(payment.purpose||'')+'\nAmount received: '+money(payment.amount)+'\nPayment method: '+(payment.method||'')+'\n\n'+
+ 'Total fees: '+($('learnerTotal')?.textContent||'KSh 0')+'\nTotal paid to date: '+($('learnerPaid')?.textContent||'KSh 0')+'\nOutstanding balance: '+($('learnerBalance')?.textContent||'KSh 0')+'\n\n'+
+ 'Received by: __________________________\nAuthorised signature / stamp: __________________________\n\nThank you. Keep this receipt for your records.\nGenerated by Kenya Management Hub on '+new Date().toLocaleString();
 }
-window.printFeeReceipt=(payment)=>printText('Official Fee Receipt',feeReceiptText(payment));
-window.printLatestFeeReceipt=()=>{
- if(!latestFeeReceipt){alert('Save a payment first, or use Print receipt beside a previous payment.');return;}
- printFeeReceipt(latestFeeReceipt);
+window.printFeeReceipt=async(payment)=>{
+ if(!payment)return;
+ const profile=await getInstitutionProfile('schools');
+ const w=window.open('','_blank');
+ if(!w){alert('Allow pop-ups to print the receipt.');return;}
+ const esc=x=>String(x||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+ const logo=profile.logo?'<img src="'+profile.logo+'" style="max-width:105px;max-height:85px;object-fit:contain">':'';
+ const text=feeReceiptText(payment,profile);
+ w.document.write('<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fee Receipt</title><style>body{font-family:Arial,sans-serif;color:#17251d;padding:24px;max-width:760px;margin:auto}.head{display:flex;gap:18px;align-items:center;border-bottom:2px solid #087b45;padding-bottom:14px}.head h2{margin:0;color:#075b43}.muted{color:#52645a;font-size:13px}.receipt{white-space:pre-wrap;line-height:1.55;font-size:14px;margin-top:18px}@media print{body{padding:8mm}}</style></head><body><div class="head">'+logo+'<div><h2>'+esc(profile.name)+'</h2><div class="muted">'+esc(profile.registration)+' '+esc(profile.location)+'</div><div class="muted">'+esc(profile.address)+' | '+esc(profile.phone)+' | '+esc(profile.email)+'</div></div></div><div class="receipt">'+esc(text)+'</div></body></html>');
+ w.document.close();w.focus();w.print();
 };
-window.downloadFeeReceiptPDF=(payment=latestFeeReceipt)=>{
+window.printLatestFeeReceipt=()=>{if(!latestFeeReceipt){alert('Save a payment first, or use Print receipt beside a previous payment.');return;}printFeeReceipt(latestFeeReceipt);};
+window.shareFeeReceipt=async(payment)=>{if(!payment)return;const profile=await getInstitutionProfile('schools');location.href='https://wa.me/?text='+encodeURIComponent(feeReceiptText(payment,profile));};
+window.downloadFeeReceiptPDF=async(payment=latestFeeReceipt)=>{
  if(!payment){alert('Select a payment receipt first.');return;}
- const safe=(payment.receipt||'fee-receipt').replace(/[^a-z0-9_-]/gi,'-');
- pdfText(safe+'.pdf',feeReceiptText(payment));
+ const profile=await getInstitutionProfile('schools');
+ if(!window.jspdf){alert('PDF library did not load. Use Print receipt, then choose Save as PDF.');return;}
+ const d=new window.jspdf.jsPDF();let y=18;
+ if(profile.logo){try{d.addImage(profile.logo,'JPEG',18,y,28,24);}catch(e){}}
+ d.setFontSize(16);d.text(profile.name||'Institution',52,y+7);y+=32;d.setFontSize(10);
+ const lines=d.splitTextToSize(feeReceiptText(payment,profile),170);
+ lines.forEach(line=>{if(y>278){d.addPage();y=18;}d.text(line,20,y);y+=6;});
+ const safe=(payment.receipt||'fee-receipt').replace(/[^a-z0-9_-]/gi,'-');d.save(safe+'.pdf');
 };
 
 function feeStatementText(){
