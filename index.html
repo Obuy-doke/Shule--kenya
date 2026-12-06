@@ -82,7 +82,7 @@ th{background:#edf4f0}
 .statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:12px 0}
 .stat{background:#edf4f0;border-radius:9px;padding:13px}
 .stat strong{display:block;color:var(--green);font-size:20px;margin-top:5px}
-.searchbox{max-width:650px;margin:15px auto;position:relative}
+.registration-shortcuts{background:#f1f7f3;border:1px solid #cfe2d5;border-radius:10px;padding:14px;margin:14px 0}\n.registration-shortcuts h3{margin:0 0 6px;color:var(--green)}\n.registration-shortcuts .actions{margin:10px 0 0}\n.searchbox{max-width:650px;margin:15px auto;position:relative}
 .searchbox input{margin:0}
 .suggestions{position:absolute;top:100%;left:0;right:0;background:white;border:1px solid var(--line);border-radius:8px;z-index:50;max-height:330px;overflow:auto;box-shadow:0 5px 15px #0002}
 .suggestion{display:block;width:100%;text-align:left;background:white;color:var(--ink);border-radius:0;border-bottom:1px solid var(--line);font-weight:400}
@@ -183,6 +183,11 @@ footer{text-align:center;color:var(--muted);padding:24px}
    <span class="main-icon">⚓</span><strong>Ports & Inland Depots</strong>
    <span>Seaports, inland container depots, vessels and cargo.</span>
   </button>
+  <button class="main-card" onclick="openCategory('agriculture')">
+   <img class="cover-photo" src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=80" alt="Green agricultural farm">
+   <span class="main-icon">🌾</span><strong>Agriculture</strong>
+   <span>Farm profiles, crops, livestock populations, workers, harvests, sales and farm finances.</span>
+  </button>
  </div>
 </section>
 
@@ -195,6 +200,16 @@ footer{text-align:center;color:var(--muted);padding:24px}
   </div>
   <button class="secondary" onclick="showDashboard()">Back</button>
  </div>
+ <section id="schoolRegistrationShortcuts" class="registration-shortcuts hidden">
+  <h3>Quick School Registration</h3>
+  <p class="small">Register one person at a time, or import a large school list from Excel.</p>
+  <div class="actions">
+   <button type="button" onclick="quickRegister('students')">+ Add Learner</button>
+   <button type="button" onclick="quickRegister('teachers')">+ Add Teacher</button>
+   <button type="button" onclick="quickRegister('schoolEmployees')">+ Add Employee</button>
+   <button type="button" class="secondary" onclick="quickBulkImportLearners()">Bulk Import Learners from Excel</button>
+  </div>
+ </section>
  <div class="grid" id="categoryGrid"></div>
 </section>
 
@@ -209,6 +224,15 @@ footer{text-align:center;color:var(--muted);padding:24px}
   <button class="secondary" onclick="backToCategory()">Back to sections</button>
  </div>
 
+ <div id="moduleRegistrationActions" class="registration-shortcuts hidden">
+  <h3>Registration actions</h3>
+  <div class="actions">
+   <button type="button" onclick="quickRegister('students')">+ Add Learner</button>
+   <button type="button" onclick="quickRegister('teachers')">+ Add Teacher</button>
+   <button type="button" onclick="quickRegister('schoolEmployees')">+ Add Employee</button>
+   <button type="button" class="secondary" onclick="quickBulkImportLearners()">Bulk Import Learners from Excel</button>
+  </div>
+ </div>
  <form id="recordForm">
   <div id="formFields"></div>
   <div class="actions">
@@ -642,6 +666,11 @@ const categories={
   title:'Port & Inland Container Depot Management',
   desc:'Manage seaports and inland container depots, cargo, vessels, staff and payments.',
   modules:['portDetails','portDepartments','portStaff','vessels','shipments','cargoTracking','portPayments','attendance','leave','contacts','expenses','myActivity']
+ },
+ agriculture:{
+  title:'Agriculture & Farm Management',
+  desc:'Manage crop production, livestock populations, farm workers, equipment, inputs, harvests, sales and farm finances.',
+  modules:['farmDetails','cropRegister','cropActivities','cropHarvests','cropStock','livestockRegister','livestockMovements','livestockProduction','farmWorkers','farmEquipment','farmInputs','farmSales','farmExpenses','farmReports','excel','myActivity']
  }
 };
 
@@ -750,7 +779,21 @@ const modules={
  vessels:{title:'Vessel Arrivals & Departures',desc:'Record vessel calls and movement schedules.',fields:['Vessel name','Vessel IMO / registration number','Shipping line','Vessel type','Origin port','Destination port','Arrival date','Departure date','Berth','Vessel status']},
  shipments:{title:'Shipment & Container Records',desc:'Register shipments and container movements.',fields:['Shipment reference','Container number','Bill of lading number','Shipping line','Consignor','Consignee','Origin','Destination / depot','Arrival date','Release date','Shipment status']},
  cargoTracking:{title:'Cargo Handling & Tracking',desc:'Track cargo handling, storage and release.',fields:['Cargo reference','Container / shipment number','Cargo description','Weight (kg)','Handling location','Received date','Released date','Responsible officer','Cargo status','Notes']},
- portPayments:{title:'Port & Depot Fees / Payments',desc:'Record handling, storage and service charges.',fields:['Customer / agent name','Shipment / container reference','Fee type','Amount charged (KSh)','Amount paid (KSh)','Balance (KSh)','Payment date','Payment method','Receipt / invoice number']}
+ portPayments:{title:'Port & Depot Fees / Payments',desc:'Record handling, storage and service charges.',fields:['Customer / agent name','Shipment / container reference','Fee type','Amount charged (KSh)','Amount paid (KSh)','Balance (KSh)','Payment date','Payment method','Receipt / invoice number']},
+ farmDetails:{title:'Farm Registration & Profile',desc:'Register farm ownership, location, size and operating details.',fields:['Farm name','Farm registration number','Owner / manager name','County','Sub-county / ward','Farm location / address','Total farm area (acres)','Cultivable area (acres)','Irrigated area (acres)','Phone number','Email address','Farm type','Registration date','Notes']},
+ cropRegister:{title:'Crop Register & Planting Inventory',desc:'Track each crop, variety, field, acreage, seed quantity and planted population.',fields:['Crop name','Crop variety','Season / year','Field / plot name','Area planted (acres)','Planting date','Seed quantity planted','Seed unit (kg / packets)','Plants planted / estimated plant population','Expected harvest date','Expected yield quantity','Expected yield unit (bags / kg / tonnes)','Seed supplier','Notes']},
+ cropActivities:{title:'Crop Activities & Farm Inputs',desc:'Record land preparation, planting, weeding, irrigation, fertiliser and pest-control activities.',fields:['Crop name','Variety','Field / plot','Activity type','Activity date','Area covered (acres)','Input / material used','Quantity used','Unit','Cost (KSh)','Worker / contractor','Next activity date','Notes']},
+ cropHarvests:{title:'Crop Harvest & Yield Register',desc:'Record harvested quantities by crop, field and season, including losses.',fields:['Crop name','Crop variety','Season / year','Field / plot','Harvest date','Area harvested (acres)','Quantity harvested','Unit (bags / kg / tonnes)','Quantity damaged / lost','Quantity stored','Quantity sold','Quantity retained for use','Quality / grade','Notes']},
+ cropStock:{title:'Crop Produce Stock & Storage',desc:'Track harvested produce in storage, stock additions, sales, use and losses.',fields:['Crop / produce name','Variety / grade','Store / warehouse','Opening stock quantity','Stock added quantity','Quantity sold / issued','Quantity lost / damaged','Current stock quantity','Unit (bags / kg / tonnes)','Date of stock movement','Batch / season reference','Notes']},
+ livestockRegister:{title:'Livestock Inventory & Population Register',desc:'Record livestock populations by species, breed, sex and age group. Keep opening numbers and identify animals or batches.',fields:['Livestock type / species','Breed','Animal tag / batch ID','Group / location / kraal','Sex (Male / Female / Mixed)','Age group (Adult / Young)','Opening population / number of animals','Number of males','Number of females','Number of young','Date registered','Source (Born on farm / Purchased / Other)','Health / vaccination status','Notes']},
+ livestockMovements:{title:'Livestock Population Movements',desc:'Record births, purchases, deaths, sales and transfers. Use one record per movement and enter the number of animals so population changes can be audited.',fields:['Livestock type / species','Breed','Movement type (Birth / Purchase / Death / Sale / Transfer In / Transfer Out)','Quantity / number of animals','Male quantity','Female quantity','Young quantity','Movement date','Animal tag / batch ID','From / To location or buyer','Unit value per animal (KSh)','Total value (KSh)','Reason / notes']},
+ livestockProduction:{title:'Livestock Production & Health',desc:'Track milk, eggs and other produce, plus vaccination, treatment and health events.',fields:['Livestock type / species','Breed / group','Production or health record type','Record date','Number of animals covered','Milk quantity (litres)','Egg quantity (pieces)','Other produce / quantity','Unit','Vaccination / medicine / treatment','Next treatment date','Veterinarian / officer','Cost (KSh)','Notes']},
+ farmWorkers:{title:'Farm Workers & Payroll',desc:'Manage permanent, seasonal and casual farm workers and their wages.',fields:['Worker full name','Worker ID','Job / role','Employment type','Phone number','National ID / staff reference','Start date','Daily / monthly rate (KSh)','Days worked','Amount payable (KSh)','Amount paid (KSh)','Balance (KSh)','Payment date','Notes']},
+ farmEquipment:{title:'Farm Machinery, Tools & Equipment',desc:'Register farm assets and monitor maintenance and operating costs.',fields:['Equipment / machinery name','Asset number','Type / category','Make / model','Quantity','Purchase date','Purchase cost (KSh)','Condition','Assigned operator','Last service date','Next service date','Operating hours','Location','Notes']},
+ farmInputs:{title:'Seeds, Fertilisers & Farm Supplies',desc:'Track farm input purchases, quantities received, used and remaining.',fields:['Input / supply name','Category (Seed / Fertiliser / Pesticide / Feed / Other)','Crop / livestock use','Supplier','Date received','Quantity received','Quantity used','Quantity remaining','Unit','Unit cost (KSh)','Total cost (KSh)','Expiry date','Storage location','Notes']},
+ farmSales:{title:'Farm Produce & Livestock Sales',desc:'Record crop and livestock sales, quantities, buyers, prices and payments.',fields:['Sale date','Product type (Crop / Livestock / Milk / Eggs / Other)','Crop / livestock / produce name','Variety / breed / grade','Quantity sold / number sold','Unit','Unit selling price (KSh)','Total sale amount (KSh)','Buyer / customer name','Buyer phone','Payment method','Amount paid (KSh)','Balance (KSh)','Receipt number','Notes']},
+ farmExpenses:{title:'Farm Expenses & Budgets',desc:'Track farm costs and budgets to calculate farm profitability.',fields:['Expense date','Expense category','Description','Crop / livestock / department','Supplier / payee','Quantity','Unit','Amount (KSh)','Payment method','Receipt number','Budget period','Notes']},
+ farmReports:{title:'Farm Production & Financial Reports',desc:'Record reporting periods and review crop yields, livestock numbers, sales, expenses and profitability. Export records through the Excel tools.',fields:['Report title','Report period / season','Crop production summary','Livestock population summary','Total harvest quantity','Total sales revenue (KSh)','Total expenses (KSh)','Net profit / loss (KSh)','Prepared by','Date prepared','Notes']}
 };
 
 let currentUser=null,currentCategory=null,currentModule=null;
@@ -862,7 +905,8 @@ window.openCategory=category=>{
   departments:'🏬',attendance:'🕒',payroll:'💵',schoolEmployees:'🧑‍💼',leave:'📅',pupilLeaveOut:'🚸',parentPortal:'👨‍👩‍👧',reportsCertificates:'📑',library:'📚',transport:'🚌',inventoryAssets:'🗃️',documents:'📂',notifications:'🔔',branches:'🏢',managementDashboard:'📊',securityBackups:'🔐',contacts:'☎️',myActivity:'📋',
   hospitalDetails:'🏥',hospitalDepartments:'🩺',doctors:'👨‍⚕️',nurses:'👩‍⚕️',hospitalStaff:'👥',patients:'🧑',appointments:'🗓️',wards:'🛏️',hospitalBilling:'💳',
   airportDetails:'✈️',airportDepartments:'🛫',airportStaff:'👥',pilots:'🧑‍✈️',groundCrew:'🦺',flights:'🛬',passengers:'🧳',airportCargo:'📦',airportBaggage:'🧳',
-  portDetails:'⚓',portDepartments:'🚢',portStaff:'👷',vessels:'🚢',shipments:'📦',cargoTracking:'🚚',portPayments:'💳'
+  portDetails:'⚓',portDepartments:'🚢',portStaff:'👷',vessels:'🚢',shipments:'📦',cargoTracking:'🚚',portPayments:'💳',
+  farmDetails:'🌱',cropRegister:'🌽',cropActivities:'🚜',cropHarvests:'🌾',cropStock:'🏬',livestockRegister:'🐄',livestockMovements:'🐐',livestockProduction:'🥛',farmWorkers:'🧑‍🌾',farmEquipment:'🚜',farmInputs:'🧪',farmSales:'🛒',farmExpenses:'🧾',farmReports:'📊'
  };
 
  const modulePhotos={students:'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=700&q=80',teachers:'https://images.unsplash.com/photo-1580894732444-8ecded7900cd?auto=format&fit=crop&w=700&q=80',schoolEmployees:'https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=700&q=80',attendance:'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=700&q=80',leave:'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=700&q=80',pupilLeaveOut:'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=700&q=80',parentPortal:'https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=700&q=80',reportsCertificates:'https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=700&q=80',library:'https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=700&q=80',transport:'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=700&q=80',inventoryAssets:'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=700&q=80',documents:'https://images.unsplash.com/photo-1568667256549-094345857637?auto=format&fit=crop&w=700&q=80',notifications:'https://images.unsplash.com/photo-1557200134-90327ee9fafa?auto=format&fit=crop&w=700&q=80',branches:'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=700&q=80',managementDashboard:'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=700&q=80',securityBackups:'https://images.unsplash.com/photo-1563013544-824ae1b704d3?auto=format&fit=crop&w=700&q=80',finance:'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=700&q=80',timetables:'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=700&q=80'};
@@ -900,6 +944,20 @@ window.openCategory=category=>{
  window.scrollTo(0,0);
 };
 
+window.quickRegister=async id=>{
+ currentCategory='schools';
+ await openModule(id);
+ const first=$('formFields').querySelector('input,select,textarea');
+ if(first)first.focus();
+ $('recordForm').scrollIntoView({behavior:'smooth',block:'start'});
+};
+window.quickBulkImportLearners=async()=>{
+ currentCategory='schools';
+ await openModule('students');
+ $('moduleExcelPanel').scrollIntoView({behavior:'smooth',block:'center'});
+ $('moduleExcelMessage').textContent='Tap Upload Excel file, choose your learner workbook, match the columns and preview the records before saving.';
+};
+
 window.backToCategory=()=>{
  if(currentCategory)openCategory(currentCategory);
  else showDashboard();
@@ -917,7 +975,7 @@ window.openModule=async id=>{
  $('moduleExcelPanel').classList.toggle('hidden',id==='timetables'||id==='academics');
  $('moduleExcelSetup').classList.add('hidden');
  $('moduleExcelPreview').innerHTML='';
- $('moduleExcelMessage').textContent='Choose a workbook to import records into this section.';
+ $('moduleExcelMessage').textContent=id==='students'?'Choose the Excel file containing your learner register. Match admission number, learner name, class, stream and guardian details, then preview before importing.':'Choose a workbook to import records into this section.';
  $('moduleExcelFile').value='';
  moduleWorkbook=null;moduleExcelPrepared=[];
 
@@ -970,6 +1028,7 @@ window.openModule=async id=>{
 function addAcademicSubjectRow(subject='',total='',obtained=''){
  const host=$('academicSubjectRows');if(!host)return;
  const row=document.createElement('div');row.className='subject-entry';
+ 
  const make=(label,placeholder,value,type)=>{const wrap=document.createElement('label');wrap.textContent=label;const input=document.createElement('input');input.type=type;input.placeholder=placeholder;input.value=value??'';if(type==='number'){input.min='0';input.step='0.01';}input.required=true;input.addEventListener('input',updateAcademicMarksSummary);wrap.appendChild(input);row.appendChild(wrap);return input;};
  make('Subject','e.g. Mathematics',subject,'text');
  make('Total marks','e.g. 100',total,'number');
@@ -1078,9 +1137,34 @@ async function loadRecords(id){
   });
   currentDocs=filtered.map(x=>x.id);
   renderRecords();
+  renderAgricultureSummary(all);
  }catch(e){
   $('recordsTable').textContent='Could not load records: '+friendlyError(e);
  }
+}
+
+function renderAgricultureSummary(all){
+ const old=$('agricultureLiveSummary');if(old)old.remove();
+ if(currentCategory!=='agriculture')return;
+ const host=document.createElement('section');host.id='agricultureLiveSummary';host.className='panel';host.style.cssText='margin:14px 0;background:#f4faf6';
+ const heading=document.createElement('h3');heading.textContent='Live farm quantity summary';host.appendChild(heading);
+ const note=document.createElement('p');note.className='small';note.textContent='Totals are calculated from saved records in this signed-in account and update when records are saved or edited.';host.appendChild(note);
+ const addLine=(label,value)=>{const p=document.createElement('p');p.style.margin='6px 0';p.textContent=label+': '+value;host.appendChild(p);};
+ if(['livestockRegister','livestockMovements','livestockProduction'].includes(currentModule)){
+  const totals={};
+  all.filter(x=>x.category==='agriculture'&&x.module==='livestockRegister').forEach(x=>{const v=x.values||[];const sp=v[0]||'Unspecified';if(!totals[sp])totals[sp]=0;totals[sp]+=Number(v[6]||0);});
+  all.filter(x=>x.category==='agriculture'&&x.module==='livestockMovements').forEach(x=>{const v=x.values||[];const sp=v[0]||'Unspecified',type=(v[2]||'').toLowerCase(),qty=Number(v[3]||0);if(!totals[sp])totals[sp]=0;if(['birth','purchase','transfer in'].some(k=>type.includes(k)))totals[sp]+=qty;else if(['death','sale','transfer out'].some(k=>type.includes(k)))totals[sp]-=qty;});
+  const names=Object.keys(totals);if(!names.length)addLine('Livestock population','No livestock records saved yet');else names.sort().forEach(n=>addLine(n,Math.max(0,totals[n]).toLocaleString()+' animals'));
+  addLine('Total livestock',Math.max(0,Object.values(totals).reduce((a,b)=>a+b,0)).toLocaleString()+' animals');
+  const foot=document.createElement('p');foot.className='small';foot.textContent='Population = opening numbers + births + purchases + transfers in − deaths − sales − transfers out. Keep movement types consistent to maintain accurate totals.';host.appendChild(foot);
+ }else if(['cropRegister','cropActivities','cropHarvests','cropStock'].includes(currentModule)){
+  const harvested=all.filter(x=>x.category==='agriculture'&&x.module==='cropHarvests').reduce((sum,x)=>sum+Number((x.values||[])[6]||0),0);
+  const lost=all.filter(x=>x.category==='agriculture'&&x.module==='cropHarvests').reduce((sum,x)=>sum+Number((x.values||[])[8]||0),0);
+  const stock=all.filter(x=>x.category==='agriculture'&&x.module==='cropStock').reduce((sum,x)=>{const v=x.values||[];return sum+Number(v[3]||0)+Number(v[4]||0)-Number(v[5]||0)-Number(v[6]||0);},0);
+  addLine('Total harvested quantity (recorded units)',harvested.toLocaleString());addLine('Recorded crop losses',lost.toLocaleString());addLine('Calculated stored produce stock (recorded units)',stock.toLocaleString());
+  addLine('Crop varieties registered',String(all.filter(x=>x.category==='agriculture'&&x.module==='cropRegister').length));
+ }
+ $('formFields').prepend(host);
 }
 
 let timetableActiveView='master';
@@ -1393,13 +1477,20 @@ window.previewModuleExcel=()=>{
  try{const selects=[...$('moduleExcelMapping').querySelectorAll('select')];if(!selects.length)throw new Error('Match at least one Excel column.');
   const mapping=selects.map(x=>({index:Number(x.dataset.fieldIndex),column:x.value===''?-1:Number(x.value)})).filter(x=>x.column>=0);
   if(!mapping.length)throw new Error('Select at least one column to import.');
-  moduleExcelPrepared=moduleExcelRows.map(row=>{const values=modules[currentModule].fields.map(()=> '');mapping.forEach(m=>values[m.index]=String(row[m.column]??'').trim());return values;}).filter(values=>values.some(v=>v!==''));
-  if(!moduleExcelPrepared.length)throw new Error('No usable records found in the selected columns.');
+  let incomplete=0;
+  moduleExcelPrepared=moduleExcelRows.map(row=>{const values=modules[currentModule].fields.map(()=> '');mapping.forEach(m=>values[m.index]=String(row[m.column]??'').trim());return values;}).filter(values=>{
+   if(!values.some(v=>v!==''))return false;
+   const needsIdentity=['students','teachers','schoolEmployees','employees'].includes(currentModule);
+   if(needsIdentity&&(!values[0]||!values[1])){incomplete++;return false;}
+   if(currentModule==='students'&&!values[2]){incomplete++;return false;}
+   return true;
+  });
+  if(!moduleExcelPrepared.length)throw new Error('No valid records found. For learners, include full name, admission number and class/grade. For staff, include full name and staff number.');
   const table=document.createElement('table'),head=document.createElement('tr');
   const fieldIndexes=mapping.map(m=>m.index);fieldIndexes.forEach(i=>{const th=document.createElement('th');th.textContent=modules[currentModule].fields[i];head.appendChild(th);});
   const thead=document.createElement('thead');thead.appendChild(head);table.appendChild(thead);const body=document.createElement('tbody');
   moduleExcelPrepared.slice(0,15).forEach(values=>{const tr=document.createElement('tr');fieldIndexes.forEach(i=>{const td=document.createElement('td');td.textContent=values[i];tr.appendChild(td);});body.appendChild(tr);});table.appendChild(body);$('moduleExcelPreview').replaceChildren(table);
-  $('moduleExcelMessage').textContent=moduleExcelPrepared.length+' records ready. Previewing up to 15. Check before saving.';$('saveModuleExcelButton').classList.remove('hidden');
+  $('moduleExcelMessage').textContent=moduleExcelPrepared.length+' valid records ready. '+incomplete+' incomplete rows excluded. Previewing up to 15. Check before saving.';$('saveModuleExcelButton').classList.remove('hidden');
  }catch(err){$('moduleExcelMessage').textContent=err.message;$('saveModuleExcelButton').classList.add('hidden');}
 };
 window.saveModuleExcel=async()=>{
@@ -1407,12 +1498,21 @@ window.saveModuleExcel=async()=>{
  const button=$('saveModuleExcelButton');button.disabled=true;let saved=0,skipped=0;
  try{
   const existing=new Set(currentRows.map(row=>JSON.stringify(row)));
+  const identityField=(currentModule==='students'||currentModule==='teachers'||currentModule==='schoolEmployees'||currentModule==='employees')?1:-1;
+  const existingIds=new Set(identityField>=0?currentRows.map(row=>String(row[identityField]||'').trim().toLowerCase()).filter(Boolean):[]);
   for(let start=0;start<moduleExcelPrepared.length;start+=400){const batch=writeBatch(db);let pending=0;
-   moduleExcelPrepared.slice(start,start+400).forEach(values=>{if(existing.has(JSON.stringify(values))){skipped++;return;}const ref=doc(recordsRef());batch.set(ref,{module:currentModule,category:currentCategory,values,importedFromExcel:true,createdAt:serverTimestamp()});existing.add(JSON.stringify(values));pending++;});
+   moduleExcelPrepared.slice(start,start+400).forEach(values=>{
+    const exact=JSON.stringify(values);
+    const identity=identityField>=0?String(values[identityField]||'').trim().toLowerCase():'';
+    if(existing.has(exact)||(identity&&existingIds.has(identity))){skipped++;return;}
+    const ref=doc(recordsRef());
+    batch.set(ref,{module:currentModule,category:currentCategory,values,importedFromExcel:true,createdAt:serverTimestamp()});
+    existing.add(exact);if(identity)existingIds.add(identity);pending++;
+   });
    if(pending){await batch.commit();saved+=pending;}
   }
-  await logActivity('Imported Excel records','Imported '+saved+' records into '+modules[currentModule].title+'; skipped '+skipped+' exact duplicates.');
-  $('moduleExcelMessage').textContent='Import complete: '+saved+' records saved; '+skipped+' exact duplicates skipped.';
+  await logActivity('Imported Excel records','Imported '+saved+' records into '+modules[currentModule].title+'; skipped '+skipped+' duplicates or matching admission/staff numbers.');
+  $('moduleExcelMessage').textContent='Import complete: '+saved+' records saved; '+skipped+' duplicate records or matching admission/staff numbers skipped. Check the saved register before importing again.';
   moduleExcelPrepared=[];$('saveModuleExcelButton').classList.add('hidden');await loadRecords(currentModule);
  }catch(err){$('moduleExcelMessage').textContent='Import stopped after '+saved+' saved records: '+friendlyError(err);}
  finally{button.disabled=false;}
