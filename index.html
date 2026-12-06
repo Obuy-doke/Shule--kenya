@@ -27,23 +27,22 @@ nav button{margin:3px;background:transparent;color:white;border:1px solid #fffff
  background:white;border-radius:12px;padding:18px;
  box-shadow:0 2px 8px #0000000c
 }
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:13px;margin-top:17px}
-.main-card{border:2px solid var(--line);cursor:pointer;text-align:center;color:var(--ink);min-height:245px;overflow:hidden;padding:0 0 17px}
-.cover-photo{display:block;width:100%;height:125px;object-fit:cover;margin-bottom:12px}
-.main-icon{font-size:39px;display:inline-flex;align-items:center;justify-content:center;width:62px;height:62px;background:#edf4f0;border-radius:50%;margin:-42px auto 8px;position:relative;border:4px solid white}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px;margin-top:16px}
+.main-card{border:1px solid var(--line);cursor:pointer;text-align:center;color:var(--ink);min-height:132px;overflow:hidden;padding:10px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.cover-photo{display:block;width:58px;height:42px;object-fit:cover;border-radius:7px;margin:0 auto 2px}
+.main-icon{font-size:27px;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;background:#edf4f0;border-radius:50%;margin:0 auto;border:0}
 .profile-photo{width:48px;height:48px;object-fit:cover;border-radius:50%;vertical-align:middle;border:2px solid #dbe3ea}
 .photo-cell{min-width:75px;text-align:center}
 .main-card:hover,.module:hover{border-color:var(--green2)}
-.main-icon{font-size:43px;display:block;margin-bottom:10px}
-.main-card strong{display:block;color:var(--green);font-size:19px;margin-bottom:7px}
-.main-card span{font-size:13px;color:var(--muted)}
-.module{cursor:pointer;text-align:left;border:1px solid var(--line);color:var(--ink);font:inherit}
-.module strong{display:block;color:var(--green);font-size:16px;margin-bottom:7px}
-.module span{color:var(--muted);font-size:13px}
-.module-photo{display:block;width:100%;height:104px;object-fit:cover;border-radius:9px;margin-bottom:10px;background:#edf4f0}
-.module{padding:12px;overflow:hidden;min-width:0}
-.module strong{line-height:1.3}
-@media(max-width:600px){.module-photo{height:92px}}
+.main-icon{font-size:27px;display:inline-flex;margin:0 auto}
+.main-card strong{display:block;color:var(--green);font-size:15px;margin:0}
+.main-card span:not(.main-icon){display:none}
+.module{cursor:pointer;text-align:center;border:1px solid var(--line);color:var(--ink);font:inherit;padding:15px 9px;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;overflow:hidden;min-width:0}
+.module strong{display:block;color:var(--green);font-size:14px;line-height:1.25;margin:0}
+.module-icon{font-size:27px;line-height:1.2}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #8bc6a5;outline-offset:2px}
+button{min-height:42px}
+.module span,.module-photo{display:none}
 button{cursor:pointer;border:0;border-radius:7px;padding:11px 14px;background:var(--green2);color:white;font-weight:600}
 button.secondary{background:#e8eef2;color:var(--ink)}
 button.danger{background:#b42318;color:white}
@@ -92,8 +91,8 @@ footer{text-align:center;color:var(--muted);padding:24px}
  header h1{font-size:21px}
  .container{padding:10px}
  .panel{padding:13px}
- .cover-photo{height:105px}
- .main-card{min-height:220px}
+ .cover-photo{display:block;width:48px;height:34px}
+ .main-card{min-height:122px;padding:8px 5px}
  #weeklyTimetable table{min-width:900px}
  #weeklyTimetable td{vertical-align:top;min-width:130px}
  nav button{font-size:12px;padding:8px}
@@ -104,6 +103,10 @@ footer{text-align:center;color:var(--muted);padding:24px}
  body{background:white}
  .panel{box-shadow:none}
 }
+
+.back-footer{display:flex;justify-content:flex-start;align-items:center;margin:24px 0 4px;padding:16px 0 4px;border-top:1px solid var(--line);}
+.back-bottom-button{min-width:150px;max-width:260px;width:100%;}
+
 </style>
 </head>
 
@@ -143,7 +146,7 @@ footer{text-align:center;color:var(--muted);padding:24px}
   <h2>Management Dashboard</h2>
   <p class="small">Search for a section or choose an organisation below.</p>
   <div id="userLabel" class="small"></div>
-  <div class="status small">Platform-wide administrator controls, institution approvals, separate institution accounts and staff permissions will be securely activated in the Firebase setup after this HTML is complete.</div>
+  <div class="form-help">Welcome. Choose the section you want to manage. Open a section to see its tools and instructions.</div>
 
   <div class="searchbox">
    <input id="globalSearch" type="search"
@@ -184,9 +187,9 @@ footer{text-align:center;color:var(--muted);padding:24px}
    <span>Seaports, inland container depots, vessels and cargo.</span>
   </button>
   <button class="main-card" onclick="openCategory('agriculture')">
-   <img class="cover-photo" src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=80" alt="Green agricultural farm">
+   <img class="cover-photo" src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=80" alt="Agricultural fields and crop farming">
    <span class="main-icon">🌾</span><strong>Agriculture</strong>
-   <span>Farm profiles, crops, livestock populations, workers, harvests, sales and farm finances.</span>
+   <span>Crop farming, livestock, farm workers, inputs, production and farm finances.</span>
   </button>
  </div>
 </section>
@@ -669,8 +672,8 @@ const categories={
  },
  agriculture:{
   title:'Agriculture & Farm Management',
-  desc:'Manage crop production, livestock populations, farm workers, equipment, inputs, harvests, sales and farm finances.',
-  modules:['farmDetails','cropRegister','cropActivities','cropHarvests','cropStock','livestockRegister','livestockMovements','livestockProduction','farmWorkers','farmEquipment','farmInputs','farmSales','farmExpenses','farmReports','excel','myActivity']
+  desc:'Manage crop farming, livestock, farm workers, equipment, inputs, production, sales and finances.',
+  modules:['farmDetails','farmCrops','farmLivestock','farmWorkers','farmMachinery','farmInputs','farmActivities','farmProduction','farmSales','farmCustomers','farmExpenses','farmFinance','contacts','documents','reportsCertificates','managementDashboard','securityBackups','excel','calculators','myActivity']
  }
 };
 
@@ -780,20 +783,18 @@ const modules={
  shipments:{title:'Shipment & Container Records',desc:'Register shipments and container movements.',fields:['Shipment reference','Container number','Bill of lading number','Shipping line','Consignor','Consignee','Origin','Destination / depot','Arrival date','Release date','Shipment status']},
  cargoTracking:{title:'Cargo Handling & Tracking',desc:'Track cargo handling, storage and release.',fields:['Cargo reference','Container / shipment number','Cargo description','Weight (kg)','Handling location','Received date','Released date','Responsible officer','Cargo status','Notes']},
  portPayments:{title:'Port & Depot Fees / Payments',desc:'Record handling, storage and service charges.',fields:['Customer / agent name','Shipment / container reference','Fee type','Amount charged (KSh)','Amount paid (KSh)','Balance (KSh)','Payment date','Payment method','Receipt / invoice number']},
- farmDetails:{title:'Farm Registration & Profile',desc:'Register farm ownership, location, size and operating details.',fields:['Farm name','Farm registration number','Owner / manager name','County','Sub-county / ward','Farm location / address','Total farm area (acres)','Cultivable area (acres)','Irrigated area (acres)','Phone number','Email address','Farm type','Registration date','Notes']},
- cropRegister:{title:'Crop Register & Planting Inventory',desc:'Track each crop, variety, field, acreage, seed quantity and planted population.',fields:['Crop name','Crop variety','Season / year','Field / plot name','Area planted (acres)','Planting date','Seed quantity planted','Seed unit (kg / packets)','Plants planted / estimated plant population','Expected harvest date','Expected yield quantity','Expected yield unit (bags / kg / tonnes)','Seed supplier','Notes']},
- cropActivities:{title:'Crop Activities & Farm Inputs',desc:'Record land preparation, planting, weeding, irrigation, fertiliser and pest-control activities.',fields:['Crop name','Variety','Field / plot','Activity type','Activity date','Area covered (acres)','Input / material used','Quantity used','Unit','Cost (KSh)','Worker / contractor','Next activity date','Notes']},
- cropHarvests:{title:'Crop Harvest & Yield Register',desc:'Record harvested quantities by crop, field and season, including losses.',fields:['Crop name','Crop variety','Season / year','Field / plot','Harvest date','Area harvested (acres)','Quantity harvested','Unit (bags / kg / tonnes)','Quantity damaged / lost','Quantity stored','Quantity sold','Quantity retained for use','Quality / grade','Notes']},
- cropStock:{title:'Crop Produce Stock & Storage',desc:'Track harvested produce in storage, stock additions, sales, use and losses.',fields:['Crop / produce name','Variety / grade','Store / warehouse','Opening stock quantity','Stock added quantity','Quantity sold / issued','Quantity lost / damaged','Current stock quantity','Unit (bags / kg / tonnes)','Date of stock movement','Batch / season reference','Notes']},
- livestockRegister:{title:'Livestock Inventory & Population Register',desc:'Record livestock populations by species, breed, sex and age group. Keep opening numbers and identify animals or batches.',fields:['Livestock type / species','Breed','Animal tag / batch ID','Group / location / kraal','Sex (Male / Female / Mixed)','Age group (Adult / Young)','Opening population / number of animals','Number of males','Number of females','Number of young','Date registered','Source (Born on farm / Purchased / Other)','Health / vaccination status','Notes']},
- livestockMovements:{title:'Livestock Population Movements',desc:'Record births, purchases, deaths, sales and transfers. Use one record per movement and enter the number of animals so population changes can be audited.',fields:['Livestock type / species','Breed','Movement type (Birth / Purchase / Death / Sale / Transfer In / Transfer Out)','Quantity / number of animals','Male quantity','Female quantity','Young quantity','Movement date','Animal tag / batch ID','From / To location or buyer','Unit value per animal (KSh)','Total value (KSh)','Reason / notes']},
- livestockProduction:{title:'Livestock Production & Health',desc:'Track milk, eggs and other produce, plus vaccination, treatment and health events.',fields:['Livestock type / species','Breed / group','Production or health record type','Record date','Number of animals covered','Milk quantity (litres)','Egg quantity (pieces)','Other produce / quantity','Unit','Vaccination / medicine / treatment','Next treatment date','Veterinarian / officer','Cost (KSh)','Notes']},
- farmWorkers:{title:'Farm Workers & Payroll',desc:'Manage permanent, seasonal and casual farm workers and their wages.',fields:['Worker full name','Worker ID','Job / role','Employment type','Phone number','National ID / staff reference','Start date','Daily / monthly rate (KSh)','Days worked','Amount payable (KSh)','Amount paid (KSh)','Balance (KSh)','Payment date','Notes']},
- farmEquipment:{title:'Farm Machinery, Tools & Equipment',desc:'Register farm assets and monitor maintenance and operating costs.',fields:['Equipment / machinery name','Asset number','Type / category','Make / model','Quantity','Purchase date','Purchase cost (KSh)','Condition','Assigned operator','Last service date','Next service date','Operating hours','Location','Notes']},
- farmInputs:{title:'Seeds, Fertilisers & Farm Supplies',desc:'Track farm input purchases, quantities received, used and remaining.',fields:['Input / supply name','Category (Seed / Fertiliser / Pesticide / Feed / Other)','Crop / livestock use','Supplier','Date received','Quantity received','Quantity used','Quantity remaining','Unit','Unit cost (KSh)','Total cost (KSh)','Expiry date','Storage location','Notes']},
- farmSales:{title:'Farm Produce & Livestock Sales',desc:'Record crop and livestock sales, quantities, buyers, prices and payments.',fields:['Sale date','Product type (Crop / Livestock / Milk / Eggs / Other)','Crop / livestock / produce name','Variety / breed / grade','Quantity sold / number sold','Unit','Unit selling price (KSh)','Total sale amount (KSh)','Buyer / customer name','Buyer phone','Payment method','Amount paid (KSh)','Balance (KSh)','Receipt number','Notes']},
- farmExpenses:{title:'Farm Expenses & Budgets',desc:'Track farm costs and budgets to calculate farm profitability.',fields:['Expense date','Expense category','Description','Crop / livestock / department','Supplier / payee','Quantity','Unit','Amount (KSh)','Payment method','Receipt number','Budget period','Notes']},
- farmReports:{title:'Farm Production & Financial Reports',desc:'Record reporting periods and review crop yields, livestock numbers, sales, expenses and profitability. Export records through the Excel tools.',fields:['Report title','Report period / season','Crop production summary','Livestock population summary','Total harvest quantity','Total sales revenue (KSh)','Total expenses (KSh)','Net profit / loss (KSh)','Prepared by','Date prepared','Notes']}
+ farmDetails:{title:'Farm Registration & Details',desc:'Register a farm, agricultural enterprise, cooperative or agribusiness.',fields:['Farm / agribusiness name','Farm registration number','Owner / organisation','County','Sub-county','Ward / village / location','Farm size (acres / hectares)','Land ownership / lease details','Main phone number','Email address','Farm manager','Main farming activities','Water source / irrigation','Notes']},
+ farmCrops:{title:'Crop Farming & Field Records',desc:'Track crops, varieties, fields, planting dates and expected harvests.',fields:['Farm / branch','Field / plot name or number','Crop name','Crop variety','Area planted (acres / hectares)','Planting date','Seed source / supplier','Expected harvest date','Season','Irrigation method','Crop status','Notes']},
+ farmLivestock:{title:'Livestock & Animal Records',desc:'Keep animal, herd, breeding, health and production records.',fields:['Farm / unit','Animal type','Breed','Animal tag / identification number','Animal name (if applicable)','Sex','Date of birth / estimated age','Date acquired','Source / supplier','Breeding status','Health / vaccination status','Milk / egg / wool production details','Current status','Notes']},
+ farmWorkers:{title:'Farm Workers & Payroll Records',desc:'Manage farm employees, casual workers, roles, attendance and wages.',fields:['Worker full name','National ID / staff number','Phone number','Role / duty','Farm / field / unit','Employment type (Permanent / Casual / Seasonal)','Start date','Daily rate / monthly salary (KSh)','Days worked','Amount payable (KSh)','Payment date','Payment status','Emergency contact','Notes']},
+ farmMachinery:{title:'Farm Machinery & Equipment',desc:'Register machinery, tools, maintenance, usage and service history.',fields:['Equipment / machine name','Asset number','Type / category','Make / model','Serial number','Farm / location','Date acquired','Purchase cost (KSh)','Current condition','Last service date','Next service due','Operator / responsible person','Usage hours','Notes']},
+ farmInputs:{title:'Seeds, Fertilisers & Farm Inputs',desc:'Track farm supplies, suppliers, purchases, stock and usage.',fields:['Input name','Input category (Seeds / Fertiliser / Chemicals / Feed / Other)','Product / batch number','Unit of measure','Quantity received','Quantity used','Balance in stock','Buying price per unit (KSh)','Supplier name','Date received','Expiry date (if applicable)','Storage location','Notes']},
+ farmActivities:{title:'Farm Activities & Field Operations',desc:'Record land preparation, planting, spraying, weeding, irrigation and other work.',fields:['Activity date','Farm / field / plot','Crop / livestock unit','Activity type','Description of work','Workers involved','Materials / inputs used','Machinery / equipment used','Quantity / area covered','Labour cost (KSh)','Other cost (KSh)','Supervisor','Next action / due date','Notes']},
+ farmProduction:{title:'Harvest & Farm Production Records',desc:'Record harvested quantities, grades, losses, storage and production yields.',fields:['Harvest / production date','Farm / field / livestock unit','Crop / product','Season / batch','Area / number of animals','Quantity harvested / produced','Unit of measure','Grade / quality','Quantity rejected / lost','Quantity stored','Storage location','Recorded by','Notes']},
+ farmSales:{title:'Farm Produce Sales',desc:'Record produce sales, buyers, quantities, prices and payments.',fields:['Sale date','Produce / product','Crop / livestock unit','Quantity sold','Unit of measure','Selling price per unit (KSh)','Total sale amount (KSh)','Buyer / market','Buyer phone number','Transport cost (KSh)','Amount received (KSh)','Balance due (KSh)','Payment method','Receipt / invoice number','Notes']},
+ farmCustomers:{title:'Farm Buyers & Customers',desc:'Keep records of produce buyers, markets, processors and regular customers.',fields:['Buyer / customer name','Organisation / market','Buyer type','Phone number','Email address','County / location','Products purchased','Payment terms','Notes']},
+ farmExpenses:{title:'Farm Expenses & Budgets',desc:'Record farm costs including labour, inputs, transport, repairs and utilities.',fields:['Expense date','Farm / field / unit','Expense category','Description','Supplier / payee','Quantity','Unit cost (KSh)','Total amount (KSh)','Payment method','Receipt / reference number','Budget period','Recorded by','Notes']},
+ farmFinance:{title:'Farm Income, Profit & Loss',desc:'Record farm income and financial summaries for a selected period.',fields:['Period start date','Period end date','Farm / enterprise','Income from crops (KSh)','Income from livestock (KSh)','Other farm income (KSh)','Seeds and fertilisers (KSh)','Chemicals and animal health (KSh)','Labour and wages (KSh)','Machinery and repairs (KSh)','Transport and marketing (KSh)','Other expenses (KSh)','Total income (KSh)','Total expenses (KSh)','Net profit / loss (KSh)','Prepared by','Notes']}
 };
 
 let currentUser=null,currentCategory=null,currentModule=null;
@@ -906,10 +907,10 @@ window.openCategory=category=>{
   hospitalDetails:'🏥',hospitalDepartments:'🩺',doctors:'👨‍⚕️',nurses:'👩‍⚕️',hospitalStaff:'👥',patients:'🧑',appointments:'🗓️',wards:'🛏️',hospitalBilling:'💳',
   airportDetails:'✈️',airportDepartments:'🛫',airportStaff:'👥',pilots:'🧑‍✈️',groundCrew:'🦺',flights:'🛬',passengers:'🧳',airportCargo:'📦',airportBaggage:'🧳',
   portDetails:'⚓',portDepartments:'🚢',portStaff:'👷',vessels:'🚢',shipments:'📦',cargoTracking:'🚚',portPayments:'💳',
-  farmDetails:'🌱',cropRegister:'🌽',cropActivities:'🚜',cropHarvests:'🌾',cropStock:'🏬',livestockRegister:'🐄',livestockMovements:'🐐',livestockProduction:'🥛',farmWorkers:'🧑‍🌾',farmEquipment:'🚜',farmInputs:'🧪',farmSales:'🛒',farmExpenses:'🧾',farmReports:'📊'
+  farmDetails:'🌾',farmCrops:'🌱',farmLivestock:'🐄',farmWorkers:'👩‍🌾',farmMachinery:'🚜',farmInputs:'🧺',farmActivities:'🧑‍🌾',farmProduction:'🌽',farmSales:'🛒',farmCustomers:'🤝',farmExpenses:'🧾',farmFinance:'💰'
  };
 
- const modulePhotos={students:'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=700&q=80',teachers:'https://images.unsplash.com/photo-1580894732444-8ecded7900cd?auto=format&fit=crop&w=700&q=80',schoolEmployees:'https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=700&q=80',attendance:'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=700&q=80',leave:'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=700&q=80',pupilLeaveOut:'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=700&q=80',parentPortal:'https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=700&q=80',reportsCertificates:'https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=700&q=80',library:'https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=700&q=80',transport:'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=700&q=80',inventoryAssets:'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=700&q=80',documents:'https://images.unsplash.com/photo-1568667256549-094345857637?auto=format&fit=crop&w=700&q=80',notifications:'https://images.unsplash.com/photo-1557200134-90327ee9fafa?auto=format&fit=crop&w=700&q=80',branches:'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=700&q=80',managementDashboard:'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=700&q=80',securityBackups:'https://images.unsplash.com/photo-1563013544-824ae1b704d3?auto=format&fit=crop&w=700&q=80',finance:'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=700&q=80',timetables:'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=700&q=80'};
+ const modulePhotos={farmDetails:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=700&q=80',farmCrops:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=700&q=80',farmLivestock:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=700&q=80',farmWorkers:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=700&q=80',farmMachinery:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=700&q=80',farmInputs:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=700&q=80',farmActivities:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=700&q=80',farmProduction:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=700&q=80',farmSales:'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=700&q=80',farmCustomers:'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=700&q=80',farmExpenses:'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=700&q=80',farmFinance:'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=700&q=80',students:'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=700&q=80',teachers:'https://images.unsplash.com/photo-1580894732444-8ecded7900cd?auto=format&fit=crop&w=700&q=80',schoolEmployees:'https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=700&q=80',attendance:'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=700&q=80',leave:'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=700&q=80',pupilLeaveOut:'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=700&q=80',parentPortal:'https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=700&q=80',reportsCertificates:'https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=700&q=80',library:'https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=700&q=80',transport:'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=700&q=80',inventoryAssets:'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=700&q=80',documents:'https://images.unsplash.com/photo-1568667256549-094345857637?auto=format&fit=crop&w=700&q=80',notifications:'https://images.unsplash.com/photo-1557200134-90327ee9fafa?auto=format&fit=crop&w=700&q=80',branches:'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=700&q=80',managementDashboard:'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=700&q=80',securityBackups:'https://images.unsplash.com/photo-1563013544-824ae1b704d3?auto=format&fit=crop&w=700&q=80',finance:'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=700&q=80',timetables:'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=700&q=80'};
  info.modules.forEach(id=>{
   const b=document.createElement('button');
   b.className='module';
@@ -917,19 +918,14 @@ window.openCategory=category=>{
    id==='calculators'?'Calculators':
    id==='finance'?'Learner Fees & Finance':
    modules[id]?.title||id;
-  const desc=id==='excel'?'Import existing examination results from Excel.':
-   id==='calculators'?'Fees, profit/loss and mathematics.':
-   id==='finance'?'Class fee structures, learner accounts and payments.':
-   id==='expenses'?'Record expenses and calculate expenditure by date.':
-   id==='sales'?'Record sales and automatically deduct stock.':
-   modules[id]?.desc||'';
   b.innerHTML='';
-  const photo=document.createElement('img');photo.className='module-photo';photo.alt=title+' illustration';photo.src=modulePhotos[id]||'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=700&q=80';photo.loading='lazy';
+  const icon=document.createElement('span');
+  icon.className='module-icon';
+  icon.textContent=icons[id]||'📁';
+  icon.setAttribute('aria-hidden','true');
   const strong=document.createElement('strong');
-  strong.textContent=(icons[id]||'📁')+' '+title;
-  const span=document.createElement('span');
-  span.textContent=desc;
-  b.append(photo,strong,span);
+  strong.textContent=title;
+  b.append(icon,strong);
   b.onclick=()=>{
    if(id==='excel')openExcel();
    else if(id==='calculators')openCalculators();
@@ -1028,7 +1024,6 @@ window.openModule=async id=>{
 function addAcademicSubjectRow(subject='',total='',obtained=''){
  const host=$('academicSubjectRows');if(!host)return;
  const row=document.createElement('div');row.className='subject-entry';
- 
  const make=(label,placeholder,value,type)=>{const wrap=document.createElement('label');wrap.textContent=label;const input=document.createElement('input');input.type=type;input.placeholder=placeholder;input.value=value??'';if(type==='number'){input.min='0';input.step='0.01';}input.required=true;input.addEventListener('input',updateAcademicMarksSummary);wrap.appendChild(input);row.appendChild(wrap);return input;};
  make('Subject','e.g. Mathematics',subject,'text');
  make('Total marks','e.g. 100',total,'number');
@@ -1137,34 +1132,9 @@ async function loadRecords(id){
   });
   currentDocs=filtered.map(x=>x.id);
   renderRecords();
-  renderAgricultureSummary(all);
  }catch(e){
   $('recordsTable').textContent='Could not load records: '+friendlyError(e);
  }
-}
-
-function renderAgricultureSummary(all){
- const old=$('agricultureLiveSummary');if(old)old.remove();
- if(currentCategory!=='agriculture')return;
- const host=document.createElement('section');host.id='agricultureLiveSummary';host.className='panel';host.style.cssText='margin:14px 0;background:#f4faf6';
- const heading=document.createElement('h3');heading.textContent='Live farm quantity summary';host.appendChild(heading);
- const note=document.createElement('p');note.className='small';note.textContent='Totals are calculated from saved records in this signed-in account and update when records are saved or edited.';host.appendChild(note);
- const addLine=(label,value)=>{const p=document.createElement('p');p.style.margin='6px 0';p.textContent=label+': '+value;host.appendChild(p);};
- if(['livestockRegister','livestockMovements','livestockProduction'].includes(currentModule)){
-  const totals={};
-  all.filter(x=>x.category==='agriculture'&&x.module==='livestockRegister').forEach(x=>{const v=x.values||[];const sp=v[0]||'Unspecified';if(!totals[sp])totals[sp]=0;totals[sp]+=Number(v[6]||0);});
-  all.filter(x=>x.category==='agriculture'&&x.module==='livestockMovements').forEach(x=>{const v=x.values||[];const sp=v[0]||'Unspecified',type=(v[2]||'').toLowerCase(),qty=Number(v[3]||0);if(!totals[sp])totals[sp]=0;if(['birth','purchase','transfer in'].some(k=>type.includes(k)))totals[sp]+=qty;else if(['death','sale','transfer out'].some(k=>type.includes(k)))totals[sp]-=qty;});
-  const names=Object.keys(totals);if(!names.length)addLine('Livestock population','No livestock records saved yet');else names.sort().forEach(n=>addLine(n,Math.max(0,totals[n]).toLocaleString()+' animals'));
-  addLine('Total livestock',Math.max(0,Object.values(totals).reduce((a,b)=>a+b,0)).toLocaleString()+' animals');
-  const foot=document.createElement('p');foot.className='small';foot.textContent='Population = opening numbers + births + purchases + transfers in − deaths − sales − transfers out. Keep movement types consistent to maintain accurate totals.';host.appendChild(foot);
- }else if(['cropRegister','cropActivities','cropHarvests','cropStock'].includes(currentModule)){
-  const harvested=all.filter(x=>x.category==='agriculture'&&x.module==='cropHarvests').reduce((sum,x)=>sum+Number((x.values||[])[6]||0),0);
-  const lost=all.filter(x=>x.category==='agriculture'&&x.module==='cropHarvests').reduce((sum,x)=>sum+Number((x.values||[])[8]||0),0);
-  const stock=all.filter(x=>x.category==='agriculture'&&x.module==='cropStock').reduce((sum,x)=>{const v=x.values||[];return sum+Number(v[3]||0)+Number(v[4]||0)-Number(v[5]||0)-Number(v[6]||0);},0);
-  addLine('Total harvested quantity (recorded units)',harvested.toLocaleString());addLine('Recorded crop losses',lost.toLocaleString());addLine('Calculated stored produce stock (recorded units)',stock.toLocaleString());
-  addLine('Crop varieties registered',String(all.filter(x=>x.category==='agriculture'&&x.module==='cropRegister').length));
- }
- $('formFields').prepend(host);
 }
 
 let timetableActiveView='master';
@@ -1531,6 +1501,7 @@ const searchMap=[
  {name:'Hospitals',category:'hospitals'},
  {name:'Airports',category:'airports'},
  {name:'Ports & Inland Depots',category:'ports'},
+ {name:'Agriculture',category:'agriculture'},
  ...Object.entries(categories).flatMap(([cat,data])=>data.modules.map(id=>({
   name:id==='excel'?'Excel Results Import':id==='finance'?'Learner Fees':id==='calculators'?'Calculators':modules[id]?.title||id,
   category:cat,module:id
@@ -2204,6 +2175,24 @@ window.printCalculator=()=>printText('Calculator Report',calcReport());
 window.downloadCalculatorPDF=()=>pdfText('kenya-management-hub-calculator-report.pdf',calcReport());
 window.downloadCalculatorExcel=()=>{if(!window.XLSX){alert('Excel library did not load.');return;}const rows=[['Calculation','Result'],['School fees', $('feeResult').textContent],['Profit / Loss',$('profitResult').textContent],['Basic calculation',$('basicResult').textContent],['Generated',new Date().toLocaleString()]];const ws=XLSX.utils.aoa_to_sheet(rows),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Calculator Report');XLSX.writeFile(wb,'kenya-management-hub-calculations.xlsx');};
 window.shareCalculator=()=>location.href='https://wa.me/?text='+encodeURIComponent(calcReport());
+
+
+/* Keep navigation Back buttons at the bottom of each screen for a consistent, easy workflow. */
+(function moveBackButtonsToBottom(){
+ const selectors = 'button[onclick="showDashboard()"],button[onclick="backToCategory()"],button[onclick="backToAcademics()"]';
+ document.querySelectorAll(selectors).forEach(button=>{
+  const screen=button.closest('section[id]');
+  if(!screen || button.closest('.back-footer')) return;
+  let footer=screen.querySelector(':scope > .back-footer');
+  if(!footer){footer=document.createElement('div');footer.className='back-footer';screen.appendChild(footer);}
+  footer.appendChild(button);
+  button.classList.add('back-bottom-button');
+  const action=button.getAttribute('onclick')||'';
+  if(action.includes('showDashboard')) button.textContent='← Back to Main Dashboard';
+  else if(action.includes('backToAcademics')) button.textContent='← Back to Academics';
+  else if(action.includes('backToCategory')) button.textContent='← Back to Sections';
+ });
+})();
 
 </script>
 </body>
