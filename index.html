@@ -328,8 +328,16 @@ footer{text-align:center;color:var(--muted);padding:24px}
    <option>Term 1</option><option>Term 2</option>
    <option>Term 3</option><option>Full year</option>
   </select>
-  <label>Total fees for this class (KSh)</label>
-  <input id="feeStructureAmount" type="number" min="0" step="0.01" required>
+  <p class="small">Enter the amount charged for each fee category. The total is calculated automatically. Leave a category at zero if it does not apply.</p>
+  <div class="form-grid">
+   <div><label>Tuition fees (KSh)</label><input id="feeTuition" type="number" min="0" step="0.01" value="0"></div>
+   <div><label>Medical fees (KSh)</label><input id="feeMedical" type="number" min="0" step="0.01" value="0"></div>
+   <div><label>Boarding fees (KSh)</label><input id="feeBoarding" type="number" min="0" step="0.01" value="0"></div>
+   <div><label>Activity fees (KSh)</label><input id="feeActivity" type="number" min="0" step="0.01" value="0"></div>
+   <div><label>Other fees (KSh)</label><input id="feeOther" type="number" min="0" step="0.01" value="0"></div>
+  </div>
+  <div class="stat">Automatically calculated total<strong id="feeStructureTotal">KSh 0.00</strong></div>
+  <input id="feeStructureAmount" type="hidden" value="0">
   <button type="submit">Save class fee structure</button>
  </form>
  <div id="feeStructureList" class="tablewrap"></div>
@@ -347,18 +355,20 @@ footer{text-align:center;color:var(--muted);padding:24px}
   <div class="statgrid">
    <div class="stat">Total fees<strong id="learnerTotal">KSh 0</strong></div>
    <div class="stat">Total paid<strong id="learnerPaid">KSh 0</strong></div>
-   <div class="stat">Balance<strong id="learnerBalance">KSh 0</strong></div>
+   <div class="stat">Outstanding balance<strong id="learnerBalance">KSh 0</strong></div>
   </div>
+  <h3 class="section-title">Fee category breakdown</h3>
+  <div id="feeCategoryBreakdown" class="tablewrap">Select a learner to view fee details.</div>
 
   <h3 class="section-title">3. Record a payment</h3>
   <form id="paymentForm">
    <label>What was the payment for?</label>
    <select id="paymentPurpose" required>
     <option value="">Select payment purpose</option>
-    <option>Tuition fees</option>
-    <option>Medical fees</option>
-    <option>Boarding fees</option>
-    <option>Activity fees</option>
+    <option value="Tuition">Tuition</option>
+    <option value="Medical">Medical</option>
+    <option value="Boarding">Boarding</option>
+    <option value="Activity">Activity</option>
     <option>Transport</option>
     <option>Meals</option>
     <option>Other charges</option>
@@ -367,8 +377,8 @@ footer{text-align:center;color:var(--muted);padding:24px}
    <input id="paymentAmount" type="number" min="0.01" step="0.01" required>
    <label>Payment date</label>
    <input id="paymentDate" type="date" required>
-   <label>Receipt number</label>
-   <input id="paymentReceipt" required placeholder="Receipt number">
+   <label>Receipt number (generated automatically if left blank)</label>
+   <input id="paymentReceipt" placeholder="Leave blank to generate automatically">
    <label>Payment method</label>
    <select id="paymentMethod" required>
     <option value="">Select method</option>
@@ -376,7 +386,8 @@ footer{text-align:center;color:var(--muted);padding:24px}
     <option>Bank</option><option>Other</option>
    </select>
    <p id="paymentPreview" class="status">New balance: KSh 0</p>
-   <button type="submit">Save payment</button>
+   <button type="submit">Save payment and generate receipt</button>
+   <button type="button" class="secondary" onclick="printLatestFeeReceipt()">Print latest receipt</button>
   </form>
 
   <h3 class="section-title">Payment history</h3>
@@ -783,7 +794,7 @@ let currentRows=[],currentDocs=[],editingId=null;
 let workbook=null,excelRows=[],excelHeaders=[],preparedExcel=[];
 let moduleWorkbook=null,moduleExcelHeaders=[],moduleExcelRows=[],moduleExcelPrepared=[];
 let allRecords=[];
-let selectedLearner=null,learnerPayments=[],feeStructures=[];
+let selectedLearner=null,learnerPayments=[],feeStructures=[],latestFeeReceipt=null;
 let expenseRows=[],expenseEditingId=null;
 let saleProducts=[],saleRows=[];
 
@@ -1057,7 +1068,8 @@ $('recordForm').addEventListener('submit',async e=>{
  for(let i=0;i<modules[currentModule].fields.length;i++){
   const field=modules[currentModule].fields[i];
   if(currentModule==='academics'&&i===3){values[i]='';continue;}
-  const input=$('formFields').querySelector('[name="f'+i+'"]');
+  cons
+  t input=$('formFields').querySelector('[name="f'+i+'"]');
   if(/photo/i.test(field)){
    const file=input.files&&input.files[0];
    if(file){
@@ -1563,12 +1575,12 @@ async function loadFeeStructures(){
   feeStructures=all.filter(x=>x.module==='feeStructures'&&x.category==='schools');
   const table=document.createElement('table');
   const head=document.createElement('tr');
-  ['Class','Year','Term','Total fees','Actions'].forEach(t=>{const th=document.createElement('th');th.textContent=t;head.appendChild(th);});
+  ['Class','Year','Term','Tuition','Medical','Boarding','Activity','Other','Total fees','Actions'].forEach(t=>{const th=document.createElement('th');th.textContent=t;head.appendChild(th);});
   const thead=document.createElement('thead');thead.appendChild(head);table.appendChild(thead);
   const body=document.createElement('tbody');
   feeStructures.forEach(f=>{
    const tr=document.createElement('tr');
-   [f.className,f.year,f.term,money(f.amount)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});
+   [f.className,f.year,f.term,money(f.breakdown?.tuition??0),money(f.breakdown?.medical??0),money(f.breakdown?.boarding??0),money(f.breakdown?.activity??0),money(f.breakdown?.other??0),money(f.amount)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});
    const td=document.createElement('td');
    const del=document.createElement('button');del.className='danger';del.textContent='Remove';
    del.onclick=async()=>{
@@ -1584,19 +1596,31 @@ async function loadFeeStructures(){
  }catch(e){$('feeStructureList').textContent='Could not load fee structures: '+friendlyError(e);}
 }
 
+const feeCategoryFields={tuition:'feeTuition',medical:'feeMedical',boarding:'feeBoarding',activity:'feeActivity',other:'feeOther'};
+function feeStructureTotal(){
+ const total=Object.values(feeCategoryFields).reduce((sum,id)=>sum+Math.max(0,Number($(id).value)||0),0);
+ $('feeStructureAmount').value=total;
+ $('feeStructureTotal').textContent=money(total);
+ return total;
+}
+Object.values(feeCategoryFields).forEach(id=>$(id).addEventListener('input',feeStructureTotal));
+feeStructureTotal();
+
 $('feeStructureForm').addEventListener('submit',async e=>{
  e.preventDefault();
  const data={
   module:'feeStructures',category:'schools',
   className:$('feeClass').value.trim(),
   year:$('feeYear').value,term:$('feeTerm').value,
-  amount:Number($('feeStructureAmount').value),
+  amount:feeStructureTotal(),
+  breakdown:Object.fromEntries(Object.entries(feeCategoryFields).map(([key,id])=>[key,Math.max(0,Number($(id).value)||0)])),
   createdAt:serverTimestamp()
  };
- if(data.amount<0){alert('Enter a valid fee amount.');return;}
+ if(data.amount<=0){alert('Enter at least one fee category amount greater than zero.');return;}
+ if(Object.values(feeCategoryFields).some(id=>Number($(id).value)<0)){alert('Fee amounts cannot be negative.');return;}
  try{
   await addDoc(recordsRef(),data);
-  $('feeStructureForm').reset();$('feeYear').value=new Date().getFullYear();
+  $('feeStructureForm').reset();$('feeYear').value=new Date().getFullYear();feeStructureTotal();
   await loadFeeStructures();
   alert('Class fee structure saved.');
  }catch(err){alert('Could not save fee structure: '+friendlyError(err));}
@@ -1642,30 +1666,57 @@ async function refreshLearnerAccount(){
  const structures=all.filter(r=>r.module==='feeStructures'&&
   String(r.className).toLowerCase()===className.toLowerCase()&&
   String(r.year)===year&&r.term===term);
- const total=structures.length?Number(structures[structures.length-1].amount):0;
-
+ const structure=structures.length?structures[structures.length-1]:null;
+ const categories=['tuition','medical','boarding','activity','other'];
+ const labels={tuition:'Tuition',medical:'Medical',boarding:'Boarding',activity:'Activity',other:'Other fees'};
+ const dueByCategory={};
+ categories.forEach(k=>dueByCategory[k]=structure?.breakdown?Number(structure.breakdown[k]||0):(k==='tuition'?Number(structure?.amount||0):0));
+ const total=categories.reduce((sum,k)=>sum+dueByCategory[k],0);
  learnerPayments=all.filter(r=>r.module==='feePayments'&&r.studentId===selectedLearner.id&&
   String(r.year)===year&&r.term===term);
  const paid=learnerPayments.reduce((sum,p)=>sum+Number(p.amount||0),0);
+ const paidByCategory={};
+ categories.forEach(k=>paidByCategory[k]=learnerPayments.filter(p=>String(p.purpose||'').toLowerCase().includes(k)).reduce((sum,p)=>sum+Number(p.amount||0),0));
+ // Older records use labels such as "Tuition fees"; match the category name above.
+ const categoryRows=categories.map(k=>({name:labels[k],due:dueByCategory[k],paid:paidByCategory[k],balance:dueByCategory[k]-paidByCategory[k]}));
+ const categoryTable=document.createElement('table');
+ const head=document.createElement('tr');['Fee category','Total fee','Paid','Balance'].forEach(x=>{const th=document.createElement('th');th.textContent=x;head.appendChild(th);});
+ const thead=document.createElement('thead');thead.appendChild(head);categoryTable.appendChild(thead);
+ const tbody=document.createElement('tbody');
+ categoryRows.forEach(row=>{const tr=document.createElement('tr');[row.name,money(row.due),money(row.paid),money(row.balance)].forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.appendChild(td);});tbody.appendChild(tr);});
+ categoryTable.appendChild(tbody);$('feeCategoryBreakdown').replaceChildren(categoryTable);
  $('learnerTotal').textContent=money(total);
  $('learnerPaid').textContent=money(paid);
  $('learnerBalance').textContent=money(total-paid);
- $('paymentPreview').textContent='Current balance: '+money(total-paid);
+ $('paymentPreview').textContent='Current overall balance: '+money(total-paid);
 
  const table=document.createElement('table');
  const h=document.createElement('tr');
- ['Date','Purpose','Amount','Receipt','Method'].forEach(x=>{const th=document.createElement('th');th.textContent=x;h.appendChild(th);});
- const thead=document.createElement('thead');thead.appendChild(h);table.appendChild(thead);
+ ['Date','Purpose','Amount','Receipt','Method','Action'].forEach(x=>{const th=document.createElement('th');th.textContent=x;h.appendChild(th);});
+ const paymentThead=document.createElement('thead');paymentThead.appendChild(h);table.appendChild(paymentThead);
  const body=document.createElement('tbody');
  learnerPayments.forEach(p=>{
   const tr=document.createElement('tr');
   [p.date,p.purpose,money(p.amount),p.receipt,p.method].forEach(x=>{const td=document.createElement('td');td.textContent=x||'';tr.appendChild(td);});
+  const action=document.createElement('td'),printBtn=document.createElement('button');
+  printBtn.type='button';printBtn.className='secondary';printBtn.textContent='Print receipt';
+  printBtn.onclick=()=>printFeeReceipt(p);action.appendChild(printBtn);const pdfBtn=document.createElement('button');pdfBtn.type='button';pdfBtn.className='secondary';pdfBtn.textContent='PDF';pdfBtn.onclick=()=>downloadFeeReceiptPDF(p);action.appendChild(pdfBtn);tr.appendChild(action);
   body.appendChild(tr);
  });
  table.appendChild(body);
  $('paymentHistory').replaceChildren(table);
  if(!learnerPayments.length)$('paymentHistory').textContent='No payments recorded for this year and term.';
 }
+
+function updatePaymentPreview(){
+ if(!selectedLearner)return;
+ const current=Number(($('learnerBalance').textContent||'').replace(/[^0-9.-]/g,''))||0;
+ const amount=Math.max(0,Number($('paymentAmount').value)||0);
+ const purpose=$('paymentPurpose').value||'selected category';
+ $('paymentPreview').textContent='New overall balance after this '+purpose+' payment: '+money(current-amount);
+}
+$('paymentAmount').addEventListener('input',updatePaymentPreview);
+$('paymentPurpose').addEventListener('change',updatePaymentPreview);
 
 $('paymentForm').addEventListener('submit',async e=>{
  e.preventDefault();
@@ -1675,23 +1726,26 @@ $('paymentForm').addEventListener('submit',async e=>{
  const year=String(new Date().getFullYear());
  const amount=Number($('paymentAmount').value);
  if(amount<=0){alert('Enter a payment amount greater than zero.');return;}
+ const receiptNumber=$('paymentReceipt').value.trim()||('KMH-'+new Date().getFullYear()+'-'+Date.now().toString().slice(-8));
  const data={
   module:'feePayments',category:'schools',
   studentId:selectedLearner.id,studentName:v[0]||'',
   admission:v[1]||'',className:v[2]||'',
   purpose:$('paymentPurpose').value,amount,
-  date:$('paymentDate').value,receipt:$('paymentReceipt').value.trim(),
+  date:$('paymentDate').value,receipt:receiptNumber,
   method:$('paymentMethod').value,year,term,
   createdAt:serverTimestamp()
  };
- if(!data.purpose||!data.date||!data.receipt||!data.method){
+ if(!data.purpose||!data.date||!data.method){
   alert('Complete all payment details.');return;
  }
  try{
-  await addDoc(recordsRef(),data);
+  const saved=await addDoc(recordsRef(),data);
+  latestFeeReceipt={...data,id:saved.id};
   $('paymentForm').reset();$('paymentDate').value=today();
   await refreshLearnerAccount();
-  alert('Payment saved and learner account updated.');
+  printFeeReceipt(latestFeeReceipt);
+  alert('Payment saved. The receipt is ready to print or save as PDF.');
  }catch(err){alert('Could not save payment: '+friendlyError(err));}
 });
 
@@ -1707,6 +1761,40 @@ termSelect.addEventListener('change',()=>refreshLearnerAccount());
 $('learnerAccount').insertBefore(termLabel,$('learnerAccount').children[2]);
 $('learnerAccount').insertBefore(termSelect,$('learnerAccount').children[3]);
 
+function feeReceiptText(payment){
+ if(!payment)return 'No payment receipt is available.';
+ const v=selectedLearner?.values||[];
+ return 'KENYA MANAGEMENT HUB\nOFFICIAL SCHOOL FEE RECEIPT\n\n'+
+ 'School / Institution: '+(window.institutionName||'Institution name')+'\n'+
+ 'Receipt number: '+(payment.receipt||'Not assigned')+'\n'+
+ 'Date: '+(payment.date||'')+'\n\n'+
+ 'Learner: '+(payment.studentName||v[0]||'')+'\n'+
+ 'Admission number: '+(payment.admission||v[1]||'')+'\n'+
+ 'Class: '+(payment.className||v[2]||'')+'\n'+
+ 'Academic year: '+(payment.year||new Date().getFullYear())+'\n'+
+ 'Term: '+(payment.term||'')+'\n\n'+
+ 'Fee category: '+(payment.purpose||'')+'\n'+
+ 'Amount received: '+money(payment.amount)+'\n'+
+ 'Payment method: '+(payment.method||'')+'\n\n'+
+ 'Total fees: '+($('learnerTotal')?.textContent||'KSh 0')+'\n'+
+ 'Total paid to date: '+($('learnerPaid')?.textContent||'KSh 0')+'\n'+
+ 'Outstanding balance: '+($('learnerBalance')?.textContent||'KSh 0')+'\n\n'+
+ 'Received by: __________________________\n'+
+ 'Authorised signature / stamp: __________________________\n\n'+
+ 'Thank you. Keep this receipt for your records.\n'+
+ 'Generated by Kenya Management Hub on '+new Date().toLocaleString();
+}
+window.printFeeReceipt=(payment)=>printText('Official Fee Receipt',feeReceiptText(payment));
+window.printLatestFeeReceipt=()=>{
+ if(!latestFeeReceipt){alert('Save a payment first, or use Print receipt beside a previous payment.');return;}
+ printFeeReceipt(latestFeeReceipt);
+};
+window.downloadFeeReceiptPDF=(payment=latestFeeReceipt)=>{
+ if(!payment){alert('Select a payment receipt first.');return;}
+ const safe=(payment.receipt||'fee-receipt').replace(/[^a-z0-9_-]/gi,'-');
+ pdfText(safe+'.pdf',feeReceiptText(payment));
+};
+
 function feeStatementText(){
  if(!selectedLearner)return 'No learner selected.';
  const v=selectedLearner.values||[];
@@ -1715,6 +1803,7 @@ function feeStatementText(){
  '\nTotal fees: '+$('learnerTotal').textContent+
  '\nTotal paid: '+$('learnerPaid').textContent+
  '\nBalance: '+$('learnerBalance').textContent+
+ '\n\nFEE CATEGORY BREAKDOWN\n'+$('feeCategoryBreakdown').innerText+
  '\n\nPAYMENT HISTORY\n'+learnerPayments.map(p=>
   p.date+' | '+p.purpose+' | '+money(p.amount)+' | Receipt '+p.receipt+' | '+p.method
  ).join('\n')+'\nGenerated: '+new Date().toLocaleString();
