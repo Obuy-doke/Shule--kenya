@@ -27,26 +27,23 @@ nav button{margin:3px;background:transparent;color:white;border:1px solid #fffff
  background:white;border-radius:12px;padding:18px;
  box-shadow:0 2px 8px #0000000c
 }
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px;margin-top:16px}
-.main-card{border:1px solid var(--line);cursor:pointer;text-align:center;color:var(--ink);min-height:132px;overflow:hidden;padding:10px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
-.cover-photo{display:block;width:58px;height:42px;object-fit:cover;border-radius:7px;margin:0 auto 2px}
-.main-icon{font-size:27px;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;background:#edf4f0;border-radius:50%;margin:0 auto;border:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:13px;margin-top:17px}
+.main-card{border:2px solid var(--line);cursor:pointer;text-align:center;color:var(--ink);min-height:245px;overflow:hidden;padding:0 0 17px}
+.cover-photo{display:block;width:100%;height:125px;object-fit:cover;margin-bottom:12px}
+.main-icon{font-size:39px;display:inline-flex;align-items:center;justify-content:center;width:62px;height:62px;background:#edf4f0;border-radius:50%;margin:-42px auto 8px;position:relative;border:4px solid white}
 .profile-photo{width:48px;height:48px;object-fit:cover;border-radius:50%;vertical-align:middle;border:2px solid #dbe3ea}
 .photo-cell{min-width:75px;text-align:center}
 .main-card:hover,.module:hover{border-color:var(--green2)}
-.main-icon{font-size:27px;display:inline-flex;margin:0 auto}
-.main-card strong{display:block;color:var(--green);font-size:15px;margin:0}
-.main-card span:not(.main-icon){display:none}
-.module{cursor:pointer;text-align:center;border:1px solid var(--line);color:var(--ink);font:inherit;padding:15px 9px;min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;overflow:hidden;min-width:0}
-.module strong{display:block;color:var(--green);font-size:14px;line-height:1.25;margin:0}
-.module-icon{font-size:27px;line-height:1.2}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #8bc6a5;outline-offset:2px}
-button{min-height:42px}
-.module span{display:none}
-.module-photo{display:block;width:44px;height:32px;object-fit:cover;border-radius:6px;margin:0 auto 1px;flex:0 0 auto}
-.module{min-height:88px;padding:8px 7px;gap:4px}
-.module-icon{font-size:21px;line-height:1.1}
-.module strong{font-size:13px}
+.main-icon{font-size:43px;display:block;margin-bottom:10px}
+.main-card strong{display:block;color:var(--green);font-size:19px;margin-bottom:7px}
+.main-card span{font-size:13px;color:var(--muted)}
+.module{cursor:pointer;text-align:left;border:1px solid var(--line);color:var(--ink);font:inherit}
+.module strong{display:block;color:var(--green);font-size:16px;margin-bottom:7px}
+.module span{color:var(--muted);font-size:13px}
+.module-photo{display:block;width:100%;height:104px;object-fit:cover;border-radius:9px;margin-bottom:10px;background:#edf4f0}
+.module{padding:12px;overflow:hidden;min-width:0}
+.module strong{line-height:1.3}
+@media(max-width:600px){.module-photo{height:92px}}
 button{cursor:pointer;border:0;border-radius:7px;padding:11px 14px;background:var(--green2);color:white;font-weight:600}
 button.secondary{background:#e8eef2;color:var(--ink)}
 button.danger{background:#b42318;color:white}
@@ -95,8 +92,8 @@ footer{text-align:center;color:var(--muted);padding:24px}
  header h1{font-size:21px}
  .container{padding:10px}
  .panel{padding:13px}
- .cover-photo{display:block;width:48px;height:34px}
- .main-card{min-height:122px;padding:8px 5px}
+ .cover-photo{height:105px}
+ .main-card{min-height:220px}
  #weeklyTimetable table{min-width:900px}
  #weeklyTimetable td{vertical-align:top;min-width:130px}
  nav button{font-size:12px;padding:8px}
@@ -107,45 +104,6 @@ footer{text-align:center;color:var(--muted);padding:24px}
  body{background:white}
  .panel{box-shadow:none}
 }
-
-.back-footer{display:flex;justify-content:flex-start;align-items:center;margin:24px 0 4px;padding:16px 0 4px;border-top:1px solid var(--line);}
-.back-bottom-button{min-width:150px;max-width:260px;width:100%;}
-
-
-/* Simple, friendly interface refinements */
-body{line-height:1.45}
-.container{max-width:1080px;padding:12px}
-header{padding:17px 12px}
-header h1{font-size:clamp(21px,4vw,27px)}
-.panel,.authbox{padding:clamp(13px,3vw,20px);border:1px solid #e4ebe7}
-h2{font-size:clamp(19px,3vw,23px);color:var(--green);margin:4px 0 8px}
-h3{font-size:17px;color:var(--green);margin:10px 0}
-.grid{grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:10px}
-.main-card{min-height:116px;padding:9px 7px;box-shadow:0 1px 4px #00000008}
-.cover-photo{width:54px;height:38px}
-.module{min-height:84px;background:#fff;box-shadow:0 1px 4px #00000008}
-.module-photo{width:38px;height:27px}
-.main-card:focus-visible,.module:focus-visible{outline:3px solid #8bc6a5;outline-offset:2px}
-.topline{align-items:flex-start}
-.topline>button{flex:0 0 auto;min-width:92px}
-.form-help{font-size:13px;line-height:1.45}
-.actions{gap:8px}
-.actions button{flex:0 1 auto}
-label{line-height:1.35}
-input,select,textarea{min-height:44px}
-button{font-size:14px}
-.status{line-height:1.45}
-@media(max-width:480px){
- .container{padding:9px}
- .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
- .main-card{min-height:108px}
- .module{min-height:82px}
- .topline{gap:8px}
- .topline>div{min-width:0;flex:1}
- .topline>button{padding:9px 10px;min-width:78px;font-size:13px}
- .actions button{flex:1 1 140px}
-}
-
 </style>
 </head>
 
@@ -182,10 +140,10 @@ button{font-size:14px}
 <!-- MAIN DASHBOARD -->
 <section id="dashboard" class="hidden">
  <div class="panel">
-  <h2>Choose a sector</h2>
-  <p class="small">Tap a picture to open your sector.</p>
+  <h2>Management Dashboard</h2>
+  <p class="small">Search for a section or choose an organisation below.</p>
   <div id="userLabel" class="small"></div>
-  
+  <div class="status small">Platform-wide administrator controls, institution approvals, separate institution accounts and staff permissions will be securely activated in the Firebase setup after this HTML is complete.</div>
 
   <div class="searchbox">
    <input id="globalSearch" type="search"
@@ -240,7 +198,7 @@ button{font-size:14px}
    <h2 id="categoryTitle"></h2>
    <p id="categoryDescription" class="small"></p>
   </div>
-  <button class="secondary" onclick="showDashboard()">← Home</button>
+  <button class="secondary" onclick="showDashboard()">Back</button>
  </div>
  <section id="schoolRegistrationShortcuts" class="registration-shortcuts hidden">
   <h3>Quick School Registration</h3>
@@ -261,9 +219,9 @@ button{font-size:14px}
   <div>
    <h2 id="moduleTitle"></h2>
    <p id="moduleDescription" class="small"></p>
-   <p class="form-help">Enter the details and tap <b>Save</b>. Your saved records appear below.</p>
+   <p class="form-help">Fill in the information below, then press <b>Save</b>. You can find saved information underneath to view, edit or remove it.</p>
   </div>
-  <button class="secondary" onclick="backToCategory()">← Sections</button>
+  <button class="secondary" onclick="backToCategory()">Back to sections</button>
  </div>
 
  <div id="moduleRegistrationActions" class="registration-shortcuts hidden">
@@ -363,16 +321,8 @@ button{font-size:14px}
    <option>Term 1</option><option>Term 2</option>
    <option>Term 3</option><option>Full year</option>
   </select>
-  <p class="small">Enter the amount charged for each fee category. The total is calculated automatically. Leave a category at zero if it does not apply.</p>
-  <div class="form-grid">
-   <div><label>Tuition fees (KSh)</label><input id="feeTuition" type="number" min="0" step="0.01" value="0"></div>
-   <div><label>Medical fees (KSh)</label><input id="feeMedical" type="number" min="0" step="0.01" value="0"></div>
-   <div><label>Boarding fees (KSh)</label><input id="feeBoarding" type="number" min="0" step="0.01" value="0"></div>
-   <div><label>Activity fees (KSh)</label><input id="feeActivity" type="number" min="0" step="0.01" value="0"></div>
-   <div><label>Other fees (KSh)</label><input id="feeOther" type="number" min="0" step="0.01" value="0"></div>
-  </div>
-  <div class="stat">Automatically calculated total<strong id="feeStructureTotal">KSh 0.00</strong></div>
-  <input id="feeStructureAmount" type="hidden" value="0">
+  <label>Total fees for this class (KSh)</label>
+  <input id="feeStructureAmount" type="number" min="0" step="0.01" required>
   <button type="submit">Save class fee structure</button>
  </form>
  <div id="feeStructureList" class="tablewrap"></div>
@@ -390,20 +340,18 @@ button{font-size:14px}
   <div class="statgrid">
    <div class="stat">Total fees<strong id="learnerTotal">KSh 0</strong></div>
    <div class="stat">Total paid<strong id="learnerPaid">KSh 0</strong></div>
-   <div class="stat">Outstanding balance<strong id="learnerBalance">KSh 0</strong></div>
+   <div class="stat">Balance<strong id="learnerBalance">KSh 0</strong></div>
   </div>
-  <h3 class="section-title">Fee category breakdown</h3>
-  <div id="feeCategoryBreakdown" class="tablewrap">Select a learner to view fee details.</div>
 
   <h3 class="section-title">3. Record a payment</h3>
   <form id="paymentForm">
    <label>What was the payment for?</label>
    <select id="paymentPurpose" required>
     <option value="">Select payment purpose</option>
-    <option value="Tuition">Tuition</option>
-    <option value="Medical">Medical</option>
-    <option value="Boarding">Boarding</option>
-    <option value="Activity">Activity</option>
+    <option>Tuition fees</option>
+    <option>Medical fees</option>
+    <option>Boarding fees</option>
+    <option>Activity fees</option>
     <option>Transport</option>
     <option>Meals</option>
     <option>Other charges</option>
@@ -412,8 +360,8 @@ button{font-size:14px}
    <input id="paymentAmount" type="number" min="0.01" step="0.01" required>
    <label>Payment date</label>
    <input id="paymentDate" type="date" required>
-   <label>Receipt number (generated automatically if left blank)</label>
-   <input id="paymentReceipt" placeholder="Leave blank to generate automatically">
+   <label>Receipt number</label>
+   <input id="paymentReceipt" required placeholder="Receipt number">
    <label>Payment method</label>
    <select id="paymentMethod" required>
     <option value="">Select method</option>
@@ -421,8 +369,7 @@ button{font-size:14px}
     <option>Bank</option><option>Other</option>
    </select>
    <p id="paymentPreview" class="status">New balance: KSh 0</p>
-   <button type="submit">Save payment and generate receipt</button>
-   <button type="button" class="secondary" onclick="printLatestFeeReceipt()">Print latest receipt</button>
+   <button type="submit">Save payment</button>
   </form>
 
   <h3 class="section-title">Payment history</h3>
@@ -611,26 +558,49 @@ button{font-size:14px}
  <div id="excelMessage" class="status">Your original Excel file will not be changed.</div>
 </section>
 
-<!-- SMART CALCULATOR -->
+<!-- CALCULATORS -->
 <section id="calculatorsView" class="panel hidden">
- <div class="topline"><h2>Smart Calculator & Answer Assistant</h2><button class="secondary" onclick="backToCategory()">Back</button></div>
- <p class="small">Ask a calculation question in ordinary language. The assistant calculates the result and explains the steps for the sector you are working in.</p>
- <label for="smartCalcQuestion">What would you like to calculate or find out?</label>
- <textarea id="smartCalcQuestion" rows="4" placeholder="Examples: Calculate profit if sales are 85,000 and expenses are 52,000.
-What is 15% of 24,000?
-We harvested 3,600 kg from 2 acres. What is the yield per acre?
-There are 80 beds and 62 are occupied. Calculate bed occupancy."></textarea>
- <div class="actions"><button onclick="runSmartCalculation()">Generate answer</button><button class="secondary" onclick="clearSmartCalculation()">Clear</button></div>
- <div id="smartCalcAnswer" class="status" aria-live="polite">Your calculated answer and explanation will appear here.</div>
+ <div class="topline">
+  <h2>School & Business Calculators</h2>
+  <button class="secondary" onclick="backToCategory()">Back</button>
+ </div>
+
+ <h3>School fees calculator</h3>
+ <label>Total fees required (KSh)</label>
+ <input id="feeTotal" type="number" min="0">
+ <label>Amount paid (KSh)</label>
+ <input id="feePaid" type="number" min="0">
+ <button onclick="calcFees()">Calculate balance</button>
+ <p id="feeResult" class="status">Outstanding balance: KSh 0</p>
+
  <hr>
- <h3>Quick calculations</h3>
- <label>First amount / number</label><input id="smartNumA" type="number" step="any" placeholder="Enter first number">
- <label>Operation</label><select id="smartOperator"><option value="+">Add (+)</option><option value="-">Subtract (−)</option><option value="*">Multiply (×)</option><option value="/">Divide (÷)</option><option value="percent">Percentage: A% of B</option></select>
- <label>Second amount / number</label><input id="smartNumB" type="number" step="any" placeholder="Enter second number">
- <button onclick="runQuickSmartCalculation()">Calculate and explain</button>
- <div id="smartQuickAnswer" class="status" aria-live="polite">Quick calculation result will appear here.</div>
- <div class="actions"><button onclick="printCalculator()">Print answer</button><button onclick="downloadCalculatorPDF()">Download PDF</button><button onclick="shareCalculator()">Share answer on WhatsApp</button><button class="secondary" onclick="downloadCalculatorExcel()">Download Excel</button></div>
- <p class="small">Note: This version generates answers using built-in calculation logic in the Hub. Open-ended research, advice and answers that require live or external information need a securely connected AI service; no AI service or external data connection is claimed to be active.</p>
+ <h3>Business profit and loss</h3>
+ <label>Total sales (KSh)</label>
+ <input id="sales" type="number" min="0">
+ <label>Total expenses (KSh)</label>
+ <input id="expenses" type="number" min="0">
+ <button onclick="calcProfit()">Calculate profit / loss</button>
+ <p id="profitResult" class="status">Result: KSh 0</p>
+
+ <hr>
+ <h3>Basic calculator</h3>
+ <input id="numA" type="number" placeholder="First number">
+ <label>Operation</label>
+ <select id="operator">
+  <option value="+">Addition (+)</option>
+  <option value="-">Subtraction (-)</option>
+  <option value="*">Multiplication (×)</option>
+  <option value="/">Division (÷)</option>
+ </select>
+ <input id="numB" type="number" placeholder="Second number">
+ <button onclick="basicCalc()">Calculate</button>
+ <p id="basicResult" class="status">Result:</p>
+ <div class="actions">
+  <button onclick="printCalculator()">Print calculator report</button>
+  <button onclick="downloadCalculatorPDF()">Download PDF report</button>
+  <button onclick="shareCalculator()">Share calculator report</button>
+  <button class="secondary" onclick="downloadCalculatorExcel()">Download Excel report</button>
+ </div>
 </section>
 
 </main>
@@ -670,42 +640,41 @@ const categories={
  schools:{
   title:'School Management',
   desc:'School administration, academics, learners and finances.',
-  modules:['schoolDetails','students','teachers','schoolEmployees','attendance','leave','pupilLeaveOut','parentPortal','contacts','finance','expenses','timetables','academics','reportsCertificates','library','transport','inventoryAssets','documents','notifications','branches','managementDashboard','securityBackups','excel','calculators','institutionProfile','myActivity']
+  modules:['schoolDetails','students','teachers','schoolEmployees','attendance','leave','pupilLeaveOut','parentPortal','contacts','finance','expenses','timetables','academics','reportsCertificates','library','transport','inventoryAssets','documents','notifications','branches','managementDashboard','securityBackups','excel','calculators','myActivity']
  },
  businesses:{
   title:'Business Management',
   desc:'Manage business operations, stock, sales and finances.',
-  modules:['businessDetails','products','sales','customers','inventoryAssets','employees','attendance','leave','contacts','expenses','documents','notifications','branches','managementDashboard','securityBackups','calculators','institutionProfile','myActivity']
+  modules:['businessDetails','products','sales','customers','inventoryAssets','employees','attendance','leave','contacts','expenses','documents','notifications','branches','managementDashboard','securityBackups','calculators','myActivity']
  },
   companies:{
   title:'Company Management',
   desc:'Manage company operations, employees and finances.',
-  modules:['companyDetails','employees','departments','attendance','payroll','leave','contacts','expenses','inventoryAssets','documents','notifications','branches','managementDashboard','securityBackups','calculators','institutionProfile','myActivity']
+  modules:['companyDetails','employees','departments','attendance','payroll','leave','contacts','expenses','inventoryAssets','documents','notifications','branches','managementDashboard','securityBackups','myActivity']
  },
  hospitals:{
   title:'Hospital Management',
   desc:'Manage hospital administration, departments, staff, patients and billing.',
-  modules:['hospitalDetails','hospitalDepartments','doctors','nurses','hospitalStaff','patients','appointments','wards','hospitalBilling','attendance','leave','contacts','expenses','calculators','institutionProfile','myActivity']
+  modules:['hospitalDetails','hospitalDepartments','doctors','nurses','hospitalStaff','patients','appointments','wards','hospitalBilling','attendance','leave','contacts','expenses','myActivity']
  },
  airports:{
   title:'Airport Management',
   desc:'Manage airport operations, staff, flights, passengers and cargo.',
-  modules:['airportDetails','airportDepartments','airportStaff','pilots','groundCrew','flights','passengers','airportCargo','airportBaggage','attendance','leave','contacts','expenses','calculators','institutionProfile','myActivity']
+  modules:['airportDetails','airportDepartments','airportStaff','pilots','groundCrew','flights','passengers','airportCargo','airportBaggage','attendance','leave','contacts','expenses','myActivity']
  },
  ports:{
   title:'Port & Inland Container Depot Management',
   desc:'Manage seaports and inland container depots, cargo, vessels, staff and payments.',
-  modules:['portDetails','portDepartments','portStaff','vessels','shipments','cargoTracking','portPayments','attendance','leave','contacts','expenses','calculators','institutionProfile','myActivity']
+  modules:['portDetails','portDepartments','portStaff','vessels','shipments','cargoTracking','portPayments','attendance','leave','contacts','expenses','myActivity']
  },
  agriculture:{
   title:'Agriculture & Farm Management',
   desc:'Manage crop farming, livestock, farm workers, equipment, inputs, production, sales and finances.',
-  modules:['farmDetails','farmCrops','farmLivestock','farmWorkers','farmMachinery','farmInputs','farmActivities','farmProduction','farmSales','farmCustomers','farmExpenses','farmFinance','contacts','documents','reportsCertificates','managementDashboard','securityBackups','excel','calculators','institutionProfile','myActivity']
+  modules:['farmDetails','farmCrops','farmLivestock','farmWorkers','farmMachinery','farmInputs','farmActivities','farmProduction','farmSales','farmCustomers','farmExpenses','farmFinance','contacts','documents','reportsCertificates','managementDashboard','securityBackups','excel','calculators','myActivity']
  }
 };
 
 const modules={
- institutionProfile:{title:'Institution Profile & Logo',desc:'Set your institution identity. The saved name, contact details and logo can appear on receipts and official documents.',fields:['Institution name','Registration / licence number','Institution type / sector','County / location','Postal / physical address','Phone number','Email address','Website','Institution logo photo']},
  schoolDetails:{
   title:'School Registration & Details',
   desc:'Register and manage school profiles.',
@@ -830,7 +799,7 @@ let currentRows=[],currentDocs=[],editingId=null;
 let workbook=null,excelRows=[],excelHeaders=[],preparedExcel=[];
 let moduleWorkbook=null,moduleExcelHeaders=[],moduleExcelRows=[],moduleExcelPrepared=[];
 let allRecords=[];
-let selectedLearner=null,learnerPayments=[],feeStructures=[],latestFeeReceipt=null;
+let selectedLearner=null,learnerPayments=[],feeStructures=[];
 let expenseRows=[],expenseEditingId=null;
 let saleProducts=[],saleRows=[];
 
@@ -926,7 +895,7 @@ window.openCategory=category=>{
  grid.innerHTML='';
 
  const icons={
-  institutionProfile:'🏷️',schoolDetails:'🏫',students:'👨‍🎓',teachers:'👩‍🏫',
+  schoolDetails:'🏫',students:'👨‍🎓',teachers:'👩‍🏫',
   finance:'💰',expenses:'🧾',timetables:'🗓️',
   academics:'📚',excel:'📊',calculators:'🧮',
   businessDetails:'🏪',products:'📦',sales:'🛒',
@@ -938,7 +907,6 @@ window.openCategory=category=>{
   farmDetails:'🌾',farmCrops:'🌱',farmLivestock:'🐄',farmWorkers:'👩‍🌾',farmMachinery:'🚜',farmInputs:'🧺',farmActivities:'🧑‍🌾',farmProduction:'🌽',farmSales:'🛒',farmCustomers:'🤝',farmExpenses:'🧾',farmFinance:'💰'
  };
 
- const categoryPhotos={schools:'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=300&q=75',businesses:'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=300&q=75',companies:'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=300&q=75',hospitals:'https://images.unsplash.com/photo-1586773860418-d37222d8fce3?auto=format&fit=crop&w=300&q=75',airports:'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=300&q=75',ports:'https://images.unsplash.com/photo-1494412519320-aa613dfb7738?auto=format&fit=crop&w=300&q=75',agriculture:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=300&q=75'};
  const modulePhotos={farmDetails:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=700&q=80',farmCrops:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=700&q=80',farmLivestock:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=700&q=80',farmWorkers:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=700&q=80',farmMachinery:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=700&q=80',farmInputs:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=700&q=80',farmActivities:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=700&q=80',farmProduction:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=700&q=80',farmSales:'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=700&q=80',farmCustomers:'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=700&q=80',farmExpenses:'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=700&q=80',farmFinance:'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=700&q=80',students:'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=700&q=80',teachers:'https://images.unsplash.com/photo-1580894732444-8ecded7900cd?auto=format&fit=crop&w=700&q=80',schoolEmployees:'https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=700&q=80',attendance:'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=700&q=80',leave:'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=700&q=80',pupilLeaveOut:'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=700&q=80',parentPortal:'https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=700&q=80',reportsCertificates:'https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=700&q=80',library:'https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=700&q=80',transport:'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=700&q=80',inventoryAssets:'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=700&q=80',documents:'https://images.unsplash.com/photo-1568667256549-094345857637?auto=format&fit=crop&w=700&q=80',notifications:'https://images.unsplash.com/photo-1557200134-90327ee9fafa?auto=format&fit=crop&w=700&q=80',branches:'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=700&q=80',managementDashboard:'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=700&q=80',securityBackups:'https://images.unsplash.com/photo-1563013544-824ae1b704d3?auto=format&fit=crop&w=700&q=80',finance:'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=700&q=80',timetables:'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=700&q=80'};
  info.modules.forEach(id=>{
   const b=document.createElement('button');
@@ -947,19 +915,19 @@ window.openCategory=category=>{
    id==='calculators'?'Calculators':
    id==='finance'?'Learner Fees & Finance':
    modules[id]?.title||id;
+  const desc=id==='excel'?'Import existing examination results from Excel.':
+   id==='calculators'?'Fees, profit/loss and mathematics.':
+   id==='finance'?'Class fee structures, learner accounts and payments.':
+   id==='expenses'?'Record expenses and calculate expenditure by date.':
+   id==='sales'?'Record sales and automatically deduct stock.':
+   modules[id]?.desc||'';
   b.innerHTML='';
-  const icon=document.createElement('span');
-  icon.className='module-icon';
-  icon.textContent=icons[id]||'📁';
-  icon.setAttribute('aria-hidden','true');
-  const photo=document.createElement('img');
-  photo.className='module-photo';
-  photo.src=modulePhotos[id]||categoryPhotos[currentCategory]||categoryPhotos.schools;
-  photo.alt='';
-  photo.loading='lazy';
+  const photo=document.createElement('img');photo.className='module-photo';photo.alt=title+' illustration';photo.src=modulePhotos[id]||'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=700&q=80';photo.loading='lazy';
   const strong=document.createElement('strong');
-  strong.textContent=title;
-  b.append(photo,icon,strong);
+  strong.textContent=(icons[id]||'📁')+' '+title;
+  const span=document.createElement('span');
+  span.textContent=desc;
+  b.append(photo,strong,span);
   b.onclick=()=>{
    if(id==='excel')openExcel();
    else if(id==='calculators')openCalculators();
@@ -1052,21 +1020,6 @@ window.openModule=async id=>{
  $('cancelEditButton').classList.add('hidden');
  $('saveRecordButton').textContent='Save';
  await loadRecords(id);
- if(id==='institutionProfile'){
-  const all=await getAllRecords();
-  const profile=all.find(r=>r.module==='institutionProfile'&&r.category===currentCategory);
-  if(profile){
-   editingId=profile.id;
-   (profile.values||[]).forEach((value,i)=>{
-    const input=$('formFields').querySelector('[name=\"f'+i+'\"]');
-    if(!input)return;
-    if(/photo/i.test(modules[id].fields[i])){
-     if(value){const preview=document.createElement('img');preview.src=value;preview.alt='Saved institution logo';preview.style.cssText='max-width:130px;max-height:100px;display:block;margin-top:8px;object-fit:contain';input.parentElement.appendChild(preview);}
-    }else input.value=value||'';
-   });
-   $('saveRecordButton').textContent='Update profile';
-  }
- }
  window.scrollTo(0,0);
 };
 
@@ -1145,16 +1098,15 @@ $('recordForm').addEventListener('submit',async e=>{
   if(clash){alert('Timetable clash: this teacher or this class/stream already has a lesson in that period. Choose another period or review the existing entry.');return;}
  }
  try{
-  if(currentModule==='institutionProfile'){
-   const all=await getAllRecords();
-   const existing=all.find(r=>r.module==='institutionProfile'&&r.category===currentCategory);
-   const target=editingId||existing?.id;
-   if(target) await updateDoc(doc(db,'users',currentUser.uid,'records',target),{values,updatedAt:serverTimestamp()});
-   else await addDoc(recordsRef(),{module:currentModule,category:currentCategory,values,createdAt:serverTimestamp()});
-  }else if(editingId){
-   await updateDoc(doc(db,'users',currentUser.uid,'records',editingId),{values,updatedAt:serverTimestamp()});
+  if(editingId){
+   await updateDoc(doc(db,'users',currentUser.uid,'records',editingId),{
+    values,updatedAt:serverTimestamp()
+   });
   }else{
-   await addDoc(recordsRef(),{module:currentModule,category:currentCategory,values,createdAt:serverTimestamp()});
+   await addDoc(recordsRef(),{
+    module:currentModule,category:currentCategory,values,
+    createdAt:serverTimestamp()
+   });
   }
   await logActivity(editingId?'Updated record':'Added record',modules[currentModule].title+' in '+(currentCategory||'platform'));
   $('recordForm').reset();
@@ -1626,12 +1578,12 @@ async function loadFeeStructures(){
   feeStructures=all.filter(x=>x.module==='feeStructures'&&x.category==='schools');
   const table=document.createElement('table');
   const head=document.createElement('tr');
-  ['Class','Year','Term','Tuition','Medical','Boarding','Activity','Other','Total fees','Actions'].forEach(t=>{const th=document.createElement('th');th.textContent=t;head.appendChild(th);});
+  ['Class','Year','Term','Total fees','Actions'].forEach(t=>{const th=document.createElement('th');th.textContent=t;head.appendChild(th);});
   const thead=document.createElement('thead');thead.appendChild(head);table.appendChild(thead);
   const body=document.createElement('tbody');
   feeStructures.forEach(f=>{
    const tr=document.createElement('tr');
-   [f.className,f.year,f.term,money(f.breakdown?.tuition??0),money(f.breakdown?.medical??0),money(f.breakdown?.boarding??0),money(f.breakdown?.activity??0),money(f.breakdown?.other??0),money(f.amount)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});
+   [f.className,f.year,f.term,money(f.amount)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});
    const td=document.createElement('td');
    const del=document.createElement('button');del.className='danger';del.textContent='Remove';
    del.onclick=async()=>{
@@ -1647,31 +1599,19 @@ async function loadFeeStructures(){
  }catch(e){$('feeStructureList').textContent='Could not load fee structures: '+friendlyError(e);}
 }
 
-const feeCategoryFields={tuition:'feeTuition',medical:'feeMedical',boarding:'feeBoarding',activity:'feeActivity',other:'feeOther'};
-function feeStructureTotal(){
- const total=Object.values(feeCategoryFields).reduce((sum,id)=>sum+Math.max(0,Number($(id).value)||0),0);
- $('feeStructureAmount').value=total;
- $('feeStructureTotal').textContent=money(total);
- return total;
-}
-Object.values(feeCategoryFields).forEach(id=>$(id).addEventListener('input',feeStructureTotal));
-feeStructureTotal();
-
 $('feeStructureForm').addEventListener('submit',async e=>{
  e.preventDefault();
  const data={
   module:'feeStructures',category:'schools',
   className:$('feeClass').value.trim(),
   year:$('feeYear').value,term:$('feeTerm').value,
-  amount:feeStructureTotal(),
-  breakdown:Object.fromEntries(Object.entries(feeCategoryFields).map(([key,id])=>[key,Math.max(0,Number($(id).value)||0)])),
+  amount:Number($('feeStructureAmount').value),
   createdAt:serverTimestamp()
  };
- if(data.amount<=0){alert('Enter at least one fee category amount greater than zero.');return;}
- if(Object.values(feeCategoryFields).some(id=>Number($(id).value)<0)){alert('Fee amounts cannot be negative.');return;}
+ if(data.amount<0){alert('Enter a valid fee amount.');return;}
  try{
   await addDoc(recordsRef(),data);
-  $('feeStructureForm').reset();$('feeYear').value=new Date().getFullYear();feeStructureTotal();
+  $('feeStructureForm').reset();$('feeYear').value=new Date().getFullYear();
   await loadFeeStructures();
   alert('Class fee structure saved.');
  }catch(err){alert('Could not save fee structure: '+friendlyError(err));}
@@ -1717,57 +1657,30 @@ async function refreshLearnerAccount(){
  const structures=all.filter(r=>r.module==='feeStructures'&&
   String(r.className).toLowerCase()===className.toLowerCase()&&
   String(r.year)===year&&r.term===term);
- const structure=structures.length?structures[structures.length-1]:null;
- const categories=['tuition','medical','boarding','activity','other'];
- const labels={tuition:'Tuition',medical:'Medical',boarding:'Boarding',activity:'Activity',other:'Other fees'};
- const dueByCategory={};
- categories.forEach(k=>dueByCategory[k]=structure?.breakdown?Number(structure.breakdown[k]||0):(k==='tuition'?Number(structure?.amount||0):0));
- const total=categories.reduce((sum,k)=>sum+dueByCategory[k],0);
+ const total=structures.length?Number(structures[structures.length-1].amount):0;
+
  learnerPayments=all.filter(r=>r.module==='feePayments'&&r.studentId===selectedLearner.id&&
   String(r.year)===year&&r.term===term);
  const paid=learnerPayments.reduce((sum,p)=>sum+Number(p.amount||0),0);
- const paidByCategory={};
- categories.forEach(k=>paidByCategory[k]=learnerPayments.filter(p=>String(p.purpose||'').toLowerCase().includes(k)).reduce((sum,p)=>sum+Number(p.amount||0),0));
- // Older records use labels such as "Tuition fees"; match the category name above.
- const categoryRows=categories.map(k=>({name:labels[k],due:dueByCategory[k],paid:paidByCategory[k],balance:dueByCategory[k]-paidByCategory[k]}));
- const categoryTable=document.createElement('table');
- const head=document.createElement('tr');['Fee category','Total fee','Paid','Balance'].forEach(x=>{const th=document.createElement('th');th.textContent=x;head.appendChild(th);});
- const thead=document.createElement('thead');thead.appendChild(head);categoryTable.appendChild(thead);
- const tbody=document.createElement('tbody');
- categoryRows.forEach(row=>{const tr=document.createElement('tr');[row.name,money(row.due),money(row.paid),money(row.balance)].forEach(value=>{const td=document.createElement('td');td.textContent=value;tr.appendChild(td);});tbody.appendChild(tr);});
- categoryTable.appendChild(tbody);$('feeCategoryBreakdown').replaceChildren(categoryTable);
  $('learnerTotal').textContent=money(total);
  $('learnerPaid').textContent=money(paid);
  $('learnerBalance').textContent=money(total-paid);
- $('paymentPreview').textContent='Current overall balance: '+money(total-paid);
+ $('paymentPreview').textContent='Current balance: '+money(total-paid);
 
  const table=document.createElement('table');
  const h=document.createElement('tr');
- ['Date','Purpose','Amount','Receipt','Method','Action'].forEach(x=>{const th=document.createElement('th');th.textContent=x;h.appendChild(th);});
- const paymentThead=document.createElement('thead');paymentThead.appendChild(h);table.appendChild(paymentThead);
+ ['Date','Purpose','Amount','Receipt','Method'].forEach(x=>{const th=document.createElement('th');th.textContent=x;h.appendChild(th);});
+ const thead=document.createElement('thead');thead.appendChild(h);table.appendChild(thead);
  const body=document.createElement('tbody');
  learnerPayments.forEach(p=>{
   const tr=document.createElement('tr');
   [p.date,p.purpose,money(p.amount),p.receipt,p.method].forEach(x=>{const td=document.createElement('td');td.textContent=x||'';tr.appendChild(td);});
-  const action=document.createElement('td'),printBtn=document.createElement('button');
-  printBtn.type='button';printBtn.className='secondary';printBtn.textContent='Print receipt';
-  printBtn.onclick=()=>printFeeReceipt(p);action.appendChild(printBtn);const pdfBtn=document.createElement('button');pdfBtn.type='button';pdfBtn.className='secondary';pdfBtn.textContent='PDF';pdfBtn.onclick=()=>downloadFeeReceiptPDF(p);action.appendChild(pdfBtn);const waBtn=document.createElement('button');waBtn.type='button';waBtn.className='secondary';waBtn.textContent='WhatsApp';waBtn.onclick=()=>shareFeeReceipt(p);action.appendChild(waBtn);tr.appendChild(action);
   body.appendChild(tr);
  });
  table.appendChild(body);
  $('paymentHistory').replaceChildren(table);
  if(!learnerPayments.length)$('paymentHistory').textContent='No payments recorded for this year and term.';
 }
-
-function updatePaymentPreview(){
- if(!selectedLearner)return;
- const current=Number(($('learnerBalance').textContent||'').replace(/[^0-9.-]/g,''))||0;
- const amount=Math.max(0,Number($('paymentAmount').value)||0);
- const purpose=$('paymentPurpose').value||'selected category';
- $('paymentPreview').textContent='New overall balance after this '+purpose+' payment: '+money(current-amount);
-}
-$('paymentAmount').addEventListener('input',updatePaymentPreview);
-$('paymentPurpose').addEventListener('change',updatePaymentPreview);
 
 $('paymentForm').addEventListener('submit',async e=>{
  e.preventDefault();
@@ -1777,26 +1690,23 @@ $('paymentForm').addEventListener('submit',async e=>{
  const year=String(new Date().getFullYear());
  const amount=Number($('paymentAmount').value);
  if(amount<=0){alert('Enter a payment amount greater than zero.');return;}
- const receiptNumber=$('paymentReceipt').value.trim()||('KMH-'+new Date().getFullYear()+'-'+Date.now().toString().slice(-8));
  const data={
   module:'feePayments',category:'schools',
   studentId:selectedLearner.id,studentName:v[0]||'',
   admission:v[1]||'',className:v[2]||'',
   purpose:$('paymentPurpose').value,amount,
-  date:$('paymentDate').value,receipt:receiptNumber,
+  date:$('paymentDate').value,receipt:$('paymentReceipt').value.trim(),
   method:$('paymentMethod').value,year,term,
   createdAt:serverTimestamp()
  };
- if(!data.purpose||!data.date||!data.method){
+ if(!data.purpose||!data.date||!data.receipt||!data.method){
   alert('Complete all payment details.');return;
  }
  try{
-  const saved=await addDoc(recordsRef(),data);
-  latestFeeReceipt={...data,id:saved.id};
+  await addDoc(recordsRef(),data);
   $('paymentForm').reset();$('paymentDate').value=today();
   await refreshLearnerAccount();
-  printFeeReceipt(latestFeeReceipt);
-  alert('Payment saved. The receipt is ready to print or save as PDF.');
+  alert('Payment saved and learner account updated.');
  }catch(err){alert('Could not save payment: '+friendlyError(err));}
 });
 
@@ -1812,53 +1722,6 @@ termSelect.addEventListener('change',()=>refreshLearnerAccount());
 $('learnerAccount').insertBefore(termLabel,$('learnerAccount').children[2]);
 $('learnerAccount').insertBefore(termSelect,$('learnerAccount').children[3]);
 
-async function getInstitutionProfile(category='schools'){
- const all=await getAllRecords();
- const record=all.find(r=>r.module==='institutionProfile'&&r.category===category);
- const v=record?.values||[];
- return {name:v[0]||'Institution name',registration:v[1]||'',sector:v[2]||'',location:v[3]||'',address:v[4]||'',phone:v[5]||'',email:v[6]||'',website:v[7]||'',logo:v[8]||''};
-}
-function feeReceiptText(payment,profile={}){
- if(!payment)return 'No payment receipt is available.';
- const v=selectedLearner?.values||[];
- return (profile.name||'KENYA MANAGEMENT HUB')+'\nOFFICIAL SCHOOL FEE RECEIPT\n\n'+
- (profile.registration?'Registration: '+profile.registration+'\n':'')+
- (profile.location?'Location: '+profile.location+'\n':'')+
- (profile.address?'Address: '+profile.address+'\n':'')+
- (profile.phone?'Phone: '+profile.phone+'\n':'')+
- (profile.email?'Email: '+profile.email+'\n':'')+'\n'+
- 'Receipt number: '+(payment.receipt||'Not assigned')+'\nDate: '+(payment.date||'')+'\n\n'+
- 'Learner: '+(payment.studentName||v[0]||'')+'\nAdmission number: '+(payment.admission||v[1]||'')+'\nClass: '+(payment.className||v[2]||'')+'\n'+
- 'Academic year: '+(payment.year||new Date().getFullYear())+'\nTerm: '+(payment.term||'')+'\n\n'+
- 'Fee category: '+(payment.purpose||'')+'\nAmount received: '+money(payment.amount)+'\nPayment method: '+(payment.method||'')+'\n\n'+
- 'Total fees: '+($('learnerTotal')?.textContent||'KSh 0')+'\nTotal paid to date: '+($('learnerPaid')?.textContent||'KSh 0')+'\nOutstanding balance: '+($('learnerBalance')?.textContent||'KSh 0')+'\n\n'+
- 'Received by: __________________________\nAuthorised signature / stamp: __________________________\n\nThank you. Keep this receipt for your records.\nGenerated by Kenya Management Hub on '+new Date().toLocaleString();
-}
-window.printFeeReceipt=async(payment)=>{
- if(!payment)return;
- const profile=await getInstitutionProfile('schools');
- const w=window.open('','_blank');
- if(!w){alert('Allow pop-ups to print the receipt.');return;}
- const esc=x=>String(x||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
- const logo=profile.logo?'<img src="'+profile.logo+'" style="max-width:105px;max-height:85px;object-fit:contain">':'';
- const text=feeReceiptText(payment,profile);
- w.document.write('<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fee Receipt</title><style>body{font-family:Arial,sans-serif;color:#17251d;padding:24px;max-width:760px;margin:auto}.head{display:flex;gap:18px;align-items:center;border-bottom:2px solid #087b45;padding-bottom:14px}.head h2{margin:0;color:#075b43}.muted{color:#52645a;font-size:13px}.receipt{white-space:pre-wrap;line-height:1.55;font-size:14px;margin-top:18px}@media print{body{padding:8mm}}</style></head><body><div class="head">'+logo+'<div><h2>'+esc(profile.name)+'</h2><div class="muted">'+esc(profile.registration)+' '+esc(profile.location)+'</div><div class="muted">'+esc(profile.address)+' | '+esc(profile.phone)+' | '+esc(profile.email)+'</div></div></div><div class="receipt">'+esc(text)+'</div></body></html>');
- w.document.close();w.focus();w.print();
-};
-window.printLatestFeeReceipt=()=>{if(!latestFeeReceipt){alert('Save a payment first, or use Print receipt beside a previous payment.');return;}printFeeReceipt(latestFeeReceipt);};
-window.shareFeeReceipt=async(payment)=>{if(!payment)return;const profile=await getInstitutionProfile('schools');location.href='https://wa.me/?text='+encodeURIComponent(feeReceiptText(payment,profile));};
-window.downloadFeeReceiptPDF=async(payment=latestFeeReceipt)=>{
- if(!payment){alert('Select a payment receipt first.');return;}
- const profile=await getInstitutionProfile('schools');
- if(!window.jspdf){alert('PDF library did not load. Use Print receipt, then choose Save as PDF.');return;}
- const d=new window.jspdf.jsPDF();let y=18;
- if(profile.logo){try{d.addImage(profile.logo,'JPEG',18,y,28,24);}catch(e){}}
- d.setFontSize(16);d.text(profile.name||'Institution',52,y+7);y+=32;d.setFontSize(10);
- const lines=d.splitTextToSize(feeReceiptText(payment,profile),170);
- lines.forEach(line=>{if(y>278){d.addPage();y=18;}d.text(line,20,y);y+=6;});
- const safe=(payment.receipt||'fee-receipt').replace(/[^a-z0-9_-]/gi,'-');d.save(safe+'.pdf');
-};
-
 function feeStatementText(){
  if(!selectedLearner)return 'No learner selected.';
  const v=selectedLearner.values||[];
@@ -1867,7 +1730,6 @@ function feeStatementText(){
  '\nTotal fees: '+$('learnerTotal').textContent+
  '\nTotal paid: '+$('learnerPaid').textContent+
  '\nBalance: '+$('learnerBalance').textContent+
- '\n\nFEE CATEGORY BREAKDOWN\n'+$('feeCategoryBreakdown').innerText+
  '\n\nPAYMENT HISTORY\n'+learnerPayments.map(p=>
   p.date+' | '+p.purpose+' | '+money(p.amount)+' | Receipt '+p.receipt+' | '+p.method
  ).join('\n')+'\nGenerated: '+new Date().toLocaleString();
@@ -2283,96 +2145,38 @@ window.saveExcelResults=async event=>{
 
 window.backToAcademics=()=>openCategory('schools');
 
-/* SMART CALCULATOR & ANSWER GENERATOR */
-let latestSmartAnswer='No calculation has been generated yet.';
+/* CALCULATORS */
 window.openCalculators=()=>{
- hideAllViews();$('calculatorsView').classList.remove('hidden');
- const sector=categories[currentCategory]?.title||'General';
- $('smartCalcQuestion').placeholder='You are working in '+sector+'. Example: Calculate totals, percentages, balances, profit/loss or relevant sector figures.';
- $('smartCalcAnswer').textContent='Ready to help with '+sector+' calculations. Enter a question in ordinary language.';
- window.scrollTo(0,0);
+ hideAllViews();$('calculatorsView').classList.remove('hidden');window.scrollTo(0,0);
 };
-function answerBox(title,result,steps,extra=''){
- const out=title+'\n'+result+'\n\nHow it was calculated: '+steps+(extra?'\n\n'+extra:'')+'\n\nSector: '+(categories[currentCategory]?.title||'General')+'\nGenerated: '+new Date().toLocaleString();
- latestSmartAnswer=out;
- return out;
+window.calcFees=()=>{
+ const t=$('feeTotal').value,p=$('feePaid').value;
+ if(t===''||p===''||Number(t)<0||Number(p)<0){alert('Enter valid fee amounts.');return;}
+ const b=Number(t)-Number(p);
+ $('feeResult').textContent=b<0?'Payment is greater than total fees.':'Outstanding balance: '+money(b);
+};
+window.calcProfit=()=>{
+ const s=$('sales').value,e=$('expenses').value;
+ if(s===''||e===''||Number(s)<0||Number(e)<0){alert('Enter valid sales and expenses.');return;}
+ const r=Number(s)-Number(e);
+ $('profitResult').textContent=r>0?'Net profit: '+money(r):r<0?'Net loss: '+money(Math.abs(r)):'Break-even: KSh 0';
+};
+window.basicCalc=()=>{
+ const a=$('numA').value,b=$('numB').value,op=$('operator').value;
+ if(a===''||b===''){alert('Enter both numbers.');return;}
+ const x=Number(a),y=Number(b);
+ if(op==='/'&&y===0){$('basicResult').textContent='Cannot divide by zero.';return;}
+ const r=op==='+'?x+y:op==='-'?x-y:op==='*'?x*y:x/y;
+ $('basicResult').textContent='Result: '+r;
+};
+function calcReport(){
+ return 'KENYA MANAGEMENT HUB\nCALCULATOR REPORT\n'+$('feeResult').textContent+'\n'+
+ $('profitResult').textContent+'\n'+$('basicResult').textContent+'\n'+new Date().toLocaleString();
 }
-function extractNums(t){return (t.match(/-?\d[\d,]*(?:\.\d+)?/g)||[]).map(v=>Number(v.replace(/,/g,''))).filter(v=>Number.isFinite(v));}
-window.runSmartCalculation=()=>{
- const q=$('smartCalcQuestion').value.trim(),t=q.toLowerCase(),n=extractNums(q);
- if(!q){$('smartCalcAnswer').textContent='Please type a question first.';return;}
- let result='',steps='',extra='';
- const has=(...words)=>words.some(w=>t.includes(w));
- if(has('profit','loss','sales','revenue','expenses','cost')&&n.length>=2){
-  let income=n[0],cost=n[1]; if(has('expenses','cost')){income=n[0];cost=n[1];}
-  const v=income-cost,margin=income?100*v/income:0;
-  result=v>0?'Net profit: '+money(v):v<0?'Net loss: '+money(Math.abs(v)):'Break-even: '+money(0);
-  steps='Income / sales '+money(income)+' minus expenses / costs '+money(cost)+' = '+money(v)+'.';
-  extra='Profit margin: '+margin.toFixed(2)+'% of sales. Check that all costs have been included.';
- }else if(has('percent','percentage','%')&&n.length>=2){
-  let pct=n[0],base=n[1]; if(t.includes('increase')||t.includes('discount')){result=money(base*pct/100)+' ('+pct+'% of '+money(base)+')';}else{result=money(base*pct/100)+' ('+pct+'% of '+base+')';}
-  steps=pct+' ÷ 100 × '+base+' = '+(base*pct/100).toLocaleString('en-KE');
-  if(has('increase'))extra='Amount after increase: '+money(base*(1+pct/100));
-  if(has('discount'))extra='Amount after discount: '+money(base*(1-pct/100));
- }else if(has('fee','fees','paid','balance','outstanding')&&n.length>=2){
-  const balance=n[0]-n[1];result=balance>=0?'Outstanding balance: '+money(balance):'Overpayment: '+money(Math.abs(balance));
-  steps='Total amount due '+money(n[0])+' minus amount paid '+money(n[1])+' = '+money(balance)+'.';
- }else if(has('yield','harvest','acre','hectare','production')&&n.length>=2){
-  const v=n[0]/n[1];result='Average production: '+v.toLocaleString('en-KE',{maximumFractionDigits:2})+' units per area unit.';
-  steps=n[0].toLocaleString('en-KE')+' total production ÷ '+n[1]+' area units = '+v.toFixed(2)+'.';
-  extra='Confirm that the quantity and area use consistent units (for example, kg and acres).';
- }else if(has('occupancy','occupied','beds','patients')&&n.length>=2){
-  const pct=n[1]/n[0]*100;result='Occupancy: '+pct.toFixed(2)+'%; available capacity: '+(n[0]-n[1]);
-  steps=n[1]+' occupied beds ÷ '+n[0]+' total beds × 100 = '+pct.toFixed(2)+'%.';
- }else if(has('livestock','animals','herd','flock','population')&&n.length>=2){
-  const total=n.reduce((a,b)=>a+b,0);result='Combined animal count: '+total.toLocaleString('en-KE');
-  steps='Added the quantities provided: '+n.join(' + ')+' = '+total+'.';
- }else if(has('passenger','passengers','cargo','tonnes','containers','container','shipments','flights')&&n.length>=2){
-  const total=n.reduce((a,b)=>a+b,0);result='Combined operational total: '+total.toLocaleString('en-KE');
-  steps='Added the figures provided: '+n.join(' + ')+' = '+total+'.';
-  extra='Make sure the figures cover the same reporting period and use the same unit.';
- }else if(n.length>=2){
-  const a=n[0],b=n[1];let op=t.includes('divide')||t.includes('÷')?'/' : t.includes('multiply')||t.includes('times')||t.includes('×')?'*':t.includes('subtract')||t.includes('minus')?'−':t.includes('add')||t.includes('plus')?'+' : null;
-  if(!op){$('smartCalcAnswer').textContent='I found the numbers '+a+' and '+b+'. Please specify whether to add, subtract, multiply, divide, calculate a percentage, profit/loss, balance or another supported calculation.';return;}
-  if(op==='/'&&b===0){$('smartCalcAnswer').textContent='Cannot divide by zero.';return;}
-  const v=op==='+'?a+b:op==='−'?a-b:op==='*'?a*b:a/b;result='Answer: '+v.toLocaleString('en-KE',{maximumFractionDigits:6});steps=a+' '+op+' '+b+' = '+v;
- }else{
-  $('smartCalcAnswer').textContent='I could not identify enough numbers or a supported calculation. Include the figures and say what you want calculated. For example: “Add 450 and 275”, “Find 12% of 8,000”, or “Calculate profit from sales 50,000 and expenses 32,000”.';return;
- }
- $('smartCalcAnswer').textContent=answerBox('GENERATED ANSWER',result,steps,extra);
-};
-window.runQuickSmartCalculation=()=>{
- const a=$('smartNumA').value,b=$('smartNumB').value,op=$('smartOperator').value;
- if(a===''||b===''){$('smartQuickAnswer').textContent='Enter both numbers.';return;}
- const x=Number(a),y=Number(b);if(op==='/'&&y===0){$('smartQuickAnswer').textContent='Cannot divide by zero.';return;}
- const v=op==='+'?x+y:op==='-'?x-y:op==='*'?x*y:op==='/'?x/y:x*y/100;
- const label=op==='percent'?x+'% of '+y:x+' '+op+' '+y;
- $('smartQuickAnswer').textContent=answerBox('QUICK CALCULATION','Answer: '+v.toLocaleString('en-KE',{maximumFractionDigits:6}),op==='percent'?x+' ÷ 100 × '+y+' = '+v:label+' = '+v);
-};
-window.clearSmartCalculation=()=>{$('smartCalcQuestion').value='';$('smartCalcAnswer').textContent='Enter a new question.';latestSmartAnswer='No calculation has been generated yet.';};
-function calcReport(){return 'KENYA MANAGEMENT HUB\nSMART CALCULATOR REPORT\n'+latestSmartAnswer+'\n'+$('smartQuickAnswer').textContent+'\n'+new Date().toLocaleString();}
 window.printCalculator=()=>printText('Calculator Report',calcReport());
 window.downloadCalculatorPDF=()=>pdfText('kenya-management-hub-calculator-report.pdf',calcReport());
-window.downloadCalculatorExcel=()=>{if(!window.XLSX){alert('Excel library did not load.');return;}const rows=[['Calculation','Result'],['Smart answer',latestSmartAnswer],['Quick calculation',$('smartQuickAnswer').textContent],['Generated',new Date().toLocaleString()]];const ws=XLSX.utils.aoa_to_sheet(rows),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Calculator Report');XLSX.writeFile(wb,'kenya-management-hub-calculations.xlsx');};
+window.downloadCalculatorExcel=()=>{if(!window.XLSX){alert('Excel library did not load.');return;}const rows=[['Calculation','Result'],['School fees', $('feeResult').textContent],['Profit / Loss',$('profitResult').textContent],['Basic calculation',$('basicResult').textContent],['Generated',new Date().toLocaleString()]];const ws=XLSX.utils.aoa_to_sheet(rows),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Calculator Report');XLSX.writeFile(wb,'kenya-management-hub-calculations.xlsx');};
 window.shareCalculator=()=>location.href='https://wa.me/?text='+encodeURIComponent(calcReport());
-
-
-/* Keep navigation Back buttons at the bottom of each screen for a consistent, easy workflow. */
-(function moveBackButtonsToBottom(){
- const selectors = 'button[onclick="showDashboard()"],button[onclick="backToCategory()"],button[onclick="backToAcademics()"]';
- document.querySelectorAll(selectors).forEach(button=>{
-  const screen=button.closest('section[id]');
-  if(!screen || button.closest('.back-footer')) return;
-  let footer=screen.querySelector(':scope > .back-footer');
-  if(!footer){footer=document.createElement('div');footer.className='back-footer';screen.appendChild(footer);}
-  footer.appendChild(button);
-  button.classList.add('back-bottom-button');
-  const action=button.getAttribute('onclick')||'';
-  if(action.includes('showDashboard')) button.textContent='← Back to Main Dashboard';
-  else if(action.includes('backToAcademics')) button.textContent='← Back to Academics';
-  else if(action.includes('backToCategory')) button.textContent='← Back to Sections';
- });
-})();
 
 </script>
 </body>
