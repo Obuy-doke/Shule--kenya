@@ -321,10 +321,25 @@ footer{text-align:center;color:var(--muted);padding:24px}
    <option>Term 1</option><option>Term 2</option>
    <option>Term 3</option><option>Full year</option>
   </select>
-  <label>Total fees for this class (KSh)</label>
-  <input id="feeStructureAmount" type="number" min="0" step="0.01" required>
+  <label>Fee frequency</label>
+  <select id="feeFrequency" required><option value="Termly">Termly</option><option value="Yearly">Yearly</option><option value="Monthly">Monthly</option><option value="One-time">One-time</option></select>
+  <label>Stream (optional; leave blank for whole class)</label><input id="feeStream" placeholder="e.g. East / Blue">
+  <p class="form-help">Enter the charges that apply. Optional charges such as transport or boarding should be left at zero for learners who do not use them. You can add or rename categories in the labels below.</p>
+  <div class="form-grid">
+   <div><label id="feeLabel0" contenteditable="true" title="Tap to rename this fee category">Tuition (KSh)</label><input id="feeCat0" type="number" min="0" step="0.01" value="0"></div>
+   <div><label id="feeLabel1" contenteditable="true" title="Tap to rename this fee category">Transport (KSh)</label><input id="feeCat1" type="number" min="0" step="0.01" value="0"></div>
+   <div><label id="feeLabel2" contenteditable="true" title="Tap to rename this fee category">Meals (KSh)</label><input id="feeCat2" type="number" min="0" step="0.01" value="0"></div>
+   <div><label id="feeLabel3" contenteditable="true" title="Tap to rename this fee category">Medical (KSh)</label><input id="feeCat3" type="number" min="0" step="0.01" value="0"></div>
+   <div><label id="feeLabel4" contenteditable="true" title="Tap to rename this fee category">Boarding (KSh)</label><input id="feeCat4" type="number" min="0" step="0.01" value="0"></div>
+   <div><label id="feeLabel5" contenteditable="true" title="Tap to rename this fee category">Activities (KSh)</label><input id="feeCat5" type="number" min="0" step="0.01" value="0"></div>
+   <div><label id="feeLabel6" contenteditable="true" title="Tap to rename this fee category">Other fees (KSh)</label><input id="feeCat6" type="number" min="0" step="0.01" value="0"></div>
+  </div>
+  <label>Other / custom category name (optional)</label><input id="feeCustomName" placeholder="e.g. Computer studies">
+  <label>Other / custom category amount (KSh)</label><input id="feeCustomAmount" type="number" min="0" step="0.01" value="0">
   <button type="submit">Save class fee structure</button>
  </form>
+ <h3 class="section-title">School-wide fee summary</h3><div id="schoolFeeSummary" class="statgrid"></div>
+ <h3 class="section-title">Class fee summary</h3><p class="small">Select a class to open its learner-by-learner balances.</p><div id="classFeeSummary" class="tablewrap"></div>
  <div id="feeStructureList" class="tablewrap"></div>
 
  <hr>
@@ -343,6 +358,8 @@ footer{text-align:center;color:var(--muted);padding:24px}
    <div class="stat">Balance<strong id="learnerBalance">KSh 0</strong></div>
   </div>
 
+  <div id="learnerFeeBreakdown" class="status">Fee breakdown will appear here.</div>
+  <h3 class="section-title">Learner / Parent Portal fee view</h3><p class="small">This is the official fee account view for the selected learner. The Parent Portal must be restricted by Firebase rules to the guardian linked to this learner.</p><div id="learnerPortalFeeView" class="status"></div>
   <h3 class="section-title">3. Record a payment</h3>
   <form id="paymentForm">
    <label>What was the payment for?</label>
@@ -362,6 +379,7 @@ footer{text-align:center;color:var(--muted);padding:24px}
    <input id="paymentDate" type="date" required>
    <label>Receipt number</label>
    <input id="paymentReceipt" required placeholder="Receipt number">
+   <label>Transaction / reference (optional)</label><input id="paymentReference" placeholder="M-Pesa code / bank reference">
    <label>Payment method</label>
    <select id="paymentMethod" required>
     <option value="">Select method</option>
@@ -1578,12 +1596,12 @@ async function loadFeeStructures(){
   feeStructures=all.filter(x=>x.module==='feeStructures'&&x.category==='schools');
   const table=document.createElement('table');
   const head=document.createElement('tr');
-  ['Class','Year','Term','Total fees','Actions'].forEach(t=>{const th=document.createElement('th');th.textContent=t;head.appendChild(th);});
+  ['Class','Year','Term','Frequency','Stream','Fee breakdown','Total fees','Actions'].forEach(t=>{const th=document.createElement('th');th.textContent=t;head.appendChild(th);});
   const thead=document.createElement('thead');thead.appendChild(head);table.appendChild(thead);
   const body=document.createElement('tbody');
   feeStructures.forEach(f=>{
    const tr=document.createElement('tr');
-   [f.className,f.year,f.term,money(f.amount)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});
+   [f.className,f.year,f.term,f.frequency||'Termly',f.stream||'All streams',Object.entries(f.categories||{}).map(([k,v])=>k+': '+money(v)).join(' | ')||'Legacy total',money(f.amount)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});
    const td=document.createElement('td');
    const del=document.createElement('button');del.className='danger';del.textContent='Remove';
    del.onclick=async()=>{
@@ -1596,6 +1614,7 @@ async function loadFeeStructures(){
   table.appendChild(body);
   $('feeStructureList').replaceChildren(table);
   if(!feeStructures.length)$('feeStructureList').textContent='No class fee structures saved yet.';
+  await renderFeeSummaries();
  }catch(e){$('feeStructureList').textContent='Could not load fee structures: '+friendlyError(e);}
 }
 
@@ -1605,17 +1624,57 @@ $('feeStructureForm').addEventListener('submit',async e=>{
   module:'feeStructures',category:'schools',
   className:$('feeClass').value.trim(),
   year:$('feeYear').value,term:$('feeTerm').value,
-  amount:Number($('feeStructureAmount').value),
+  frequency:$('feeFrequency').value,stream:$('feeStream').value.trim(),
+  categories:{[$('feeLabel0').textContent.replace(/\s*\(KSh\)/i,'').trim()||'Tuition']:Number($('feeCat0').value||0),[$('feeLabel1').textContent.replace(/\s*\(KSh\)/i,'').trim()||'Transport']:Number($('feeCat1').value||0),[$('feeLabel2').textContent.replace(/\s*\(KSh\)/i,'').trim()||'Meals']:Number($('feeCat2').value||0),[$('feeLabel3').textContent.replace(/\s*\(KSh\)/i,'').trim()||'Medical']:Number($('feeCat3').value||0),[$('feeLabel4').textContent.replace(/\s*\(KSh\)/i,'').trim()||'Boarding']:Number($('feeCat4').value||0),[$('feeLabel5').textContent.replace(/\s*\(KSh\)/i,'').trim()||'Activities']:Number($('feeCat5').value||0),[$('feeLabel6').textContent.replace(/\s*\(KSh\)/i,'').trim()||'Other fees']:Number($('feeCat6').value||0),...($('feeCustomName').value.trim()?{[$('feeCustomName').value.trim()]:Number($('feeCustomAmount').value||0)}:{})},
+  amount:[0,1,2,3,4,5,6].reduce((a,i)=>a+Number($('feeCat'+i).value||0),0)+Number($('feeCustomAmount').value||0),
   createdAt:serverTimestamp()
  };
  if(data.amount<0){alert('Enter a valid fee amount.');return;}
  try{
   await addDoc(recordsRef(),data);
-  $('feeStructureForm').reset();$('feeYear').value=new Date().getFullYear();
+  $('feeStructureForm').reset();$('feeYear').value=new Date().getFullYear();[0,1,2,3,4,5,6].forEach(i=>$('feeCat'+i).value='0');$('feeCustomAmount').value='0';
   await loadFeeStructures();
   alert('Class fee structure saved.');
  }catch(err){alert('Could not save fee structure: '+friendlyError(err));}
 });
+
+async function renderFeeSummaries(){
+ const all=await getAllRecords();
+ const students=all.filter(r=>r.module==='students');
+ const payments=all.filter(r=>r.module==='feePayments');
+ const year=String(new Date().getFullYear());
+ const activeStructures=all.filter(r=>r.module==='feeStructures'&&String(r.year)===year&&(r.frequency==='Yearly'||r.frequency==='One-time'||!r.frequency||r.term==='Term 1'));
+ const classes=[...new Set(students.map(s=>(s.values||[])[2]||'Unassigned'))];
+ let expected=0,paid=0,credits=0,cleared=0,owing=0;
+ const classRows=[];
+ for(const cls of classes){
+  const learners=students.filter(s=>((s.values||[])[2]||'Unassigned')===cls);
+  let cExpected=0,cPaid=0,cCleared=0,cOwing=0;
+  for(const st of learners){
+   const sv=st.values||[];const stream=sv[3]||'';
+   const applicable=activeStructures.filter(f=>String(f.className).toLowerCase()===String(cls).toLowerCase()&&(!f.stream||f.stream.toLowerCase()===stream.toLowerCase()));
+   let due=0;
+   applicable.forEach(f=>{const freq=f.frequency||'Termly';if(freq==='Yearly'||freq==='One-time')due+=Number(f.amount||0);else due+=Number(f.amount||0);});
+   const ps=payments.filter(p=>p.studentId===st.id&&String(p.year)===year);
+   const got=ps.reduce((a,p)=>a+Number(p.amount||0),0);
+   cExpected+=due;cPaid+=got;if(due-got<=0)cCleared++;else cOwing++;
+  }
+  expected+=cExpected;paid+=cPaid;cleared+=cCleared;owing+=cOwing;credits+=Math.max(0,cPaid-cExpected);
+  classRows.push({cls,count:learners.length,expected:cExpected,paid:cPaid,balance:cExpected-cPaid,cleared:cCleared,owing:cOwing});
+ }
+ const summary=[['Total fees expected',money(expected)],['Total collected',money(paid)],['Total outstanding',money(expected-paid)],['Learners fully paid',cleared],['Learners with balances',owing],['Credits / overpayments',money(credits)]];
+ $('schoolFeeSummary').innerHTML=summary.map(x=>'<div class="stat">'+x[0]+'<strong>'+x[1]+'</strong></div>').join('');
+ const table=document.createElement('table');const head=document.createElement('tr');['Class','Learners','Expected fees','Collected','Outstanding / credit','Cleared','With balance','Action'].forEach(x=>{const th=document.createElement('th');th.textContent=x;head.appendChild(th);});const thead=document.createElement('thead');thead.appendChild(head);table.appendChild(thead);const body=document.createElement('tbody');
+ classRows.forEach(r=>{const tr=document.createElement('tr');[r.cls,r.count,money(r.expected),money(r.paid),money(r.balance),r.cleared,r.owing].forEach(x=>{const td=document.createElement('td');td.textContent=x;tr.appendChild(td);});const td=document.createElement('td');const b=document.createElement('button');b.textContent='View learners';b.onclick=()=>showClassFeeLearners(r.cls);td.appendChild(b);tr.appendChild(td);body.appendChild(tr);});table.appendChild(body);$('classFeeSummary').replaceChildren(table);
+}
+window.showClassFeeLearners=async className=>{
+ const all=await getAllRecords();const students=all.filter(r=>r.module==='students'&&((r.values||[])[2]||'Unassigned')===className);const year=String(new Date().getFullYear());
+ const structures=all.filter(r=>r.module==='feeStructures'&&String(r.year)===year&&String(r.className).toLowerCase()===className.toLowerCase());
+ const payments=all.filter(r=>r.module==='feePayments'&&String(r.year)===year);
+ const table=document.createElement('table');const head=document.createElement('tr');['Learner','Admission No.','Stream','Total fees','Total paid','Balance'].forEach(x=>{const th=document.createElement('th');th.textContent=x;head.appendChild(th);});const thead=document.createElement('thead');thead.appendChild(head);table.appendChild(thead);const body=document.createElement('tbody');
+ students.forEach(st=>{const v=st.values||[];const due=structures.filter(f=>!f.stream||f.stream.toLowerCase()===(v[3]||'').toLowerCase()).reduce((a,f)=>a+Number(f.amount||0),0);const got=payments.filter(p=>p.studentId===st.id).reduce((a,p)=>a+Number(p.amount||0),0);const tr=document.createElement('tr');[v[0]||'',v[1]||'',v[3]||'',money(due),money(got),money(due-got)].forEach(x=>{const td=document.createElement('td');td.textContent=x;tr.appendChild(td);});body.appendChild(tr);});table.appendChild(body);
+ const wrap=document.createElement('div');wrap.className='panel';const h=document.createElement('h3');h.textContent=className+' — Learner fee balances';wrap.append(h,table);const close=document.createElement('button');close.className='secondary';close.textContent='Close class list';close.onclick=()=>wrap.remove();wrap.appendChild(close);$('classFeeSummary').appendChild(wrap);
+};
 
 $('learnerSearch').addEventListener('input',async()=>{
  const term=$('learnerSearch').value.trim().toLowerCase();
@@ -1655,9 +1714,9 @@ async function refreshLearnerAccount(){
  const all=await getAllRecords();
 
  const structures=all.filter(r=>r.module==='feeStructures'&&
-  String(r.className).toLowerCase()===className.toLowerCase()&&
-  String(r.year)===year&&r.term===term);
- const total=structures.length?Number(structures[structures.length-1].amount):0;
+  String(r.className).toLowerCase()===className.toLowerCase()&&String(r.year)===year&&
+  (r.frequency==='Yearly'||r.frequency==='One-time'||!r.frequency||r.term===term));
+ const total=structures.reduce((sum,f)=>sum+Number(f.amount||Object.values(f.categories||{}).reduce((a,n)=>a+Number(n||0),0)),0);
 
  learnerPayments=all.filter(r=>r.module==='feePayments'&&r.studentId===selectedLearner.id&&
   String(r.year)===year&&r.term===term);
@@ -1665,6 +1724,9 @@ async function refreshLearnerAccount(){
  $('learnerTotal').textContent=money(total);
  $('learnerPaid').textContent=money(paid);
  $('learnerBalance').textContent=money(total-paid);
+ const breakdown=structures.map(f=>Object.entries(f.categories||{}).map(([k,n])=>k+': '+money(n)).join(' | ')||'Legacy total: '+money(f.amount)).join('\n')||'No fee structure assigned for this year and term.';
+ $('learnerFeeBreakdown').textContent='Fee breakdown\n'+breakdown;
+ $('learnerPortalFeeView').textContent='Learner: '+(v[0]||'')+' | Admission: '+(v[1]||'')+' | Total fees: '+money(total)+' | Total paid: '+money(paid)+' | Balance: '+money(total-paid)+'\nPayment history and downloadable statement are available in this learner account.';
  $('paymentPreview').textContent='Current balance: '+money(total-paid);
 
  const table=document.createElement('table');
@@ -1695,7 +1757,7 @@ $('paymentForm').addEventListener('submit',async e=>{
   studentId:selectedLearner.id,studentName:v[0]||'',
   admission:v[1]||'',className:v[2]||'',
   purpose:$('paymentPurpose').value,amount,
-  date:$('paymentDate').value,receipt:$('paymentReceipt').value.trim(),
+  date:$('paymentDate').value,receipt:$('paymentReceipt').value.trim(),reference:$('paymentReference').value.trim(),
   method:$('paymentMethod').value,year,term,
   createdAt:serverTimestamp()
  };
