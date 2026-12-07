@@ -781,8 +781,7 @@ const modules={
  hospitalStaff:{title:'Hospital Staff Management',desc:'Manage other hospital employees and support staff.',fields:['Staff full name','Staff number','Job title','Department','Phone number','Email address','Physical address','Emergency contact name','Emergency contact phone','Employment date','Employment status','Basic salary (KSh)']},
  patients:{title:'Patient Registration & Records',desc:'Basic patient registration fields. Do not use for real patient records until appropriate privacy and security safeguards are implemented.',fields:['Patient full name','Patient number','Date of birth','Gender','Phone number','Email address','Home address','Next of kin name','Next of kin relationship','Next of kin phone','Department / clinic','Registration date','Notes']},
  appointments:{title:'Appointments Management',desc:'Record patient appointments and clinic schedules.',fields:['Patient name','Patient number','Department / clinic','Doctor / clinician','Appointment date','Appointment time','Reason for visit','Appointment status','Contact phone']},
- wards:{title:'Wards & Bed Management',desc:'Keep administrative ward and bed allocation records.',fields:['Ward name'
-                                                                                                     ,'Ward type','Bed number','Patient number','Patient name','Admission date','Discharge date','Bed status','Notes']},
+ wards:{title:'Wards & Bed Management',desc:'Keep administrative ward and bed allocation records.',fields:['Ward name','Ward type','Bed number','Patient number','Patient name','Admission date','Discharge date','Bed status','Notes']},
  hospitalBilling:{title:'Hospital Billing & Payments',desc:'Record invoices, service charges and payments.',fields:['Patient name','Patient number','Invoice number','Service / description','Amount charged (KSh)','Amount paid (KSh)','Balance (KSh)','Payment method','Payment date','Receipt number']},
  airportDetails:{title:'Airport Registration & Details',desc:'Register airport and operator details.',fields:['Airport name','IATA code','ICAO code','Airport operator','County / location','Physical address','Main phone','Email address','Airport manager']},
  airportDepartments:{title:'Airport Departments',desc:'Manage airport operational departments.',fields:['Department name','Department head','Contact phone','Location / terminal','Description']},
@@ -1446,8 +1445,7 @@ window.prepareModuleExcel=()=>{
  const sheet=moduleWorkbook.Sheets[$('moduleExcelSheet').value];
  const matrix=XLSX.utils.sheet_to_json(sheet,{header:1,defval:''});
  const headerIndex=Number($('moduleExcelHeaderRow').value)-1;
- if(!Number.isInteger(headerIndex
-                      )||headerIndex<0||!matrix[headerIndex]){$('moduleExcelMessage').textContent='Enter a valid header row number.';return;}
+ if(!Number.isInteger(headerIndex)||headerIndex<0||!matrix[headerIndex]){$('moduleExcelMessage').textContent='Enter a valid header row number.';return;}
  moduleExcelHeaders=matrix[headerIndex].map((v,i)=>String(v||'Column '+(i+1)).trim());
  moduleExcelRows=matrix.slice(headerIndex+1).filter(row=>row.some(v=>v!==''&&v!==null&&v!==undefined));
  if(!moduleExcelRows.length){$('moduleExcelMessage').textContent='No data rows were found below that header.';return;}
@@ -1579,7 +1577,6 @@ $('globalSearch').addEventListener('input',async()=>{
 document.addEventListener('click',e=>{
  if(!e.target.closest('.searchbox'))$('searchSuggestions').classList.add('hidden');
 });
-
 /* FINANCE AND LEARNER FEE ACCOUNTS */
 window.openFinance=async()=>{
  hideAllViews();$('financeView').classList.remove('hidden');
@@ -2245,3 +2242,4 @@ window.shareCalculator=()=>location.href='https://wa.me/?text='+encodeURICompone
 </script>
 </body>
 </html>
+
