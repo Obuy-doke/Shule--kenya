@@ -3,6 +3,7 @@
 <title>Kenya Management Hub - Improved</title>
 <meta name="theme-color" content="#075b43"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kenya Hub"><link rel="manifest" href="data:application/manifest+json,{&quot;name&quot;:&quot;Kenya Management Hub&quot;,&quot;short_name&quot;:&quot;Kenya Hub&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;start_url&quot;:&quot;.&quot;,&quot;background_color&quot;:&quot;#075b43&quot;,&quot;theme_color&quot;:&quot;#075b43&quot;}">
 <style>
+
 body.dark{background:#121212;color:#eee} body.dark .card,body.dark .glance-card,body.dark .role-bar{background:#1e1e1e!important;color:#eee!important;border-color:#333!important} body.dark input,body.dark select,body.dark textarea{background:#2a2a2a!important;color:#eee!important;border-color:#444!important} body.dark button{background:#2e7d32} body.dark table{background:#1e1e1e;color:#eee} body.dark th{background:#333!important;color:#eee}
 
 :root{--green:#075b43;--green2:#087b45;--bg:#f3f6fa;--ink:#243247;--muted:#64748b;--line:#dbe3ea}
@@ -17,10 +18,10 @@ label{display:block;font-size:13px;font-weight:700;margin-top:8px}.small{font-si
 table{width:100%;border-collapse:collapse;margin-top:10px;background:#fff}th,td{padding:8px;border:1px solid var(--line);font-size:13px;text-align:left}th{background:#edf4f0}.tablewrap{overflow-x:auto}
 .statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.stat{background:#edf4f0;border-radius:9px;padding:12px}.stat strong{display:block;color:var(--green);font-size:19px}
 /* 1. SMALL ICONS - NO DETAILS */
-.icon-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-top:14px}
+.icon-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:14px;visibility:visible!important;opacity:1!important}
 .icon-card{border:2px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;text-align:center;padding:14px 4px 10px;min-height:92px}
 .icon-card:hover{border-color:var(--green2)}.icon-card .ic{font-size:30px;display:block}.icon-card strong{display:block;color:var(--green);font-size:13px;margin-top:6px;line-height:1.2}
-@media(max-width:700px){.icon-grid{grid-template-columns:repeat(4,1fr)}.icon-card{min-height:82px}.icon-card .ic{font-size:26px}}
+@media(max-width:700px){.icon-grid{grid-template-columns:repeat(7,1fr);gap:4px}.icon-card{min-height:68px;padding:6px 2px;font-size:11px;line-height:1.1}.icon-card span{font-size:22px!important}.icon-card .ic{font-size:26px}}
 @media(max-width:420px){.icon-grid{grid-template-columns:repeat(3,1fr)}}
 /* 2. AI CALCULATOR - ALL DEPARTMENTS */
 #aiFab{position:fixed;right:14px;bottom:14px;z-index:999;background:var(--green);color:#fff;border-radius:999px;padding:13px 16px;font-weight:800;box-shadow:0 4px 14px #0003}
@@ -30,12 +31,15 @@ table{width:100%;border-collapse:collapse;margin-top:10px;background:#fff}th,td{
 /* NOTIFICATIONS */
 #notifBar{background:#fff7cc;border:1px solid #e6c200;border-radius:10px;padding:10px;margin:12px 0;display:none}
 .row-table input{padding:8px;margin:0}.totals{font-weight:800;background:#edf4f0}
-.glance{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:12px 0}.glance-card{background:#f1f7f3;border-left:5px solid #087b45;border-radius:10px;padding:10px}.glance-card small{color:#64748b;font-size:12px}.glance-card b{display:block;font-size:20px;color:#075b43;margin-top:2px}.glance-card.red{border-left-color:#b42318;background:#fff1f0}.glance-card.red b{color:#b42318}.pill{display:inline-block;padding:3px 8px;border-radius:999px;font-size:12px;font-weight:700}.pill.green{background:#d1fae5;color:#065f46}.pill.red{background:#fee2e2;color:#991b1b}details.opt{grid-column:1/-1;background:#f7faf8;border:1px dashed #cbd5e1;border-radius:8px;padding:8px}details.opt summary{cursor:pointer;font-weight:700;font-size:13px}.role-bar{background:#fff;border:2px solid #075b43;border-radius:10px;padding:10px;margin:10px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.role-bar b{color:#075b43}.worker-mode .glance,.worker-mode #detailTable,.worker-mode #detailTotals,.worker-mode #dashGlance,.worker-mode #lowStockBox,.worker-mode #globalSearch,.worker-mode #globalResults{display:none!important}.worker-mode .admin-only{display:none!important}.admin-only{}.pill{display:inline-block;padding:3px 8px;border-radius:999px;font-size:12px;font-weight:700}.pill.green{background:#d1fae5;color:#065f46}.pill.red{background:#fee2e2;color:#991b1b}.glance{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:12px 0}.glance-card{background:#f1f7f3;border-left:5px solid #087b45;border-radius:10px;padding:10px}.glance-card small{color:#64748b;font-size:12px}.glance-card b{display:block;font-size:20px;color:#075b43;margin-top:2px}.glance-card.red{border-left-color:#b42318;background:#fff1f0}.glance-card.red b{color:#b42318}details.opt{grid-column:1/-1;background:#f7faf8;border:1px dashed #cbd5e1;border-radius:8px;padding:8px}details.opt summary{cursor:pointer;font-weight:700;font-size:13px}</style></head>
+.glance{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:12px 0}.glance-card{background:#f1f7f3;border-left:5px solid #087b45;border-radius:10px;padding:10px}.glance-card small{color:#64748b;font-size:12px}.glance-card b{display:block;font-size:20px;color:#075b43;margin-top:2px}.glance-card.red{border-left-color:#b42318;background:#fff1f0}.glance-card.red b{color:#b42318}.pill{display:inline-block;padding:3px 8px;border-radius:999px;font-size:12px;font-weight:700}.pill.green{background:#d1fae5;color:#065f46}.pill.red{background:#fee2e2;color:#991b1b}details.opt{grid-column:1/-1;background:#f7faf8;border:1px dashed #cbd5e1;border-radius:8px;padding:8px}details.opt summary{cursor:pointer;font-weight:700;font-size:13px}.role-bar{background:#fff;border:2px solid #075b43;border-radius:10px;padding:10px;margin:10px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.role-bar b{color:#075b43}.worker-mode .glance,.worker-mode #detailTable,.worker-mode #detailTotals,.worker-mode #dashGlance,.worker-mode #lowStockBox,.worker-mode #globalSearch,.worker-mode #globalResults{display:none!important}.worker-mode .admin-only{display:none!important}.admin-only{}.pill{display:inline-block;padding:3px 8px;border-radius:999px;font-size:12px;font-weight:700}.pill.green{background:#d1fae5;color:#065f46}.pill.red{background:#fee2e2;color:#991b1b}.glance{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:12px 0}.glance-card{background:#f1f7f3;border-left:5px solid #087b45;border-radius:10px;padding:10px}.glance-card small{color:#64748b;font-size:12px}.glance-card b{display:block;font-size:20px;color:#075b43;margin-top:2px}.glance-card.red{border-left-color:#b42318;background:#fff1f0}.glance-card.red b{color:#b42318}details.opt{grid-column:1/-1;background:#f7faf8;border:1px dashed #cbd5e1;border-radius:8px;padding:8px}details.opt summary{cursor:pointer;font-weight:700;font-size:13px}</style>
+<style id="coverFix">/* COVER FIX: only header + Who-are-you + 7 icons on cover */ #coverExtras{display:none} #coverExtras.open{display:block} .who-fix{position:relative;z-index:5} .who-fix input,.who-fix select,.who-fix button{pointer-events:auto!important} #aiPanel{pointer-events:auto} body{padding-bottom:20px}
+</style>
+</head>
 <body>
 <header><h1>Kenya Management Hub</h1><p>One platform. Many schools. Better management.</p></header>
 <nav><button onclick="show('dash')">Main Dashboard</button> <button onclick="showHub('school')">Schools</button> <button onclick="showHub('agri')">Agriculture</button> <button onclick="toggleAI()">🧮 AI Calculator</button></nav>
 <main class="container">
-<div id="notifBar"></div><div class="role-bar"><b>👤 Who are you?</b><button id="btnOwner" onclick="setRole('owner')">👑 Owner (You) — Add Institutions</button><button class="secondary" onclick="forgotOwnerPin()">❓ Forgot My Owner PIN?</button><button id="btnAdmin" onclick="setRole('admin')">🔑 Institution Admin — Manage My Institution</button><button class="secondary" onclick="forgotAdminPin()">❓ Admin Forgot PIN? (Owner Resets)</button><button class="secondary" id="btnWorker" onclick="setRole('worker')">🧑‍🌾 Worker — Fill Only</button><span id="roleLabel" class="small"></span></div>
+<div id="notifBar"></div><div class="role-bar" style="background:#075b43;color:white"><b style="color:white">🏠 Main Page — 7 Icons:</b><span class="small" style="color:#d1fae5">Tap any icon below — all 7 are always here.</span></div><div class="role-bar"><b>👤 Who are you?</b><button id="btnOwner" onclick="setRole('owner')">👑 Owner (You) — Add Institutions</button><button class="secondary" onclick="forgotOwnerPin()">❓ Forgot My Owner PIN?</button><button id="btnAdmin" onclick="setRole('admin')">🔑 Institution Admin — Manage My Institution</button><button class="secondary" onclick="forgotAdminPin()">❓ Admin Forgot PIN? (Owner Resets)</button><button class="secondary" id="btnWorker" onclick="setRole('worker')">🧑‍🌾 Worker — Fill Only</button><span id="roleLabel" class="small"></span></div>
 <div class="role-bar" style="background:#fff8e1;border:2px solid #f9a825"><b>🔌 Integrations — Bank API + SMS + Cloud:</b><button onclick="toggleBox('integrationsBox')">⚙️ Open Integrations Settings</button><span class="small" id="integStatus">Not connected yet — tap to connect Bank, SMS, Cloud.</span><div id="integrationsBox" style="display:none;width:100%;background:white;padding:12px;border-radius:8px;margin-top:8px">
 <h4>🏦 1. Real-Time Bank API</h4><p class="small">Bank gives you: API URL + API Key + Account / Paybill. Paste here. Then tap <b>Fetch Bank Payments Now</b> — it pulls new payments and reflects to learners like Import CSV, but live. If bank has no API, use Import Bank Statement CSV (already works).</p><input id="bankApiUrl" placeholder="Bank API URL e.g. https://api.bank.co.ke/transactions"><input id="bankApiKey" placeholder="Bank API Key"><input id="bankAccount" placeholder="Account / Paybill / Till e.g. 123456"><button onclick="saveBankApi()">💾 Save Bank API</button><button onclick="fetchBankApi()">🔄 Fetch Bank Payments Now (Live)</button><span class="small" id="bankApiStatus"></span>
 <h4>📲 2. Auto SMS Gateway — Africa's Talking</h4><p class="small">Get from Africa's Talking: Username + API Key + Sender ID. Then hub can send SMS by itself — e.g. Balance Reminder to parent — without opening your phone SMS.</p><input id="smsUsername" placeholder="Africa's Talking Username e.g. sandbox"><input id="smsApiKey" placeholder="Africa's Talking API Key"><input id="smsSender" placeholder="Sender ID e.g. KENYA-HUB"><button onclick="saveSmsApi()">💾 Save SMS Settings</button><button onclick="sendTestSms()">📩 Send Test SMS to Me</button><span class="small" id="smsApiStatus"></span><p class="small">To send Balance SMS to a parent: Open Learner → tap 💬 SMS. If SMS Gateway is saved, it sends automatically. If not, it opens your phone SMS (old way).</p>
@@ -296,7 +300,7 @@ function openDetail(hub,key,title){currentHub=hub; currentDetailKey=key; documen
 function renderDetailWithPhoto(){}
 function showPhotosInTable(){document.querySelectorAll('#detailTable td').forEach(td=>{let t=td.textContent.trim(); if(t.startsWith('data:image')){td.innerHTML='<img src="'+t+'" style="width:60px;height:60px;object-fit:cover;border-radius:6px">';}});} function renderDetail(){let fields=FIELD_DEFS[currentDetailKey]||[]; let rows=detailRecords[currentDetailKey]||[]; let q=(document.getElementById('detailSearch').value||'').toLowerCase(); let vis=rows.filter(r=>!q||JSON.stringify(r).toLowerCase().includes(q)); let isWorker=currentRole==='worker'; let wn=getWorkerName(); let filteredRows=rows.map((r,idx)=>({r,idx,meta:getMeta(currentDetailKey,idx)})); if(isWorker){filteredRows=filteredRows.filter(o=>{let m=o.meta; if(m.worker&&m.worker.toLowerCase()===wn.toLowerCase()) return true; let wi=fields.findIndex(f=>/Worker \/ Supplier/.test(f)); if(wi>=0&&String(o.r[wi]||'').toLowerCase()===wn.toLowerCase()) return true; return wn==='' ? true : false;});} let vis=filteredRows.map(o=>o.r); let visMeta=filteredRows.map(o=>o.meta); let shown=(isWorker&&(WORKER_FIELDS[currentDetailKey]||[]).length)?WORKER_FIELDS[currentDetailKey]:fields.filter(f=>!isOptional(f)||vis.some(r=>String(r[fields.indexOf(f)]||'').trim()!=='')); let html='<table><thead><tr>'+shown.map(f=>'<th>'+f+'</th>').join('')+'<th>Action</th></tr></thead><tbody>'; filteredRows.forEach(o=>{let r=o.r; let ri=o.idx; let st=o.meta.status||'Approved'; html+='<tr>'+shown.map(f=>'<td>'+(r[fields.indexOf(f)]||'')+'</td>').join('')+'<td>'+(function(){let empt=fields.filter((f,i)=>!String(r[i]||'').trim()).length; return empt>fields.length/2?'<span class="pill amber">🕐 To Fill Later</span><br>':'';})()+(st==='Approved'?'<span class="pill green">✅ Approved</span>':st==='Pending Approval'?'<span class="pill amber">⏳ Pending Approval</span>':'<span class="pill red">⚠️ Needs Fix</span>')+'</td>'+'<td><button onclick="editDetailRow('+ri+')">Edit</button> <button class="danger" onclick="detailRecords[\''+currentDetailKey+'\'].splice('+ri+',1);saveDetail();renderDetail()">Delete</button> '+((currentDetailKey==='school-fees'||currentDetailKey==='hospital-billing')?'<button class="secondary" onclick="sendWhatsApp(\''+currentDetailKey+'\','+ri+')">📩 WhatsApp</button> <button class="secondary" onclick="sendSMS(\''+currentDetailKey+'\','+ri+')">💬 SMS</button> <button class="secondary" onclick="printReceipt(\''+currentDetailKey+'\','+ri+')">🧾 Receipt</button>':'')+' '+(currentDetailKey==='school-leaveout'?'<button class="secondary" onclick="printLeaveOut(\''+currentDetailKey+'\','+ri+')">🖨️ Print Leave-Out Sheet</button>':'')+' '+(currentDetailKey==='school-online'?'<button onclick="openMaterial(\''+currentDetailKey+'\','+ri+')">📖 Open Material</button>':'')+' '+(currentDetailKey==='school-bank-payments'?'<button onclick="reflectBankRow('+ri+')">🏦 Reflect to Learner</button>':'')+' '+(currentDetailKey==='school-registers'?'<button class="secondary" onclick="printRegister(\''+currentDetailKey+'\','+ri+')">🖨️ Print Register</button>':'')+' '+(currentRole==='admin'&&st!=='Approved'?'<button onclick="approveRow(\''+currentDetailKey+'\','+ri+')">Approve</button> <button class="secondary" onclick="rejectRow(\''+currentDetailKey+'\','+ri+')">Send Back</button>':'')+'</td></tr>';}); html+='</tbody></table>'; if(!vis.length) html='<p class="small">No rows yet. Fill only fields with * and tap + Add Row. Notes are optional.</p>'; document.getElementById('detailTable').innerHTML=html; let balIdx=fields.findIndex(f=>f.startsWith('Balance')); let balTot=balIdx>=0?vis.reduce((a,r)=>a+(parseFloat(String(r[balIdx]).replace(/[^0-9.-]/g,''))||0),0):0; let paidIdx=fields.findIndex(f=>f.includes('Paid')); let paidTot=paidIdx>=0?vis.reduce((a,r)=>a+(parseFloat(String(r[paidIdx]).replace(/[^0-9.-]/g,''))||0),0):0; let fully=balIdx>=0?vis.filter(r=>(parseFloat(String(r[balIdx]).replace(/[^0-9.-]/g,''))||0)<=0).length:0; let owing=balIdx>=0?vis.filter(r=>(parseFloat(String(r[balIdx]).replace(/[^0-9.-]/g,''))||0)>0).length:0; document.getElementById('detailGlance').innerHTML='<div class="glance-card"><small>Total Rows</small><b>'+vis.length+'</b></div>'+(balIdx>=0?'<div class="glance-card '+(balTot>0?'red':'')+'"><small>Total Balance Owed</small><b>KSh '+balTot.toLocaleString('en-KE')+'</b></div><div class="glance-card"><small>✅ Fully Paid</small><b>'+fully+'</b></div><div class="glance-card red"><small>⚠️ Still Owing</small><b>'+owing+'</b></div>':'')+(paidIdx>=0?'<div class="glance-card"><small>Total Paid</small><b>KSh '+paidTot.toLocaleString('en-KE')+'</b></div>':''); let tot=''; fields.forEach((f,i)=>{if(/KSh|Income|Expense|Total|Balance|Paid|Charged|Cost|Salary|Price|Sale/.test(f)){let s=vis.reduce((a,r)=>a+(parseFloat(String(r[i]).replace(/[^0-9.-]/g,''))||0),0); if(s) tot+=f+': KSh '+s.toLocaleString('en-KE')+' | ';}}); document.getElementById('detailTotals').innerHTML=tot||''; setTimeout(()=>{let tbl=document.querySelector('#detailTable table'); if(!tbl||balIdx<0) return; let sbi=shown.findIndex(f=>f.startsWith('Balance')); [...tbl.querySelectorAll('tbody tr')].forEach(tr=>{let td=tr.children[sbi]; if(!td) return; let v=parseFloat(String(td.textContent).replace(/[^0-9.-]/g,''))||0; td.innerHTML='KSh '+v.toLocaleString('en-KE')+' '+(v>0?'<span class="pill red">OWES</span>':'<span class="pill green">PAID</span>');});},0); renderDashGlance();}
 function addDetailRow(){let fields=FIELD_DEFS[currentDetailKey]||[]; let visible=window._detailVisibleFields||fields; let vals=fields.map((f,i)=>{let el=document.getElementById('df_'+i); return el?el.value.trim():'';}); let req4=(window._detailVisibleFields||fields).filter(f=>isRequired(f,currentDetailKey)); let missing=req4.filter(f=>!vals[fields.indexOf(f)]); if(missing.length){alert('Fill the 4 compulsory fields (*) first:\n- '+missing.join('\n- ')+'\n\nAll other fields can be left empty and filled later.');return;} let bi=fields.findIndex(f=>f.startsWith('Balance')); if(bi>=0){let ti=fields.findIndex(f=>f.includes('Total Fees')||f.includes('Amount Charged')||f.includes('Total Sale')); let pi=fields.findIndex(f=>f.includes('Total Paid')||f.includes('Amount Paid')); if(ti>=0&&pi>=0) vals[bi]=String((parseFloat(vals[ti])||0)-(parseFloat(vals[pi])||0));} if(!detailRecords[currentDetailKey]) detailRecords[currentDetailKey]=[]; detailRecords[currentDetailKey].push(vals); let newIdx=detailRecords[currentDetailKey].length-1; setMeta(currentDetailKey,newIdx,{worker:currentRole==='worker'?getWorkerName():(vals[fields.findIndex(f=>/Worker \/ Supplier/.test(f))]||''),status:currentRole==='worker'?'Pending Approval':'Approved'}); saveDetail(); fields.forEach((f,i)=>document.getElementById('df_'+i).value=''); renderDetail(); notify('Saved. Total rows: '+detailRecords[currentDetailKey].length);}
-function saveDetail(){if(pendingPhotoData&&currentDetailKey){let fields=FIELD_DEFS[currentDetailKey]||[]; let pi=fields.findIndex(f=>/Photo/.test(f)); if(pi>=0){let arr=detailRecords[currentDetailKey]||[]; if(arr.length){arr[arr.length-1][pi]=pendingPhotoData; pendingPhotoData=''; let pp=document.getElementById('photoPreview'); if(pp) pp.style.display='none';}}} logAudit('Saved / Edited in '+currentDetailKey); localStorage.setItem('kmh_detail',JSON.stringify(detailRecords)); if(currentInst){let all={}; try{all=JSON.parse(localStorage.getItem('kmh_detail_by_inst')||'{}')}catch(e){all={}} all[currentInst]=detailRecords; localStorage.setItem('kmh_detail_by_inst',JSON.stringify(all));}}
+function saveDetail(){ if(pendingPhotoData&&currentDetailKey){let fields=FIELD_DEFS[currentDetailKey]||[]; let pi=fields.findIndex(f=>/Photo/.test(f)); if(pi>=0){let arr=detailRecords[currentDetailKey]||[]; if(arr.length){arr[arr.length-1][pi]=pendingPhotoData; pendingPhotoData=''; let pp=document.getElementById('photoPreview'); if(pp) pp.style.display='none';}}} logAudit('Saved / Edited in '+currentDetailKey); localStorage.setItem('kmh_detail',JSON.stringify(detailRecords)); if(currentInst){let all={}; try{all=JSON.parse(localStorage.getItem('kmh_detail_by_inst')||'{}')}catch(e){all={}} all[currentInst]=detailRecords; localStorage.setItem('kmh_detail_by_inst',JSON.stringify(all));}}
 function exportDetailCSV(){let fields=FIELD_DEFS[currentDetailKey]||[]; let rows=detailRecords[currentDetailKey]||[]; let csv=[fields,...rows].map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n'); let a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download=currentDetailKey+'.csv'; a.click(); notify('Downloaded Excel / CSV.');}
 function editDetailRow(ri){let fields=FIELD_DEFS[currentDetailKey]||[]; let row=detailRecords[currentDetailKey][ri]; fields.forEach((f,i)=>{let el=document.getElementById('df_'+i); if(el) el.value=row[i]||'';}); detailRecords[currentDetailKey].splice(ri,1); saveDetail(); renderDetail(); notify('Row loaded — fill the empty fields now and Save — fix it and tap + Save — 4 Compulsory + Rest Fill Later.'); window.scrollTo({top:0,behavior:'smooth'});}
 function backupAll(){let all={detail:detailRecords,at:new Date().toISOString()}; let blob=new Blob([JSON.stringify(all,null,2)],{type:'application/json'}); let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='kenya-hub-backup-'+new Date().toISOString().slice(0,10)+'.json'; a.click(); notify('Backup downloaded — keep it safe. It has ALL hubs.');}
@@ -473,7 +477,7 @@ function openDetail(hub,key,title){currentHub=hub; currentDetailKey=key; documen
 function renderDetailWithPhoto(){}
 function showPhotosInTable(){document.querySelectorAll('#detailTable td').forEach(td=>{let t=td.textContent.trim(); if(t.startsWith('data:image')){td.innerHTML='<img src="'+t+'" style="width:60px;height:60px;object-fit:cover;border-radius:6px">';}});} function renderDetail(){let fields=FIELD_DEFS[currentDetailKey]||[]; let rows=detailRecords[currentDetailKey]||[]; let q=(document.getElementById('detailSearch')?document.getElementById('detailSearch').value||'':'').toLowerCase(); let vis=rows.filter(r=>!q||JSON.stringify(r).toLowerCase().includes(q)); let isWorker=currentRole==='worker'; let wn=getWorkerName(); let filteredRows=rows.map((r,idx)=>({r,idx,meta:getMeta(currentDetailKey,idx)})); if(isWorker){filteredRows=filteredRows.filter(o=>{let m=o.meta; if(m.worker&&m.worker.toLowerCase()===wn.toLowerCase()) return true; let wi=fields.findIndex(f=>/Worker \/ Supplier/.test(f)); if(wi>=0&&String(o.r[wi]||'').toLowerCase()===wn.toLowerCase()) return true; return wn==='' ? true : false;});} let vis=filteredRows.map(o=>o.r); let visMeta=filteredRows.map(o=>o.meta); let shown=(isWorker&&(WORKER_FIELDS[currentDetailKey]||[]).length)?WORKER_FIELDS[currentDetailKey]:fields.filter(f=>!isOptional(f)||vis.some(r=>String(r[fields.indexOf(f)]||'').trim()!=='')); let html='<table><thead><tr>'+shown.map(f=>'<th>'+f+'</th>').join('')+'<th>Action</th></tr></thead><tbody>'; filteredRows.forEach(o=>{let r=o.r; let ri=o.idx; let st=o.meta.status||'Approved'; html+='<tr>'+shown.map(f=>'<td>'+(r[fields.indexOf(f)]||'')+'</td>').join('')+'<td>'+(function(){let empt=fields.filter((f,i)=>!String(r[i]||'').trim()).length; return empt>fields.length/2?'<span class="pill amber">🕐 To Fill Later</span><br>':'';})()+(st==='Approved'?'<span class="pill green">✅ Approved</span>':st==='Pending Approval'?'<span class="pill amber">⏳ Pending Approval</span>':'<span class="pill red">⚠️ Needs Fix</span>')+'</td>'+'<td><button onclick="editDetailRow('+ri+')">Edit</button> <button class="danger" onclick="detailRecords[\''+currentDetailKey+'\'].splice('+ri+',1);saveDetail();renderDetail()">Delete</button> '+((currentDetailKey==='school-fees'||currentDetailKey==='hospital-billing')?'<button class="secondary" onclick="sendWhatsApp(\''+currentDetailKey+'\','+ri+')">📩 WhatsApp</button> <button class="secondary" onclick="sendSMS(\''+currentDetailKey+'\','+ri+')">💬 SMS</button> <button class="secondary" onclick="printReceipt(\''+currentDetailKey+'\','+ri+')">🧾 Receipt</button>':'')+' '+(currentDetailKey==='school-leaveout'?'<button class="secondary" onclick="printLeaveOut(\''+currentDetailKey+'\','+ri+')">🖨️ Print Leave-Out Sheet</button>':'')+' '+(currentDetailKey==='school-online'?'<button onclick="openMaterial(\''+currentDetailKey+'\','+ri+')">📖 Open Material</button>':'')+' '+(currentDetailKey==='school-bank-payments'?'<button onclick="reflectBankRow('+ri+')">🏦 Reflect to Learner</button>':'')+' '+(currentDetailKey==='school-registers'?'<button class="secondary" onclick="printRegister(\''+currentDetailKey+'\','+ri+')">🖨️ Print Register</button>':'')+' '+(currentRole==='admin'&&st!=='Approved'?'<button onclick="approveRow(\''+currentDetailKey+'\','+ri+')">Approve</button> <button class="secondary" onclick="rejectRow(\''+currentDetailKey+'\','+ri+')">Send Back</button>':'')+'</td></tr>';}); html+='</tbody></table>'; if(!vis.length) html='<p class="small">No rows yet.</p>'; let dt=document.getElementById('detailTable'); if(dt) dt.innerHTML=html; let balIdx=fields.findIndex(f=>f.startsWith('Balance')); let balTot=balIdx>=0?vis.reduce((a,r)=>a+(parseFloat(String(r[balIdx]).replace(/[^0-9.-]/g,''))||0),0):0; let paidIdx=fields.findIndex(f=>f.includes('Paid')); let paidTot=paidIdx>=0?vis.reduce((a,r)=>a+(parseFloat(String(r[paidIdx]).replace(/[^0-9.-]/g,''))||0),0):0; let fully=balIdx>=0?vis.filter(r=>(parseFloat(String(r[balIdx]).replace(/[^0-9.-]/g,''))||0)<=0).length:0; let owing=balIdx>=0?vis.filter(r=>(parseFloat(String(r[balIdx]).replace(/[^0-9.-]/g,''))||0)>0).length:0; let g=document.getElementById('detailGlance'); if(g) g.innerHTML='<div class="glance-card"><small>Total Rows</small><b>'+vis.length+'</b></div>'+(balIdx>=0?'<div class="glance-card '+(balTot>0?'red':'')+'"><small>Total Balance Owed</small><b>KSh '+balTot.toLocaleString('en-KE')+'</b></div><div class="glance-card"><small>✅ Fully Paid</small><b>'+fully+'</b></div><div class="glance-card red"><small>⚠️ Still Owing</small><b>'+owing+'</b></div>':'')+(paidIdx>=0?'<div class="glance-card"><small>Total Paid</small><b>KSh '+paidTot.toLocaleString('en-KE')+'</b></div>':''); let tot=''; fields.forEach((f,i)=>{if(/KSh|Income|Expense|Total|Balance|Paid|Charged|Cost|Salary|Price|Sale/.test(f)){let s=vis.reduce((a,r)=>a+(parseFloat(String(r[i]).replace(/[^0-9.-]/g,''))||0),0); if(s) tot+=f+': KSh '+s.toLocaleString('en-KE')+' | ';}}); let tt=document.getElementById('detailTotals'); if(tt) tt.innerHTML=tot; renderAdminMoney(); renderDashGlance(); renderReminders(); renderAccounts(); renderFeeStructures();}
 function addDetailRow(){let fields=FIELD_DEFS[currentDetailKey]||[]; let visible=window._detailVisibleFields||fields; let vals=fields.map((f,i)=>{let el=document.getElementById('df_'+i); return el?el.value.trim():'';}); let req4=(window._detailVisibleFields||fields).filter(f=>isRequired(f,currentDetailKey)); let missing=req4.filter(f=>!vals[fields.indexOf(f)]); if(missing.length){alert('Fill the 4 compulsory fields (*) first:\n- '+missing.join('\n- ')+'\n\nAll other fields can be left empty and filled later.');return;} let bi=fields.findIndex(f=>f.startsWith('Balance')); if(bi>=0){let ti=fields.findIndex(f=>f.includes('Total Fees')||f.includes('Amount Charged')||f.includes('Total Sale')); let pi=fields.findIndex(f=>f.includes('Total Paid')||f.includes('Amount Paid')); if(ti>=0&&pi>=0) vals[bi]=String((parseFloat(vals[ti])||0)-(parseFloat(vals[pi])||0));} if(!detailRecords[currentDetailKey]) detailRecords[currentDetailKey]=[]; detailRecords[currentDetailKey].push(vals); let newIdx=detailRecords[currentDetailKey].length-1; setMeta(currentDetailKey,newIdx,{worker:currentRole==='worker'?getWorkerName():(vals[fields.findIndex(f=>/Worker \/ Supplier/.test(f))]||''),status:currentRole==='worker'?'Pending Approval':'Approved'}); saveDetail(); fields.forEach((f,i)=>document.getElementById('df_'+i).value=''); renderDetail(); notify(currentRole==='worker'?'Saved. Thank you — Admin will see it.':'Saved. Total rows: '+detailRecords[currentDetailKey].length);}
-function saveDetail(){if(pendingPhotoData&&currentDetailKey){let fields=FIELD_DEFS[currentDetailKey]||[]; let pi=fields.findIndex(f=>/Photo/.test(f)); if(pi>=0){let arr=detailRecords[currentDetailKey]||[]; if(arr.length){arr[arr.length-1][pi]=pendingPhotoData; pendingPhotoData=''; let pp=document.getElementById('photoPreview'); if(pp) pp.style.display='none';}}} logAudit('Saved / Edited in '+currentDetailKey); localStorage.setItem('kmh_detail',JSON.stringify(detailRecords)); if(currentInst){let all={}; try{all=JSON.parse(localStorage.getItem('kmh_detail_by_inst')||'{}')}catch(e){all={}} all[currentInst]=detailRecords; localStorage.setItem('kmh_detail_by_inst',JSON.stringify(all));}}
+function saveDetail(){ if(pendingPhotoData&&currentDetailKey){let fields=FIELD_DEFS[currentDetailKey]||[]; let pi=fields.findIndex(f=>/Photo/.test(f)); if(pi>=0){let arr=detailRecords[currentDetailKey]||[]; if(arr.length){arr[arr.length-1][pi]=pendingPhotoData; pendingPhotoData=''; let pp=document.getElementById('photoPreview'); if(pp) pp.style.display='none';}}} logAudit('Saved / Edited in '+currentDetailKey); localStorage.setItem('kmh_detail',JSON.stringify(detailRecords)); if(currentInst){let all={}; try{all=JSON.parse(localStorage.getItem('kmh_detail_by_inst')||'{}')}catch(e){all={}} all[currentInst]=detailRecords; localStorage.setItem('kmh_detail_by_inst',JSON.stringify(all));}}
 function exportDetailCSV(){if(currentRole!=='admin'){alert('Only Admin can download.');return;} let fields=FIELD_DEFS[currentDetailKey]||[]; let rows=detailRecords[currentDetailKey]||[]; let csv=[fields,...rows].map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n'); let a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download=currentDetailKey+'.csv'; a.click(); notify('Downloaded Excel / CSV.');}
 function editDetailRow(ri){if(currentRole==='worker'){let m=getMeta(currentDetailKey,ri); let wn=getWorkerName(); if(m.worker&&m.worker.toLowerCase()!==wn.toLowerCase()){alert('You can only edit YOUR own records.');return;}} let fields=FIELD_DEFS[currentDetailKey]||[]; let row=detailRecords[currentDetailKey][ri]; fields.forEach((f,i)=>{let el=document.getElementById('df_'+i); if(el) el.value=row[i]||'';}); let oldMeta=getMeta(currentDetailKey,ri); detailRecords[currentDetailKey].splice(ri,1); detailMeta[currentDetailKey].splice(ri,1); localStorage.setItem('kmh_meta',JSON.stringify(detailMeta)); saveDetail(); renderDetail(); window._pendingEditMeta=oldMeta; notify(currentRole==='worker'?'Your row loaded — fix it and Save. It will go back to Pending for Admin approval.':'Row loaded — fill the empty fields now and Save.');}
 function backupAll(){if(currentRole!=='admin'){alert('Only Admin can backup.');return;} let blob=new Blob([JSON.stringify({detail:detailRecords,at:new Date().toISOString()},null,2)],{type:'application/json'}); let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='kenya-hub-backup-'+new Date().toISOString().slice(0,10)+'.json'; a.click(); notify('Backup downloaded.');}
@@ -519,7 +523,244 @@ function autoCalcFees(){if(currentDetailKey!=='school-fees') return; let form=do
 document.addEventListener('input',function(e){if(e.target.closest('#detailForm')){ if(e.target.dataset && e.target.closest('#detailForm')){ /* mark manual if user edits a fee component */ } autoCalcFees(); } if(e.target.id && e.target.id.startsWith('fs')){let t=+document.getElementById('fsTuition').value||0,tr=+document.getElementById('fsTransport').value||0,m=+document.getElementById('fsMeals').value||0,med=+document.getElementById('fsMedical').value||0,b=+document.getElementById('fsBoarding').value||0,a=+document.getElementById('fsActivities').value||0,o=+document.getElementById('fsOther').value||0; let el=document.getElementById('fsTotal'); if(el) el.value=t+tr+m+med+b+a+o; }});
 document.addEventListener('change',function(e){if(e.target.closest('#detailForm')) autoCalcFees();});
 
-function printLeaveOut(key,idx){let row=(detailRecords[key]||[])[idx]; if(!row) return; let fields=FIELD_DEFS[key]||[]; let w=window.open('','_blank'); w.document.write('<html><head><title>Leave-Out Sheet</title></head><body style="font-family:sans-serif;padding:24px;max-width:600px"><h2>🚪 Leave-Out Sheet — Kenya Management Hub</h2><p>Institution: '+(getInstById(currentInst)?.name||'')+' | Date: '+new Date().toLocaleString()+'</p><hr>'+fields.map((f,i)=>'<p><b>'+f+':</b> '+(row[i]||'')+'</p>').join('')+'<hr><p>Approved By: ________________ &nbsp; Signature: ________________</p><p>Learner Returned? ☐ Yes ☐ No &nbsp; Time Returned: __________</p><button onclick="window.print()">🖨️ Print Leave-Out Sheet</button></body></html>'); w.document.close(); logAudit('Printed Leave-Out for '+row[0]);}
+function printLeaveOut(key,idx){let row=(detailRecords[key]||[])[idx]; if(!row) return; let fields=FIELD_DEFS[key]||[]; let w=window.open('','_blank'); w.document.write('<html><head><title>Leave-Out Sheet</title></head><body style="font-family:sans-serif;padding:24px;max-width:600px"><h2>🚪 Leave-Out Sheet — Kenya Management Hub</h2><p>Institution: '+(getInstById(currentInst)?.name||'')+' | Date: '+new Date().toLocaleString()+'</p><hr>'+fields.map((f,i)=>'<p><b>'+f+':</b> '+(row[i]||'')+'</p>').join('')+'<hr><p>Approved By: ________________ &nbsp; Signature: ________________</p><p>Learner Returned? ☐ Yes ☐ No &nbsp; Time Returned: __________</p><button onclick="window.print()">🖨️ Print Leave-Out Sheet</button>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  try{
+    // Find Who-are-you bar (contains "Who are you")
+    let bars=[...document.querySelectorAll('.role-bar')];
+    let who=bars.find(b=>b.textContent.includes('Who are you'));
+    if(who){ who.classList.add('who-fix'); who.id='whoBar';
+      // Fix Who-are-you buttons: if they have no onclick, wire them
+      who.querySelectorAll('button').forEach(btn=>{
+        if(!btn.getAttribute('onclick')){
+          let t=btn.textContent;
+          if(t.includes('Owner')) btn.setAttribute('onclick',"setRole('owner')");
+          else if(t.includes('Institution Admin')) btn.setAttribute('onclick',"setRole('admin')");
+          else if(t.includes('Worker')) btn.setAttribute('onclick',"setRole('worker')");
+        }
+        btn.style.pointerEvents='auto';
+      });
+      who.querySelectorAll('input,select').forEach(el=>{el.disabled=false; el.style.pointerEvents='auto';});
+    }
+    // Create coverExtras container after whoBar, move all other role-bars + glance + forgotten boxes into it, except Main Dashboard icon grid
+    let extras=document.createElement('div'); extras.id='coverExtras';
+    let main=document.querySelector('main')||document.body;
+    // Collect candidates: all .role-bar except whoBar and main-icons label, plus sections with "At a Glance", "Things you might", "Forgotten", "Home Dashboard", "Admin Portal", "Admin Grid"
+    let toMove=[];
+    document.querySelectorAll('.role-bar, .card, section, div').forEach(el=>{
+      if(el===who) return;
+      let txt=el.textContent||'';
+      if(el.classList && el.classList.contains('role-bar') && !txt.includes('Main Page — 7 Icons')){ toMove.push(el); }
+    });
+    // Also move standalone glance/forgotten cards that are direct children of main
+    // Do it carefully: move role-bars only - they are the clutter in screenshots
+    toMove.forEach(el=>{ extras.appendChild(el); });
+    if(who && who.parentNode) who.parentNode.insertBefore(extras, who.nextSibling);
+    // Add More button after 7 icons / icon-grid
+    let grid=document.querySelector('.icon-grid');
+    let moreBtn=document.createElement('div');
+    moreBtn.innerHTML='<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button onclick="document.getElementById(\'coverExtras\').classList.toggle(\'open\');this.textContent=document.getElementById(\'coverExtras\').classList.contains(\'open\')?\'▲ Hide More — Close\':\'More\';window.scrollTo({top:document.getElementById(\'coverExtras\').offsetTop-80,behavior:\'smooth\'});">More</button><button onclick="show(\'dash\')">🏠 Back to 7 Icons</button></div><p class="small">Cover now shows only: Who are you? + 7 Icons. Everything else is inside <b>More</b> or inside its icon. Tap More to open Parent Portal, Integrations, Admin, Backup, etc.</p>';
+    if(grid && grid.parentNode) grid.parentNode.insertBefore(moreBtn, grid.nextSibling);
+    // Fix all inputs/selects/buttons globally that were disabled by worker-mode CSS
+    document.querySelectorAll('input,select,textarea,button').forEach(el=>{ if(el.disabled && !el.closest('#whoBar')){} });
+    // Ensure setRole exists
+    if(typeof window.setRole!=='function'){ window.setRole=function(r){ localStorage.setItem('kmh_role',r); alert('You are now: '+r+' — now tap an icon below.'); }; }
+  }catch(e){ console.log('coverFix',e); }
+});
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  // 1. Remove anything blocking taps: fixed overlays that cover screen
+  document.querySelectorAll('[style*="position:fixed"]').forEach(el=>{
+    if(el.id!=='aiPanel' && !el.textContent.includes('AI Calculator')){ /* keep AI panel but make it collapsible */ }
+  });
+  // AI Calculator button should not block bottom: make it smaller and movable
+  let aiBtns=[...document.querySelectorAll('button')].filter(b=>b.textContent.includes('AI Calculator'));
+  aiBtns.forEach(b=>{ b.style.position='fixed'; b.style.right='10px'; b.style.bottom='10px'; b.style.zIndex='999'; b.style.pointerEvents='auto'; });
+  // 2. Make ALL buttons clickable: cursor, pointer-events, ensure type=button so they don't submit
+  document.querySelectorAll('button').forEach(b=>{
+    b.style.pointerEvents='auto'; b.style.cursor='pointer'; if(!b.type) b.type='button';
+    b.addEventListener('click',function(e){
+      // If button had no onclick and no handler, show what it should do
+      if(!b.getAttribute('onclick') && !b.dataset.fixed){
+        // Try to infer: if inside a card, open that hub/section
+        let card=b.closest('.card, .glance-card, .icon-card');
+        if(card && card.getAttribute('onclick')){ /* already handled */ }
+      }
+    });
+  });
+  // 3. Enable ALL inputs/selects/textareas that were accidentally disabled
+  document.querySelectorAll('input,select,textarea').forEach(el=>{
+    if(el.disabled && !el.dataset.keepDisabled){ el.disabled=false; }
+    el.style.pointerEvents='auto'; el.style.userSelect='auto';
+  });
+  // 4. Make icon cards, glance cards, hub cards clickable - if they have no onclick, tapping opens its hub
+  document.querySelectorAll('.icon-card, .glance-card, .card').forEach(card=>{
+    if(!card.getAttribute('onclick') && !card.dataset.clickFixed){
+      card.style.cursor='pointer'; card.dataset.clickFixed='1';
+      card.addEventListener('click',function(e){
+        if(e.target.closest('button,input,select,textarea,a')) return; // don't double-handle real controls
+        let txt=(card.textContent||'').toLowerCase();
+        if(txt.includes('school')) showHub('school');
+        else if(txt.includes('agric')) showHub('agri');
+        else if(txt.includes('business')) showHub('business');
+        else if(txt.includes('compan')) showHub('company');
+        else if(txt.includes('hospital')) showHub('hospital');
+        else if(txt.includes('airport')) showHub('airport');
+        else if(txt.includes('port')) showHub('port');
+        else if(txt.includes('learner')||txt.includes('fees')) showHub('school');
+      });
+    }
+  });
+  // 5. Make detail table rows clickable to Edit
+  document.querySelectorAll('table tr').forEach(tr=>{
+    tr.style.cursor='pointer';
+    tr.addEventListener('click',function(e){ if(e.target.closest('button,input,select')) return; let editBtn=tr.querySelector('button'); if(editBtn && editBtn.textContent.toLowerCase().includes('edit')) editBtn.click(); });
+  });
+  // 6. Fix nav buttons: Main Dashboard, Schools, Agriculture must always work
+  document.querySelectorAll('nav button').forEach(b=>{
+    b.style.pointerEvents='auto';
+    if(b.textContent.includes('Main Dashboard') && !b.getAttribute('onclick')) b.setAttribute('onclick',"show('dash')");
+  });
+  // 7. Fix labels: tapping label focuses its input
+  document.querySelectorAll('label').forEach(l=>{ l.style.cursor='pointer'; l.style.pointerEvents='auto'; });
+  // 8. Fix collapsible <details>/<summary> - ensure they open
+  document.querySelectorAll('summary').forEach(s=>{ s.style.pointerEvents='auto'; s.style.cursor='pointer'; });
+  // 9. Ensure no element has pointer-events:none blocking
+  document.querySelectorAll('*').forEach(el=>{ if(getComputedStyle(el).pointerEvents==='none' && el.tagName!=='SCRIPT'){ el.style.pointerEvents='auto'; } });
+});
+function fixClicksAgain(){ document.querySelectorAll('button').forEach(b=>{b.style.pointerEvents='auto';}); document.querySelectorAll('input,select,textarea').forEach(el=>{ if(el.disabled) el.disabled=false; }); }
+setInterval(fixClicksAgain, 2000);
+</script>
+
+<script>
+function cleanDashboardOnly(){
+  // Main page (dash) should show ONLY: title + 7 icons. Hide everything else inside dash.
+  let dash=document.getElementById('dash')||document.querySelector('[id*="dash"]');
+  if(!dash) dash=document.querySelector('main');
+  if(!dash) return;
+  // Keep: Management Dashboard heading + icon-grid. Hide: glance, things-forgotten, backup, search, at-a-glance, etc.
+  dash.querySelectorAll(':scope > *').forEach(el=>{
+    let txt=(el.textContent||'');
+    let isIcons = el.classList && el.classList.contains('icon-grid') || el.querySelector('.icon-grid');
+    let isOwner = txt.includes('Who are you') || txt.includes('Owner (You)') || el.id==='whoBar'; if(isOwner){ el.style.display=''; return; }
+    let isTitle = txt.trim().startsWith('Management Dashboard') && txt.length<200;
+    let isH = el.tagName==='H2' && txt.includes('Management Dashboard');
+    if(isIcons || isH || isTitle){ el.style.display=''; if(el.querySelector('.icon-grid')){ /* keep grid, hide siblings inside */ } }
+    else {
+      // If this block contains icon-grid, keep only grid inside it, hide rest
+      if(el.querySelector && el.querySelector('.icon-grid')){
+        [...el.children].forEach(ch=>{ if(!ch.classList.contains('icon-grid') && !ch.querySelector('.icon-grid')) ch.style.display='none'; });
+      } else {
+        el.style.display='none';
+      }
+    }
+  });
+  // Also hide any At a Glance / Things you forgot / Backup / Search that are siblings of dash but shown on cover
+  document.querySelectorAll('.glance-card, .glance').forEach(el=>{
+    // Keep glance inside hub views (school/agri etc), hide only if inside dash
+    if(dash.contains(el)) el.style.display='none';
+  });
+  // Hide coverExtras on dash - it should only show via More, not auto
+  let extras=document.getElementById('coverExtras'); if(extras) extras.classList.remove('open');
+}
+document.addEventListener('DOMContentLoaded',function(){ setTimeout(cleanDashboardOnly,200); setTimeout(cleanDashboardOnly,800); });
+// Hook show() to re-clean when returning to dash
+let _origShow = window.show;
+if(typeof _origShow==='function'){ window.show=function(v){ let r=_origShow(v); if(v==='dash') setTimeout(cleanDashboardOnly,100); return r; }; }
+else { document.addEventListener('click',function(e){ if(e.target.textContent && e.target.textContent.includes('Main Dashboard')) setTimeout(cleanDashboardOnly,150); }); }
+setInterval(function(){ let dash=document.getElementById('dash'); if(dash && getComputedStyle(dash).display!=='none'){ cleanDashboardOnly(); } },3000);
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+  setTimeout(function(){
+    let who=document.getElementById('whoBar') || [...document.querySelectorAll('.role-bar')].find(b=>b.textContent.includes('Who are you'));
+    let dash=document.getElementById('dash');
+    if(who && dash){
+      who.style.display=''; who.style.order='-1';
+      // Put Who-are-you at very top of main page, before Management Dashboard
+      let main=dash.parentNode||document.querySelector('main');
+      if(who.parentNode!==main) main.insertBefore(who, main.firstChild);
+      else dash.insertBefore(who, dash.firstChild);
+      who.innerHTML='<b>👤 Who are you? Owner where?</b> — ' + who.innerHTML;
+    }
+    // Also add Owner shortcut if whoBar missing
+    if(!who){
+      let bar=document.createElement('div'); bar.id='whoBar'; bar.className='role-bar';
+      bar.innerHTML='<b>👤 Who are you?</b><button onclick="setRole(\'owner\')">👑 Owner (You) — Add Institutions</button><button onclick="setRole(\'admin\')">🔑 Institution Admin — Manage My Institution</button><button onclick="setRole(\'worker\')">👷 Worker — Fill Only</button><span class="small">Pick who you are first, then tap an icon below.</span>';
+      let main=document.querySelector('main')||document.body; main.insertBefore(bar, main.firstChild);
+    }
+  },400);
+});
+</script>
+
+<script>
+function enforceMainPage(){
+  // MAIN PAGE = Owner (whoBar) + 7 icons ONLY. No More, no other bars.
+  let who=document.getElementById('whoBar') || [...document.querySelectorAll('.role-bar')].find(b=>b.textContent.includes('Who are you'));
+  if(who){ who.style.display=''; who.style.order='-1'; }
+  // Hide More button if present
+  document.querySelectorAll('button').forEach(b=>{ if(b.textContent.includes('More —')||b.textContent.includes('More — Parent')) b.style.display='none'; });
+  let extras=document.getElementById('coverExtras'); if(extras) extras.style.display='none';
+  // Clean dashboard: hide everything in dash except title + icon-grid + whoBar
+  let dash=document.getElementById('dash');
+  if(dash){
+    dash.querySelectorAll(':scope > *').forEach(el=>{
+      let txt=el.textContent||'';
+      if(el.id==='whoBar' || txt.includes('Who are you')){ el.style.display=''; return; }
+      if(el.classList.contains('icon-grid') || el.querySelector('.icon-grid')){ el.style.display=''; return; }
+      if(el.tagName==='H2' && txt.includes('Management Dashboard')){ el.style.display=''; return; }
+      el.style.display='none';
+    });
+  }
+}
+function moveToSubIcons(){
+  // PARENT PORTAL -> inside SCHOOLS only
+  let parentBar=[...document.querySelectorAll('.role-bar')].find(b=>b.textContent.includes('Parent Portal'));
+  let schoolHub=document.getElementById('hub-school')||document.querySelector('[data-hub="school"]')||document.getElementById('school');
+  // Find school section by heading
+  if(!schoolHub){ schoolHub=[...document.querySelectorAll('div,section')].find(d=>d.textContent.includes('Schools — Admin Grid')); }
+  if(parentBar && schoolHub && parentBar.parentNode!==schoolHub){
+    // Clone marker: keep original hidden on main, show only when school hub visible
+    parentBar.dataset.inSchools='1';
+    // Move it into school hub (prepend)
+    try{ schoolHub.insertBefore(parentBar, schoolHub.firstChild); }catch(e){}
+    parentBar.style.display='none'; // hidden until Schools opened
+  }
+  // INTEGRATIONS -> inside SCHOOLS Admin as well (as Settings), hidden until Schools opened
+  let integBar=[...document.querySelectorAll('.role-bar')].find(b=>b.textContent.includes('Integrations — Bank'));
+  if(integBar && schoolHub && integBar.parentNode!==schoolHub){ try{ schoolHub.appendChild(integBar); }catch(e){} integBar.style.display='none'; integBar.dataset.inSchools='1'; }
+  // APPEARANCE / LANGUAGE / INSTITUTION / WORKER / ADMIN -> inside SCHOOLS too for now, hidden until Schools opened, OR inside their hub
+  // Institution -> stays with Owner: show Institution picker only when Owner tapped, inside whoBar area
+}
+document.addEventListener('DOMContentLoaded',function(){
+  setTimeout(function(){ moveToSubIcons(); enforceMainPage(); },300);
+  setTimeout(function(){ moveToSubIcons(); enforceMainPage(); },900);
+});
+// When user opens Schools, show Parent Portal + Integrations inside Schools
+let _origShowHub = window.showHub;
+if(typeof _origShowHub==='function'){
+  window.showHub=function(hub){
+    let r=_origShowHub(hub);
+    setTimeout(function(){
+      document.querySelectorAll('.role-bar').forEach(b=>{
+        if(b.dataset.inSchools==='1'){ b.style.display=(hub==='school'?'':'none'); }
+      });
+      if(hub==='school'){ enforceMainPage(); }
+    },150);
+    return r;
+  };
+}
+// When returning to Main Dashboard, hide sub-icon bars again, show only Owner + 7 icons
+let _origShow2 = window.show;
+if(typeof _origShow2==='function'){
+  window.show=function(v){ let r=_origShow2(v); if(v==='dash'){ setTimeout(function(){ document.querySelectorAll('.role-bar').forEach(b=>{ if(b.dataset.inSchools==='1') b.style.display='none'; }); enforceMainPage(); },150); } return r; };
+}
+</script>
+</body></html>'); w.document.close(); logAudit('Printed Leave-Out for '+row[0]);}
 function printRegister(key,idx){let row=(detailRecords[key]||[])[idx]; if(!row) return; let fields=FIELD_DEFS[key]||[]; let w=window.open('','_blank'); w.document.write('<html><head><title>Register</title></head><body style="font-family:sans-serif;padding:24px"><h2>📒 Class Register</h2><p>Institution: '+(getInstById(currentInst)?.name||'')+'</p><hr>'+fields.map((f,i)=>'<p><b>'+f+':</b> '+(row[i]||'')+'</p>').join('')+'<hr><p>Teacher Signature: ________________</p><button onclick="window.print()">🖨️ Print Register</button></body></html>'); w.document.close();}
 
 function autoCalcPayroll(){if(currentDetailKey!=='school-payroll') return; let form=document.getElementById('detailForm'); if(!form) return; let inputs=form.querySelectorAll('input,select'); if(inputs.length<6) return; let basic=+inputs[2]?.value||0, allow=+inputs[3]?.value||0, ded=+inputs[4]?.value||0; if(inputs[5]) inputs[5].value=basic+allow-ded;}
@@ -687,6 +928,7 @@ async function syncToCloud(){let url=localStorage.getItem('kmh_fbUrl'); if(!url)
 async function loadFromCloud(){let url=localStorage.getItem('kmh_fbUrl'); if(!url){alert('Paste Firebase Database URL first.');return;} try{let res=await fetch(url.replace(/\/$/,'')+'/kenya-hub.json?auth='+encodeURIComponent(localStorage.getItem('kmh_fbKey')||'')); let data=await res.json(); if(data&&data.detailRecords){detailRecords=data.detailRecords; saveDetail(); renderDetail(); document.getElementById('cloudStatus').textContent='✅ Loaded from Cloud — updated '+data.updated; notify('Cloud Sync: Loaded latest data.');} else {document.getElementById('cloudStatus').textContent='Cloud is empty — Sync to Cloud first.';}}catch(e){document.getElementById('cloudStatus').textContent='⚠️ Could not load from Cloud — check URL / Key.';}}
 // restore saved integration values on load
 document.addEventListener('DOMContentLoaded',function(){let g=id=>document.getElementById(id); if(g('bankApiUrl')) g('bankApiUrl').value=localStorage.getItem('kmh_bankUrl')||''; if(g('bankApiKey')) g('bankApiKey').value=localStorage.getItem('kmh_bankKey')||''; if(g('bankAccount')) g('bankAccount').value=localStorage.getItem('kmh_bankAcct')||''; if(g('smsUsername')) g('smsUsername').value=localStorage.getItem('kmh_smsUser')||''; if(g('smsApiKey')) g('smsApiKey').value=localStorage.getItem('kmh_smsKey')||''; if(g('smsSender')) g('smsSender').value=localStorage.getItem('kmh_smsSender')||''; if(g('firebaseUrl')) g('firebaseUrl').value=localStorage.getItem('kmh_fbUrl')||''; if(g('firebaseKey')) g('firebaseKey').value=localStorage.getItem('kmh_fbKey')||'';});
+try{ if(typeof show==='function') show('dash'); }catch(e){} 
 function logAudit(action){let a=[]; try{a=JSON.parse(localStorage.getItem('kmh_audit')||'[]')}catch(e){a=[]} a.unshift({t:new Date().toLocaleString(),who:currentRole+' '+(localStorage.getItem('kmh_worker')||''),inst:getInstById(currentInst)?.name||'',action:action}); localStorage.setItem('kmh_audit',JSON.stringify(a.slice(0,200)));}
 function exportBackup(){let data={institution:getInstById(currentInst),detail:detailRecords,meta:detailMeta,accounts:getAccounts(),exported:new Date().toLocaleString()}; let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}); let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=(getInstById(currentInst)?.name||'KenyaHub')+'-backup.json'; a.click(); notify('Backup downloaded for '+ (getInstById(currentInst)?.name||'')+'. Keep it safe — use Restore to bring it back on a new phone.'); logAudit('Downloaded Backup');}
 function importBackup(inp){let f=inp.files[0]; if(!f) return; let r=new FileReader(); r.onload=function(){try{let d=JSON.parse(r.result); if(!d.detail) throw new Error('Not a Kenya Hub backup'); detailRecords=d.detail||{}; detailMeta=d.meta||{}; localStorage.setItem('kmh_detail',JSON.stringify(detailRecords)); localStorage.setItem('kmh_meta',JSON.stringify(detailMeta)); if(currentInst){let all={}; try{all=JSON.parse(localStorage.getItem('kmh_detail_by_inst')||'{}')}catch(e){all={}} all[currentInst]=detailRecords; localStorage.setItem('kmh_detail_by_inst',JSON.stringify(all));} renderDetail(); renderDashGlance(); renderAdminMoney(); notify('Backup restored.'); logAudit('Restored Backup');}catch(e){alert('This file is not a Kenya Hub backup.');}}; r.readAsText(f);}
