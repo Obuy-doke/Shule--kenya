@@ -494,17 +494,17 @@ body[data-account-role="superAdmin"] #adminDashboard { display:none !important; 
  <h3 class="section-title">1. Set fees for a class</h3>
  <form id="feeStructureForm">
   <label>Class or grade</label>
-  <input id="feeClass" required placeholder="For example Grade 4 or Form 2">
+  <input id="feeClass" placeholder="For example Grade 4 or Form 2">
   <label>School year</label>
-  <input id="feeYear" type="number" required>
+  <input id="feeYear" type="number">
   <label>Term</label>
-  <select id="feeTerm" required>
+  <select id="feeTerm">
    <option value="">Select term</option>
    <option>Term 1</option><option>Term 2</option>
    <option>Term 3</option><option>Full year</option>
   </select>
   <label>Fee frequency</label>
-  <select id="feeFrequency" required><option value="Termly">Termly</option><option value="Yearly">Yearly</option><option value="Monthly">Monthly</option><option value="One-time">One-time</option></select>
+  <select id="feeFrequency"><option value="Termly">Termly</option><option value="Yearly">Yearly</option><option value="Monthly">Monthly</option><option value="One-time">One-time</option></select>
   <label>Stream (optional; leave blank for whole class)</label><input id="feeStream" placeholder="e.g. East / Blue">
   <p class="form-help">Enter the charges that apply. Optional charges such as transport or boarding should be left at zero for learners who do not use them. You can add or rename categories in the labels below.</p>
   <div class="form-grid">
@@ -545,7 +545,7 @@ body[data-account-role="superAdmin"] #adminDashboard { display:none !important; 
   <h3 class="section-title">3. Record a payment</h3>
   <form id="paymentForm">
    <label>What was the payment for?</label>
-   <select id="paymentPurpose" required>
+   <select id="paymentPurpose">
     <option value="">Select payment purpose</option>
     <option>Tuition fees</option>
     <option>Medical fees</option>
@@ -556,14 +556,14 @@ body[data-account-role="superAdmin"] #adminDashboard { display:none !important; 
     <option>Other charges</option>
    </select>
    <label>Amount paid (KSh)</label>
-   <input id="paymentAmount" type="number" min="0.01" step="0.01" required>
+   <input id="paymentAmount" type="number" min="0.01" step="0.01">
    <label>Payment date</label>
-   <input id="paymentDate" type="date" required>
+   <input id="paymentDate" type="date">
    <label>Receipt number</label>
-   <input id="paymentReceipt" required placeholder="Receipt number">
+   <input id="paymentReceipt" placeholder="Receipt number">
    <label>Transaction / reference (optional)</label><input id="paymentReference" placeholder="M-Pesa code / bank reference">
    <label>Payment method</label>
-   <select id="paymentMethod" required>
+   <select id="paymentMethod">
     <option value="">Select method</option>
     <option>M-Pesa</option><option>Cash</option>
     <option>Bank</option><option>Other</option>
@@ -595,11 +595,11 @@ body[data-account-role="superAdmin"] #adminDashboard { display:none !important; 
 
  <form id="expenseForm">
   <label>Date</label>
-  <input id="expenseDate" type="date" required>
+  <input id="expenseDate" type="date">
   <label>Expense description</label>
-  <input id="expenseDescription" required placeholder="For example rent, electricity, salaries">
+  <input id="expenseDescription" placeholder="For example rent, electricity, salaries">
   <label>Amount (KSh)</label>
-  <input id="expenseAmount" type="number" min="0.01" step="0.01" required>
+  <input id="expenseAmount" type="number" min="0.01" step="0.01">
   <div class="actions">
    <button type="submit" id="expenseSaveButton">Save expense</button>
    <button type="button" class="secondary hidden" id="expenseCancelButton" onclick="cancelExpenseEdit()">Cancel edit</button>
@@ -660,15 +660,15 @@ body[data-account-role="superAdmin"] #adminDashboard { display:none !important; 
  <h3 class="section-title">Record a sale</h3>
  <form id="saleForm">
   <label>Select product</label>
-  <select id="saleProduct" required>
+  <select id="saleProduct">
    <option value="">Select a product</option>
   </select>
   <label>Available quantity</label>
   <input id="saleAvailable" readonly>
   <label>Quantity sold</label>
-  <input id="saleQuantity" type="number" min="1" step="1" required>
+  <input id="saleQuantity" type="number" min="1" step="1">
   <label>Selling price per item (KSh)</label>
-  <input id="salePrice" type="number" min="0.01" step="0.01" required>
+  <input id="salePrice" type="number" min="0.01" step="0.01">
   <label>Customer name</label>
   <input id="saleCustomer" placeholder="Customer name">
   <label>Payment method</label>
@@ -677,7 +677,7 @@ body[data-account-role="superAdmin"] #adminDashboard { display:none !important; 
    <option>Bank</option><option>Credit</option><option>Other</option>
   </select>
   <label>Sale date</label>
-  <input id="saleDate" type="date" required>
+  <input id="saleDate" type="date">
   <label>Receipt number</label>
   <input id="saleReceipt" placeholder="Receipt number">
   <div class="status" id="salePreview">Total sale: KSh 0 | Remaining stock: 0</div>
@@ -790,7 +790,7 @@ body[data-account-role="superAdmin"] #adminDashboard { display:none !important; 
  </div>
 
  <h3>School fees calculator</h3>
- <label>Total fees required (KSh)</label>
+ <label>Total fees (KSh)</label>
  <input id="feeTotal" type="number" min="0">
  <label>Amount paid (KSh)</label>
  <input id="feePaid" type="number" min="0">
@@ -865,7 +865,7 @@ const auth=getAuth(app);
 const db=getFirestore(app);
 const storage=getStorage(app);
 const $=id=>document.getElementById(id);
-// New records are stored under the selected institution, as required by Firestore rules.
+// New records are stored under the selected institution, as by Firestore rules.
 function getInstitutionId(){
  if(currentRole==='superAdmin') return selectedInstitutionId && selectedInstitutionId!=='all' ? selectedInstitutionId : '';
  return currentProfile?.institutionId || currentProfile?.InstitutionId || '';
@@ -1400,7 +1400,7 @@ const hubAdviceNotes={
   'Keep supporting documents and approval records for important company decisions.'
  ],
  hospitals:[
-  'Protect patient confidentiality and give each worker access only to information required for their duties.',
+  'Protect patient confidentiality and give each worker access only to information for their duties.',
   'Verify patient identity before changing patient, appointment, billing or treatment-related records.',
   'Monitor medicine and supply quantities, expiry dates, equipment servicing and safety incidents.',
   'Use approved clinical and emergency procedures; this management system does not replace professional clinical judgement.'
@@ -1561,7 +1561,7 @@ window.openModule=async id=>{
  hideAllViews();
  $('moduleView').classList.remove('hidden');
  $('moduleTitle').textContent=modules[id].title;
- $('moduleDescription').textContent='Enter the details below. All fields are optional.';
+ $('moduleDescription').textContent='All fields are optional. Enter any details you have and save. Assigned view, edit and delete permissions control access to saved records.';
  renderModuleAdvice(id);
  $('formFields').innerHTML='<div id="simpleFormGrid" class="form-grid"></div>';
  $('timetableTools').classList.toggle('hidden',id!=='timetables');
@@ -1596,7 +1596,7 @@ window.openModule=async id=>{
   input.name='f'+i;
   if(id==='academics'&&[4,5,6].includes(i)){input.readOnly=true;input.placeholder='Calculated automatically from subject marks';}
   // Keep forms welcoming: only the first identifying field is compulsory.
-  input.required=(i===0 && id!=='documents');
+  input.required=false;
   wrap.append(label,input);
   $('simpleFormGrid').append(wrap);
  });
@@ -1610,6 +1610,25 @@ window.openModule=async id=>{
   $('addAcademicSubject').onclick=()=>addAcademicSubjectRow();
   addAcademicSubjectRow();
  }
+ if(['kicdBooks','learningNotes','examMaterials','holidayBooks','revisionQuestionBank'].includes(id)){
+  const browse=document.createElement('section');browse.id='learningBrowseFilters';browse.className='panel';browse.style.cssText='margin:12px 0;background:#f5faf7';
+  browse.innerHTML='<h3>Browse available materials</h3><p class="form-help">Choose a subject and grade, or search by book title or topic. Select Open to read an available digital resource. No form is needed to browse.</p><div class="form-grid"><label>Subject / learning area<select id="learningSubjectFilter"><option value="">All subjects</option></select></label><label>Grade / level<select id="learningGradeFilter"><option value="">All grades</option></select></label><label>Search title or topic<input id="learningSearchFilter" type="search" placeholder="Search books, topics or papers"></label></div><div class="actions"><button type="button" class="secondary" id="showLearningEntry">+ Add / upload material (optional)</button></div>';
+  $('formFields').prepend(browse);
+  const subjectIndex=({kicdBooks:1,learningNotes:4,examMaterials:4,holidayBooks:4,revisionQuestionBank:3})[id];
+  const subjectSelect=document.getElementById('learningSubjectFilter'),gradeSelect=document.getElementById('learningGradeFilter'),searchInput=document.getElementById('learningSearchFilter');
+  const gradeIndex=modules[id].fields.findIndex(f=>/grade \/ level/i.test(f));
+  const subjectInput=document.querySelector('[name="f'+subjectIndex+'"]');if(subjectInput)subjectInput.placeholder='Select or enter a subject (optional)';
+  const gradeInput=gradeIndex>=0?document.querySelector('[name="f'+gradeIndex+'"]'):null;if(gradeInput)gradeInput.placeholder='Select or enter a grade (optional)';
+  const entryGrid=$('simpleFormGrid'),entryActions=$('recordForm').querySelector('.actions');
+  entryGrid.classList.add('hidden');if(entryActions)entryActions.classList.add('hidden');
+  $('showLearningEntry').addEventListener('click',()=>{
+   entryGrid.classList.remove('hidden');if(entryActions)entryActions.classList.remove('hidden');
+   $('showLearningEntry').textContent='Material entry form opened';
+   entryGrid.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+  window.learningResourceFilter=()=>renderRecords();
+  subjectSelect.addEventListener('change',window.learningResourceFilter);gradeSelect.addEventListener('change',window.learningResourceFilter);searchInput.addEventListener('input',window.learningResourceFilter);
+ }
  $('recordForm').reset();
  if(id==='academics')updateAcademicMarksSummary();
  $('cancelEditButton').classList.add('hidden');
@@ -1621,7 +1640,7 @@ window.openModule=async id=>{
 function addAcademicSubjectRow(subject='',total='',obtained=''){
  const host=$('academicSubjectRows');if(!host)return;
  const row=document.createElement('div');row.className='subject-entry';
- const make=(label,placeholder,value,type)=>{const wrap=document.createElement('label');wrap.textContent=label;const input=document.createElement('input');input.type=type;input.placeholder=placeholder;input.value=value??'';if(type==='number'){input.min='0';input.step='0.01';}input.required=true;input.addEventListener('input',updateAcademicMarksSummary);wrap.appendChild(input);row.appendChild(wrap);return input;};
+ const make=(label,placeholder,value,type)=>{const wrap=document.createElement('label');wrap.textContent=label;const input=document.createElement('input');input.type=type;input.placeholder=placeholder;input.value=value??'';if(type==='number'){input.min='0';input.step='0.01';}input.required=false;input.addEventListener('input',updateAcademicMarksSummary);wrap.appendChild(input);row.appendChild(wrap);return input;};
  make('Subject','e.g. Mathematics',subject,'text');
  make('Total marks','e.g. 100',total,'number');
  make('Marks obtained','e.g. 78',obtained,'number');
@@ -1663,7 +1682,7 @@ function compressProfilePhoto(file){
 $('recordForm').addEventListener('submit',async e=>{
  e.preventDefault();
  if(!currentUser||!currentModule)return;
- if(currentRole==='employee'&&currentEmployeePermissions?.[currentModule]?.[editingId?'edit':'add']!==true){alert('Your employee account does not have permission to '+(editingId?'edit':'add')+' records in this module.');return;}
+ if(currentRole==='employee'&&editingId&&currentEmployeePermissions?.[currentModule]?.edit!==true){alert('Your employee account does not have permission to edit records in this module.');return;}
  const values=[];
  for(let i=0;i<modules[currentModule].fields.length;i++){
   const field=modules[currentModule].fields[i];
@@ -1682,16 +1701,7 @@ $('recordForm').addEventListener('submit',async e=>{
  }
  if(currentModule==='academics'){
   const summary=updateAcademicMarksSummary();
-  if(!summary.rows.length){alert('Add at least one subject and enter its marks.');return;}
-  if(summary.rows.some(x=>!x.subject||!Number.isFinite(x.total)||!Number.isFinite(x.obtained)||x.total<=0||x.obtained<0||x.obtained>x.total)){alert('Check each subject: enter a subject name, a total greater than zero, and marks obtained between zero and the total.');return;}
   values[3]=JSON.stringify(summary.rows);values[4]=String(summary.total);values[5]=String(summary.obtained);values[6]=summary.percentage.toFixed(2);
- }
- if(currentModule!=='documents'&&values.some((v,i)=>!v&&!/photo|notes|room|venue|term|year/i.test(modules[currentModule].fields[i]))){alert('Please complete all required fields.');return;}
- if(currentModule==='timetables'&&(values[8]||'Lesson')==='Lesson'){
-  const period=Number(values[2]);
-  if(!Number.isInteger(period)||period<1||period>12){alert('Enter a lesson number from 1 to 12.');return;}
-  const clash=currentRows.some((r,i)=>currentDocs[i]!==editingId&&Number(r[2])===period&&r[1]===values[1]&&(r[8]||'Lesson')==='Lesson'&&(r[0]===values[0]||(r[5]===values[5]&&(r[6]||'')===(values[6]||''))));
-  if(clash){alert('Timetable clash: this teacher or this class/stream already has a lesson in that period. Choose another period or review the existing entry.');return;}
  }
  try{
   if(currentRole==='superAdmin' && !getInstitutionId()) throw new Error('Choose one institution from the institution selector before saving.');
@@ -1708,6 +1718,10 @@ $('recordForm').addEventListener('submit',async e=>{
   }
   await logActivity(editingId?'Updated record':'Added record',modules[currentModule].title+' in '+(currentCategory||'platform'));
   $('recordForm').reset();
+  if(['kicdBooks','learningNotes','examMaterials','holidayBooks','revisionQuestionBank'].includes(currentModule)){
+   const grid=$('simpleFormGrid'),actions=$('recordForm').querySelector('.actions');if(grid)grid.classList.add('hidden');if(actions)actions.classList.add('hidden');
+   const addButton=document.getElementById('showLearningEntry');if(addButton)addButton.textContent='+ Add / upload material (optional)';
+  }
   if(currentModule==='academics'){const host=$('academicSubjectRows');if(host){host.innerHTML='';addAcademicSubjectRow();}}
   editingId=null;
   $('cancelEditButton').classList.add('hidden');
@@ -1834,10 +1848,7 @@ function startInlineTimetableEdit(cell,row,index){
   const values=[...row];
   values[0]=teacher.value.trim();values[2]=period.value.trim();values[3]=start.value;values[4]=end.value;
   values[5]=className.value.trim();values[6]=stream.value.trim();values[7]=subject.value.trim();values[9]=room.value.trim();
-  if(!values[0]||!values[5]||!values[7]){alert('Teacher, class and subject are required for a lesson.');return;}
-  const n=Number(values[2]);if(!Number.isInteger(n)||n<1||n>12){alert('Period must be a whole number from 1 to 12.');return;}
-  const clash=currentRows.some((other,i)=>i!==index&&Number(other[2])===n&&other[1]===values[1]&&(other[8]||'Lesson')==='Lesson'&&(other[0]===values[0]||(other[5]===values[5]&&(other[6]||'')===(values[6]||''))));
-  if(clash){alert('Timetable clash: this teacher or class/stream already has a lesson in that period.');return;}
+  if(!values[0]||!values[5]||!values[7]){alert('Teacher, class and subject are for a lesson.');return;}
   save.disabled=true;
   try{
    await updateDoc(recordDoc(docId),{values,updatedAt:serverTimestamp()});
@@ -1890,8 +1901,16 @@ function renderRecords(){
  const term=isStudents?$('filterStudentName').value.trim().toLowerCase():'';
  const classFilter=isStudents?$('filterStudentClass').value:'';
  const streamFilter=isStudents?$('filterStudentStream').value:'';
+ const isLearningResource=['kicdBooks','learningNotes','examMaterials','holidayBooks','revisionQuestionBank'].includes(currentModule);
+ const subjectIndex=({kicdBooks:1,learningNotes:4,examMaterials:4,holidayBooks:4,revisionQuestionBank:3})[currentModule];
+ const gradeIndex=isLearningResource?fields.findIndex(f=>/grade \/ level/i.test(f)):-1;
  const visible=currentRows.map((row,index)=>({row,index})).filter(item=>{
   const r=item.row;
+  if(isLearningResource){
+   const subjectSelect=document.getElementById('learningSubjectFilter'),gradeSelect=document.getElementById('learningGradeFilter');
+   if(subjectSelect&&subjectSelect.value&&(r[subjectIndex]||'')!==subjectSelect.value)return false;
+   if(gradeSelect&&gradeSelect.value&&gradeIndex>=0&&(r[gradeIndex]||'')!==gradeSelect.value)return false;
+  }
   if(isStudents){
    if(classFilter&&(r[2]||'')!==classFilter)return false;
    if(streamFilter&&(r[3]||'')!==streamFilter)return false;
@@ -1899,7 +1918,43 @@ function renderRecords(){
   }
   return true;
  });
+ if(isLearningResource){
+  const subjectSelect=document.getElementById('learningSubjectFilter'),gradeSelect=document.getElementById('learningGradeFilter'),searchInput=document.getElementById('learningSearchFilter');
+  const fillSelect=(select,placeholder,values,preferred)=>{if(!select)return;const old=select.value;select.innerHTML='';const first=document.createElement('option');first.value='';first.textContent=placeholder;select.appendChild(first);[...new Set([...preferred,...values].filter(Boolean))].sort().forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;select.appendChild(o);});select.value=old;};
+  const commonSubjects=['Mathematics','English','Kiswahili','Integrated Science','Agriculture','Social Studies','Religious Education','Creative Arts & Sports','Pre-Technical Studies','Business Studies','Computer Science'];
+  const commonGrades=['PP1','PP2',...Array.from({length:12},(_,i)=>'Grade '+(i+1))];
+  fillSelect(subjectSelect,'All subjects',currentRows.map(r=>(r[subjectIndex]||'').trim()),commonSubjects);
+  if(gradeIndex>=0)fillSelect(gradeSelect,'All grades',currentRows.map(r=>(r[gradeIndex]||'').trim()),commonGrades);
+  const subjectValue=subjectSelect?.value||'',gradeValue=gradeSelect?.value||'',termValue=(searchInput?.value||'').trim().toLowerCase();
+  visible.splice(0,visible.length,...currentRows.map((row,index)=>({row,index})).filter(({row})=>{
+   if(subjectValue&&(row[subjectIndex]||'')!==subjectValue)return false;
+   if(gradeValue&&gradeIndex>=0&&(row[gradeIndex]||'')!==gradeValue)return false;
+   if(termValue&&!row.join(' ').toLowerCase().includes(termValue))return false;
+   return true;
+  }));
+ }
  $('recordCount').textContent=visible.length+' of '+currentRows.length+' record(s)';
+ if(isLearningResource){
+  const host=$('recordsTable');host.innerHTML='';
+  if(!visible.length){host.textContent='No materials are available for this selection yet. An authorised teacher or administrator can add a book, resource or permitted file link.';return;}
+  const cards=document.createElement('div');cards.className='grid';cards.style.cssText='grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px';
+  const urlPattern=/^https?:\/\//i;
+  visible.forEach(({row,index})=>{
+   const card=document.createElement('article');card.className='panel';card.style.cssText='margin:0;padding:14px;background:#fff';
+   const heading=document.createElement('h3');heading.style.margin='0 0 8px';heading.textContent=row[0]||'Untitled learning resource';card.appendChild(heading);
+   const meta=document.createElement('p');meta.className='small';const metaParts=[];if(row[subjectIndex])metaParts.push(row[subjectIndex]);if(gradeIndex>=0&&row[gradeIndex])metaParts.push(row[gradeIndex]);
+   const topicIndex=fields.findIndex(f=>/topic|strand|sub-strand/i.test(f));if(topicIndex>=0&&row[topicIndex])metaParts.push(row[topicIndex]);meta.textContent=metaParts.join(' • ');if(meta.textContent)card.appendChild(meta);
+   const summaryIndex=fields.findIndex(f=>/description|notes text|question text|instructions/i.test(f));if(summaryIndex>=0&&row[summaryIndex]){const summary=document.createElement('p');summary.textContent=String(row[summaryIndex]).slice(0,360);card.appendChild(summary);}
+   const links=document.createElement('div');links.className='actions';let linkCount=0;
+   fields.forEach((field,j)=>{const value=String(row[j]||'').trim();if(!value||!/(file|link|url|secure resource|download)/i.test(field)||!urlPattern.test(value))return;const a=document.createElement('a');a.href=value;a.target='_blank';a.rel='noopener noreferrer';a.textContent=/answer key/i.test(field)?'Open answer key':/marking scheme/i.test(field)?'Open marking scheme':/examiner report/i.test(field)?'Open report':/cover/i.test(field)?'View cover':'Open / read resource';a.className='button-link';a.style.cssText='display:inline-block;padding:9px 12px;border-radius:7px;background:#075b43;color:#fff;text-decoration:none;font-weight:600';links.appendChild(a);linkCount++;});
+   if(!linkCount){const note=document.createElement('p');note.className='small';note.textContent='No digital reading link has been added yet.';card.appendChild(note);}else card.appendChild(links);
+   const actions=document.createElement('div');actions.className='actions';actions.style.marginTop='10px';
+   if(employeeCan('edit')){const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='Edit details';edit.onclick=()=>{ $('simpleFormGrid').classList.remove('hidden');const formActions=$('recordForm').querySelector('.actions');if(formActions)formActions.classList.remove('hidden');editRecord(index);};actions.appendChild(edit);}
+   if(employeeCan('delete')){const del=document.createElement('button');del.type='button';del.className='danger';del.textContent='Remove';del.onclick=()=>deleteRecord(index);actions.appendChild(del);}
+   if(actions.childElementCount)card.appendChild(actions);cards.appendChild(card);
+  });
+  host.appendChild(cards);return;
+ }
  if(!visible.length){$('recordsTable').textContent='No matching records found.';return;}
  const table=document.createElement('table'),thead=document.createElement('thead'),head=document.createElement('tr');
  fields.forEach(f=>{const th=document.createElement('th');th.textContent=f;head.appendChild(th);});
@@ -1918,6 +1973,8 @@ function renderRecords(){
     td.appendChild(img);
    }else if(currentModule==='academics'&&j===3){
     try{const subjects=JSON.parse(row[j]||'[]');td.textContent=Array.isArray(subjects)?subjects.map(x=>x.subject+': '+x.obtained+'/'+x.total).join(' | '):(row[j]||'');}catch(e){td.textContent=row[j]||'';}
+   }else if(isLearningResource&&row[j]&&/^https?:\/\//i.test(String(row[j]).trim())){
+    const a=document.createElement('a');a.href=String(row[j]).trim();a.target='_blank';a.rel='noopener noreferrer';a.textContent='Open resource';td.appendChild(a);
    }else td.textContent=row[j]||'';
    tr.appendChild(td);
   });
@@ -1935,6 +1992,9 @@ $('filterStudentName').addEventListener('input',renderRecords);
 
 window.editRecord=index=>{
  if(!employeeCan('edit')){alert('Your employee account does not have edit permission for this module.');return;}
+ if(['kicdBooks','learningNotes','examMaterials','holidayBooks','revisionQuestionBank'].includes(currentModule)){
+  const grid=$('simpleFormGrid'),actions=$('recordForm').querySelector('.actions');if(grid)grid.classList.remove('hidden');if(actions)actions.classList.remove('hidden');
+ }
  const row=currentRows[index];
  if(currentModule==='academics'){
   modules[currentModule].fields.forEach((f,i)=>{if(i===3)return;const input=$('formFields').querySelector('[name="f'+i+'"]');if(input)input.value=row[i]||'';});
@@ -3162,7 +3222,7 @@ function agriFarmName(id){return agriFarmOptions.find(f=>f.id===id)?.values?.['F
 async function agriSaveRecord(e){
  e.preventDefault();if(!currentUser||!agriCurrentModule)return;if(['archive','audit'].includes(agriCurrentModule)){agriSetMessage('This is a protected history view. Use the recovery controls instead of adding records here.');return;}
  const permissionModule='agri_'+agriCurrentModule;
- if(currentRole==='employee'&&currentEmployeePermissions?.[permissionModule]?.[agriEditingId?'edit':'add']!==true){agriSetMessage('Your employee account does not have permission to '+(agriEditingId?'edit':'add')+' records in this farm workspace.');return;}
+ if(currentRole==='employee'&&agriEditingId&&currentEmployeePermissions?.[permissionModule]?.edit!==true){agriSetMessage('Your employee account does not have permission to edit records in this farm workspace.');return;}
  const meta=agriModules[agriCurrentModule];
  const values={};meta.fields.forEach(field=>{const input=document.querySelector('#agriForm [data-field="'+CSS.escape(field)+'"]');if(!input)return;if(!input.dataset.agriPhoto)values[field]=input.value.trim();});
  agriCalculate('agri_'+agriCurrentModule,values);
@@ -3202,7 +3262,6 @@ window.agriSearchRecords=()=>agriRenderTable();
 window.agriExportExcel=()=>{if(!window.XLSX){alert('Excel library is unavailable.');return;}const meta=agriModules[agriCurrentModule],fields=meta.fields;const data=[fields.map(f=>agriExcelColumnLabel(meta,f)),...agriCurrentRows.map(r=>fields.map(f=>r.values?.[f]??''))];const ws=XLSX.utils.aoa_to_sheet(data);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,agriCurrentModule.slice(0,31));XLSX.writeFile(wb,'farm-management-'+agriCurrentModule+'.xlsx');};
 window.agriDownloadTemplate=()=>{if(!window.XLSX){alert('Excel library is unavailable.');return;}const meta=agriModules[agriCurrentModule];const ws=XLSX.utils.aoa_to_sheet([meta.fields.map(f=>agriExcelColumnLabel(meta,f))]);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Template');XLSX.writeFile(wb,'farm-management-'+agriCurrentModule+'-template.xlsx');};
 window.agriImportExcel=async()=>{
- if(currentRole==='employee'&&currentEmployeePermissions?.['agri_'+agriCurrentModule]?.add!==true){agriSetMessage('Your employee account does not have permission to import records into this farm workspace.');return;}
  const file=document.getElementById('agriExcelFile').files[0];if(!file){alert('Choose an Excel file first.');return;}if(!window.XLSX){alert('Excel library is unavailable.');return;}
  // Farm association is optional during Excel import.
  try{
