@@ -876,6 +876,8 @@ import{
  serverTimestamp,doc,updateDoc,deleteDoc,writeBatch,setDoc,waitForPendingWrites
 }from'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 import{getStorage,ref as storageRef,uploadBytes,getDownloadURL}from'https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js';
+import{getAI,getGenerativeModel,GoogleAIBackend}from'https://www.gstatic.com/firebasejs/13.4.0/firebase-ai.js';
+import{initializeAppCheck,ReCaptchaEnterpriseProvider}from'https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js';
 
 const firebaseConfig={
  apiKey:'AIzaSyCvrp-nTk120RZPJIFJDVl5xBxVkP60ccA',
@@ -888,6 +890,16 @@ const firebaseConfig={
 };
 
 const app=initializeApp(firebaseConfig);
+// Firebase AI Logic uses Google's managed service identity. No Gemini API key is placed in this public HTML.
+// Configure Firebase AI Logic and App Check in the Firebase Console before using AI generation.
+let kmhAIModel=null,kmhAISetupError='';
+try{
+ const appCheckSiteKey=localStorage.getItem('kmh_firebase_app_check_site_key')||'';
+ if(!appCheckSiteKey)throw new Error('App Check site key is not configured yet.');
+ initializeAppCheck(app,{provider:new ReCaptchaEnterpriseProvider(appCheckSiteKey),isTokenAutoRefreshEnabled:true});
+ const kmhAI=getAI(app,{backend:new GoogleAIBackend()});
+ kmhAIModel=getGenerativeModel(kmhAI,{model:'gemini-3.8-flash'});
+}catch(aiInitError){kmhAISetupError=aiInitError?.message||String(aiInitError);console.info('Firebase AI Logic setup pending:',kmhAISetupError);}
 const auth=getAuth(app);
 let db,offlinePersistenceEnabled=false;
 try{db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentSingleTabManager()})});offlinePersistenceEnabled=true;}
@@ -1939,7 +1951,7 @@ function addKicdCurriculumLibrary(host){
 function addAILearningAssistant(host,moduleId){
  if(!host||document.getElementById('kmhAiLearningPanel'))return;
  const panel=document.createElement('section');panel.id='kmhAiLearningPanel';panel.className='panel';panel.style.cssText='margin:14px 0;padding:16px;background:#f2faf5;border:1px solid #b8ddc7;border-radius:12px';
- panel.innerHTML='<h3 style="margin-top:0;color:#075b43">AI Learning Assistant</h3><p class="form-help">For PP1, PP2 and Grades 1–12 across all learning areas and subjects. Explain topics, prepare notes, generate practice questions with model answers, or solve calculations with working.</p><div class="form-grid"><label>Grade / level<select id="kmhAiGrade"><option value="">Select grade</option><option>PP1</option><option>PP2</option>'+Array.from({length:12},(_,i)=>'<option>Grade '+(i+1)+'</option>').join('')+'</select></label><label>Learning area / subject<input id="kmhAiSubject" placeholder="e.g. Mathematics, English, Agriculture"></label><label>Topic / strand<input id="kmhAiTopic" placeholder="Enter a topic"></label><label>Activity<select id="kmhAiMode"><option value="explain">Explain a topic</option><option value="notes">Generate lesson notes</option><option value="questions">Generate questions and answers</option><option value="marking">Generate marking scheme</option><option value="revision">Create revision exercise</option><option value="calculator">AI calculator — show working</option></select></label><label>Difficulty<select id="kmhAiDifficulty"><option>Easy</option><option selected>Moderate</option><option>Challenging</option></select></label><label>Number of questions<input id="kmhAiCount" type="number" min="1" max="50" value="10"></label></div><label style="display:block;margin-top:10px">Question, calculation or extra instructions<textarea id="kmhAiPrompt" rows="3" placeholder="Type a topic, question or calculation here..."></textarea></label><div class="actions" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"><button type="button" id="kmhAiGenerate" style="background:#087b45;color:white;font-weight:700">Ask AI / Generate</button><button type="button" class="secondary" id="kmhAiCopy">Copy result</button><button type="button" class="secondary" id="kmhAiDownload">Download result</button><button type="button" class="secondary" id="kmhAiPrint">Print result</button></div><div id="kmhAiStatus" class="status" aria-live="polite" style="margin-top:10px">AI learning tools are ready. AI-generated content requires a secure backend connection.</div><pre id="kmhAiOutput" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d8e6dc;border-radius:8px;padding:12px;min-height:54px;margin-top:10px;font:inherit"></pre><p class="small">Security: connect a server-side AI endpoint at <code>/api/learning-assistant</code>. Keep provider API keys on the server, never in this public HTML file. Until connected, the calculator can solve basic arithmetic locally; AI generation will report that the service is not configured.</p>';
+ panel.innerHTML='<h3 style="margin-top:0;color:#075b43">AI Learning Assistant</h3><p class="form-help">For PP1, PP2 and Grades 1–12 across all learning areas and subjects. Explain topics, prepare lesson notes, generate practice questions with answers, marking schemes and revision exercises, or solve calculations with step-by-step working.</p><div class="form-grid"><label>Grade / level<select id="kmhAiGrade"><option value="">Select grade</option><option>PP1</option><option>PP2</option>'+Array.from({length:12},(_,i)=>'<option>Grade '+(i+1)+'</option>').join('')+'</select></label><label>Learning area / subject<input id="kmhAiSubject" placeholder="e.g. Mathematics, English, Agriculture"></label><label>Topic / strand<input id="kmhAiTopic" placeholder="Enter a topic"></label><label>Activity<select id="kmhAiMode"><option value="explain">Explain a topic</option><option value="notes">Generate lesson notes</option><option value="questions">Generate questions and answers</option><option value="marking">Generate marking scheme</option><option value="revision">Create revision exercise</option><option value="calculator">AI calculator — show working</option><option value="pictures">Picture-based lesson</option><option value="diagram">Create a labelled diagram</option><option value="practical">Practical activity / experiment</option><option value="video">Video demonstration guide</option></select></label><label>Difficulty<select id="kmhAiDifficulty"><option>Easy</option><option selected>Moderate</option><option>Challenging</option></select></label><label>Number of questions<input id="kmhAiCount" type="number" min="1" max="50" value="10"></label></div><label style="display:block;margin-top:10px">Question, calculation or extra instructions<textarea id="kmhAiPrompt" rows="3" placeholder="Type a topic, question or calculation here..."></textarea></label><details style="margin-top:12px;padding:12px;background:#fff;border:1px solid #d8e6dc;border-radius:9px"><summary style="font-weight:700;color:#075b43;cursor:pointer">Secure AI connection setup (Firebase App Check)</summary><p class="small">This version uses Firebase AI Logic. You do not enter a Gemini API key here. First enable AI Logic with the Gemini Developer API in your Firebase Console, then configure App Check for your registered web app using reCAPTCHA Enterprise. Paste the public reCAPTCHA Enterprise site key below. Never paste a secret API key here.</p><label style="display:block">reCAPTCHA Enterprise site key<input id="kmhAppCheckSiteKey" type="text" autocomplete="off" placeholder="Paste the public site key" style="width:100%;margin-top:5px"></label><div class="actions" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><button type="button" class="secondary" id="kmhSaveAppCheckKey">Save site key &amp; reload</button><a class="button-link" href="https://firebase.google.com/docs/ai-logic/get-started?platform=web" target="_blank" rel="noopener noreferrer">Firebase AI Logic setup guide</a><a class="button-link" href="https://firebase.google.com/docs/ai-logic/app-check" target="_blank" rel="noopener noreferrer">App Check guide</a></div><div id="kmhAiSetupStatus" class="small" aria-live="polite" style="margin-top:7px"></div></details><div class="actions" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"><button type="button" id="kmhAiGenerate" style="background:#087b45;color:white;font-weight:700">Ask AI / Generate</button><button type="button" class="secondary" id="kmhAiCopy">Copy result</button><button type="button" class="secondary" id="kmhAiDownload">Download result</button><button type="button" class="secondary" id="kmhAiPrint">Print result</button></div><div id="kmhAiStatus" class="status" aria-live="polite" style="margin-top:10px">'+(kmhAIModel?'Firebase AI Logic is initialised. Choose a task to test generation.':'AI connection setup is not complete. Open Secure AI connection setup below.')+'</div><pre id="kmhAiOutput" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d8e6dc;border-radius:8px;padding:12px;min-height:54px;margin-top:10px;font:inherit"></pre><div id="kmhAiVisualTools" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><button type="button" class="secondary" id="kmhAiPictures">Find topic pictures</button><button type="button" class="secondary" id="kmhAiVideos">Find practical videos</button><button type="button" class="secondary" id="kmhAiDiagrams">Find labelled diagrams</button></div><div class="small" style="margin-top:8px;padding:10px;background:#fff;border:1px solid #d8e6dc;border-radius:8px"><strong>Visual and practical learning:</strong> Generate a picture-based explanation, a phone-readable labelled diagram, or a safe practical lesson. Use the buttons to find related photographs and video demonstrations. External resources open separately; check age suitability, accuracy, copyright and safety before classroom use.</div><p class="small">Provider: Firebase AI Logic with the Gemini Developer API. The Gemini API key is managed by Firebase and is not embedded in this website. Availability and free-tier quotas depend on the selected model and Google current limits. Review generated material for curriculum accuracy before use.</p>';
  host.appendChild(panel);
  const $id=id=>panel.querySelector('#'+id);
  const grade=$id('kmhAiGrade'),subject=$id('kmhAiSubject'),topic=$id('kmhAiTopic');
@@ -1947,41 +1959,83 @@ function addAILearningAssistant(host,moduleId){
  const findField=(rx)=>fields.findIndex(f=>rx.test(f));
  const gradeField=findField(/grade|level/i),subjectField=findField(/learning area|subject/i),topicField=findField(/topic|strand|sub-strand/i);
  const copyCurrent=()=>{
-  const inputs=[...document.querySelectorAll('#simpleFormGrid input, #simpleFormGrid select, #simpleFormGrid textarea')];
   if(gradeField>=0){const el=document.querySelector('[name="f'+gradeField+'"]');if(el&&el.value)grade.value=el.value;}
   if(subjectField>=0){const el=document.querySelector('[name="f'+subjectField+'"]');if(el&&el.value)subject.value=el.value;}
   if(topicField>=0){const el=document.querySelector('[name="f'+topicField+'"]');if(el&&el.value)topic.value=el.value;}
   const gradeFilter=document.getElementById('learningGradeFilter'),subjectFilter=document.getElementById('learningSubjectFilter');
   if(!grade.value&&gradeFilter?.value)grade.value=gradeFilter.value;
   if(!subject.value&&subjectFilter?.value)subject.value=subjectFilter.value;
-  if(!grade.value&&moduleId==='academics')grade.value='';
  };
  copyCurrent();
- const output=$id('kmhAiOutput'),status=$id('kmhAiStatus');
+ const output=$id('kmhAiOutput'),status=$id('kmhAiStatus'),setupStatus=$id('kmhAiSetupStatus'),siteKeyInput=$id('kmhAppCheckSiteKey');
+ try{siteKeyInput.value=localStorage.getItem('kmh_firebase_app_check_site_key')||'';}catch(e){}
+ setupStatus.textContent=kmhAIModel?'Firebase AI Logic is initialised in this browser.':'Firebase AI Logic is waiting for setup. '+(kmhAISetupError||'');
+ $id('kmhSaveAppCheckKey').addEventListener('click',()=>{
+  const key=siteKeyInput.value.trim();
+  if(!key){setupStatus.textContent='Enter the public reCAPTCHA Enterprise site key first.';return;}
+  try{localStorage.setItem('kmh_firebase_app_check_site_key',key);setupStatus.textContent='Site key saved on this device. Reloading to initialise App Check…';setTimeout(()=>window.location.reload(),500);}
+  catch(e){setupStatus.textContent='Could not save the site key in this browser. Check browser storage settings.';}
+ });
  function calculate(expression){
   const text=String(expression||'').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').trim();
-  if(!text||!/^[0-9+\-*/().%\s^]+$/.test(text))throw new Error('Enter a calculation using numbers and +, −, ×, ÷, brackets, percentages or powers.');
+  if(!text||!/^[0-9+\-*\/().%\s^]+$/.test(text))throw new Error('Enter a calculation using numbers and +, −, ×, ÷, brackets, percentages or powers.');
   const tokens=text.match(/\d+(?:\.\d+)?|[()+\-*/%^]/g)||[];let pos=0;
-  function primary(){if(tokens[pos]==='+'||tokens[pos]==='-'){const sign=tokens[pos++];const v=primary();return sign==='-'?-v:v;}if(tokens[pos]==='('){pos++;const v=expr();if(tokens[pos++]!==')')throw new Error('Check your brackets.');return v;}const t=tokens[pos++];if(!t||!/^\d/.test(t))throw new Error('Check the calculation.');return Number(t);}
+  function primary(){if(tokens[pos]==='+'||tokens[pos]==='-'){const sign=tokens[pos++];const v=primary();return sign==='-'?-v:v;}if(tokens[pos]==='('){pos++;const v=expr();if(tokens[pos++]!==')')throw new Error('Check your brackets.');return v;}const t=tokens[pos++];if(!t||!/^[0-9]/.test(t))throw new Error('Check the calculation.');return Number(t);}
   function power(){let v=primary();if(tokens[pos]==='^'){pos++;v=Math.pow(v,power());}return v;}
   function term(){let v=power();while(['*','/','%'].includes(tokens[pos])){const op=tokens[pos++],b=power();if((op==='/'||op==='%')&&b===0)throw new Error('Division by zero is not allowed.');v=op==='*'?v*b:op==='/'?v/b:v%b;}return v;}
   function expr(){let v=term();while(tokens[pos]==='+'||tokens[pos]==='-'){const op=tokens[pos++],b=term();v=op==='+'?v+b:v-b;}return v;}
-  const answer=expr();if(pos!==tokens.length||!Number.isFinite(answer))throw new Error('Could not interpret that calculation.');return {answer,steps:'Calculation: '+text+'\nWork through brackets and powers first, then multiplication/division, then addition/subtraction.\nAnswer: '+Number(answer.toPrecision(12))};
+  const answer=expr();if(pos!==tokens.length||!Number.isFinite(answer))throw new Error('Could not interpret that calculation.');return {answer,steps:'Calculation: '+text+'\nOrder of operations: brackets and powers first, multiplication/division next, then addition/subtraction.\nAnswer: '+Number(answer.toPrecision(12))};
  }
+ const visualSearch=(kind)=>{const q=[grade.value,subject.value,topic.value].filter(Boolean).join(' ')||$id('kmhAiPrompt').value.trim()||'Kenya CBC learning';const urls={pictures:'https://www.google.com/search?tbm=isch&q=',videos:'https://www.youtube.com/results?search_query=',diagrams:'https://www.google.com/search?tbm=isch&q='};const suffix=kind==='pictures'?' educational pictures photographs':kind==='videos'?' practical demonstration lesson': ' labelled educational diagram';const w=window.open(urls[kind]+encodeURIComponent(q+suffix),'_blank','noopener');if(!w)status.textContent='Allow pop-ups to open the visual resource search.';};
+ $id('kmhAiPictures').addEventListener('click',()=>visualSearch('pictures'));
+ $id('kmhAiVideos').addEventListener('click',()=>visualSearch('videos'));
+ $id('kmhAiDiagrams').addEventListener('click',()=>visualSearch('diagrams'));
  $id('kmhAiGenerate').addEventListener('click',async()=>{
   copyCurrent();const mode=$id('kmhAiMode').value,prompt=$id('kmhAiPrompt').value.trim();
-  if(mode==='calculator'){
-   try{const result=calculate(prompt);output.textContent=result.steps;status.textContent='Calculator completed. For complex or word-problem explanations, connect the AI service.';}catch(e){status.textContent=e.message;output.textContent='';}return;
-  }
   if(!prompt&&!topic.value){status.textContent='Enter a topic or a question first.';return;}
-  const endpoint=window.KMH_AI_ENDPOINT||'/api/learning-assistant';
-  status.textContent='Connecting to the secure AI learning service…';output.textContent='';$id('kmhAiGenerate').disabled=true;
+  if(!kmhAIModel){status.textContent='Firebase AI Logic is not ready. Open Secure AI connection setup, complete Firebase AI Logic and App Check in the Firebase Console, then save the public site key and reload. No Gemini API key is needed in this page.';return;}
+  const questionCount=Math.max(1,Math.min(50,Number($id('kmhAiCount').value)||10));
+  const activityInstructions={
+   explain:'Explain the selected topic clearly, step by step, with simple examples and a short recap.',
+   notes:'Create well-organised lesson notes with learning objectives, key terms, explanation, examples, learner activities and a short assessment with answers.',
+   questions:'Generate the requested number of practice questions and provide the correct answer and a clear explanation for every question. Vary question styles and avoid duplicates.',
+   marking:'Prepare a clear marking scheme. Show expected answers, allocation of marks and acceptable alternatives. Do not claim it is an official KICD or examination-board marking scheme.',
+   revision:'Create a revision exercise with varied questions, then provide a separate answer key and explanations.',
+   calculator:'Solve the calculation or word problem accurately. Show every working step in order, explain why each operation is used, include units where relevant, and verify the final answer.',
+   pictures:'Prepare a picture-based lesson for this topic. Identify 3–5 specific photographs or illustrations a learner should study; for each, give a clear caption, what to observe, key vocabulary and two questions with answers. Explain how the teacher can use the pictures in class. Do not invent image URLs; the Find topic pictures button opens a related image search.',
+   diagram:'Create a clear, accurate, labelled educational diagram for this topic. Use a neat text/ASCII layout that remains readable on a phone, label every important part, explain each label, and give simple step-by-step drawing instructions. Include a short diagram-reading activity with answers.',
+   practical:'Design a safe, age-appropriate practical activity or experiment for this topic. Include learning objective, materials/equipment, safety precautions, numbered procedure, what learners should observe, a results table they can copy, explanation, conclusion and follow-up questions with answers. Offer a low-cost locally available alternative where possible. Clearly distinguish expected observations from actual results; never pretend the experiment was performed.',
+   video:'Prepare a short video-supported lesson for this topic. Give the learning objective, a suggested 3–5 minute demonstration sequence, key points learners should watch for, pause-and-answer questions with answers, and a follow-up practical activity. Do not invent a video URL; use Find practical videos to search for relevant demonstrations.'
+  };
+  let taskText=prompt||topic.value.trim();
+  if(mode==='calculator'&&/^[0-9+\-*\/().%\s^×÷−]+$/.test(taskText)){
+   try{const local=calculate(taskText);taskText+='\nFor checking, the local arithmetic evaluator gives '+local.answer+'. Verify this independently and show each working step.';}catch(e){}
+  }
+  const userPrompt=[
+   'You are the Kenya Management Hub AI Learning Assistant for Kenyan learners and teachers.',
+   'Curriculum context: Kenya CBC / KICD. Use age-appropriate language for the selected level. Do not invent official curriculum quotations or claim generated material is officially approved.',
+   'Grade / level: '+(grade.value.trim()||'Not specified'),
+   'Learning area / subject: '+(subject.value.trim()||'Not specified'),
+   'Topic / strand: '+(topic.value.trim()||'Not specified'),
+   'Activity: '+mode,
+   'Difficulty: '+$id('kmhAiDifficulty').value,
+   'Number of questions requested (where relevant): '+questionCount,
+   'Task: '+activityInstructions[mode],
+   'Learner / teacher request: '+taskText,
+   'Output requirements: Use clear headings and readable plain text. For questions, include answers and explanations. For mathematics, show each calculation step, not just the final answer. Where relevant, include picture descriptions/captions, labelled diagrams that remain readable on a phone, and practical demonstrations. For practical work, always include materials, safety precautions, numbered procedure, observation guidance, a results table and conclusion. Use affordable materials commonly available in Kenya where suitable. Never invent a real image URL, video URL, experiment result or source citation. If information is missing, state assumptions. Check arithmetic and scientific accuracy before responding.'
+  ].join('\n\n');
+  status.textContent='Connecting securely to Firebase AI Logic and Gemini…';output.textContent='';$id('kmhAiGenerate').disabled=true;
   try{
-   const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({module:moduleId,grade:grade.value.trim(),learningArea:subject.value.trim(),topic:topic.value.trim(),mode,difficulty:$id('kmhAiDifficulty').value,questionCount:Math.max(1,Math.min(50,Number($id('kmhAiCount').value)||10)),prompt, curriculum:'Kenya CBC / KICD',audience:'learner and teacher',outputRequirements:'Use age-appropriate language for the selected grade. For every practice question include the correct model answer and a clear explanation. For mathematics and calculations, show each working step in order and explain why each step is taken. Keep content aligned to the selected learning area and topic.'})});
-   const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||('AI service returned '+response.status));
-   const result=typeof data==='string'?data:(data.result||data.answer||data.content||data.text||JSON.stringify(data,null,2));output.textContent=result;status.textContent='AI response generated. Review it for curriculum accuracy before assigning it.';
-  }catch(e){status.textContent=(e.message==='Failed to fetch'||e.message.includes('404')||e.message.includes('405'))?'AI service is not connected yet. The learning assistant interface is ready, but automatic generation needs the secure backend endpoint /api/learning-assistant.':'AI request failed: '+e.message;}
-  finally{$id('kmhAiGenerate').disabled=false;}
+   const result=await kmhAIModel.generateContent(userPrompt);
+   const answer=result?.response?.text?.()||'';
+   if(!answer.trim())throw new Error('Gemini returned an empty response. Try a shorter or clearer request.');
+   output.textContent=answer;status.textContent='AI response generated successfully. Review it for accuracy and curriculum suitability before use.';
+  }catch(e){
+   const message=String(e?.message||e);
+   if(/app.?check|attestation|403|permission_denied/i.test(message))status.textContent='Firebase blocked the request. Check that AI Logic is enabled and App Check is correctly registered and enforced for this web app. Details: '+message;
+   else if(/429|quota|resource exhausted/i.test(message))status.textContent='Gemini usage limit reached. Wait and try again, or check your Firebase AI Logic usage and model quota. Details: '+message;
+   else status.textContent='AI request failed: '+message;
+  }finally{$id('kmhAiGenerate').disabled=false;}
  });
  $id('kmhAiCopy').addEventListener('click',async()=>{if(!output.textContent.trim()){status.textContent='There is no result to copy yet.';return;}try{await navigator.clipboard.writeText(output.textContent);status.textContent='Result copied.';}catch(e){status.textContent='Select and copy the result manually.';}});
  $id('kmhAiDownload').addEventListener('click',()=>{if(!output.textContent.trim()){status.textContent='There is no result to download yet.';return;}const blob=new Blob([output.textContent],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Kenya-Management-Hub-Learning-Material.txt';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);status.textContent='Learning material downloaded.';});
