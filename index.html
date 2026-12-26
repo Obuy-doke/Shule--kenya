@@ -149,6 +149,14 @@ footer{text-align:center;color:var(--muted);padding:24px}
 #moduleView .actions button,.agri-panel .actions button{min-height:42px}
 #moduleAdvicePanel summary{padding:4px 0}
 #moduleAdvicePanel[open]{padding:12px}
+/* Sector sub-icons show only a compact icon and label. */
+.category-module span,.agri-module-card .module-description,.fm-module-card span,#categoryDescription{display:none!important}
+.category-module{min-height:72px;display:flex;align-items:center}
+.category-module strong{margin:0!important;font-size:14px!important}
+.agri-module-card{justify-content:flex-start}
+.agri-module-card strong{margin:0!important}
+.fm-module-card{gap:6px}
+#categoryView .form-help{display:none}
 </style>
 
 <style id="strict-role-dashboard-visibility">
@@ -157,6 +165,12 @@ body[data-account-role="institutionAdmin"] #superAdminDashboard,
 body[data-account-role="employee"] #superAdminDashboard,
 body[data-account-role="employee"] #adminDashboard,
 body[data-account-role="superAdmin"] #adminDashboard { display:none !important; }
+body[data-account-role="institutionAdmin"] #superAdminMainCard,
+body[data-account-role="employee"] #superAdminMainCard,
+body[data-account-role="user"] #superAdminMainCard,
+body[data-account-role="signedOut"] #superAdminMainCard { display:none !important; }
+.connection-status{font-size:12px;padding:6px 9px;border-radius:8px;background:#e9f5ee;color:#075b43;align-self:center}
+.connection-status.offline{background:#fff2d9;color:#875500}
 </style>
 
 </head>
@@ -170,6 +184,7 @@ body[data-account-role="superAdmin"] #adminDashboard { display:none !important; 
 
 <nav id="mainNav" class="hidden">
  <button onclick="showDashboard()">Main Dashboard</button>
+ <span id="connectionStatus" class="connection-status" aria-live="polite">Checking connection…</span>
  <button onclick="openNotifications()">🔔 Notifications <span id="notificationBadge"></span></button>
  <button onclick="signOutUser()">Sign out</button>
 </nav>
@@ -251,8 +266,8 @@ body[data-account-role="superAdmin"] #adminDashboard { display:none !important; 
   <button class="main-card" onclick="openCategory('trackers')">
    <span class="main-icon">📍</span><strong>Trackers & Asset Tracking</strong>
   </button>
-  <button class="main-card" onclick="openCategory('moneyTransfer')">
-   <span class="main-icon">💸</span><strong>Money Transfer</strong>
+  <button class="main-card hidden" id="superAdminMainCard" type="button" onclick="openRoleDashboard()">
+   <span class="main-icon">🛡️</span><strong>Super Admin</strong>
   </button>
  </div>
 </section>
@@ -301,6 +316,7 @@ body[data-account-role="superAdmin"] #adminDashboard { display:none !important; 
   <button class="module" onclick="superAdminAction('accounts')"><strong>👤 Institution Accounts</strong><span>Manage institution owners and accounts.</span></button>
   <button class="module" onclick="superAdminAction('security')"><strong>🔐 Security & Permissions</strong><span>Review platform roles and access.</span></button>
   <button class="module" onclick="superAdminAction('activity')"><strong>📋 Platform Activity Logs</strong><span>Review platform-wide activity.</span></button>
+  <button class="module" onclick="openRecycleBin()"><strong>♻️ Recycle Bin</strong><span>Restore archived records across institutions.</span></button>
   <button class="module" onclick="superAdminAction('backups')"><strong>💾 Backups & Recovery</strong><span>Manage platform recovery processes.</span></button>
   <button class="module" onclick="superAdminAction('settings')"><strong>⚙️ Platform Settings</strong><span>Manage platform configuration.</span></button>
  </div>
@@ -361,7 +377,15 @@ body[data-account-role="superAdmin"] #adminDashboard { display:none !important; 
  <details class="form-help"><summary><strong>Practical advice (optional)</strong></summary><ul id="sectorAdviceList"></ul></details>
 </section>
 
-<!-- FRESH AGRICULTURE MANAGEMENT -->
+<section id="recycleBinView" class="panel hidden">
+ <div class="topline"><div><h2>♻️ Recycle Bin</h2><p class="small">Recover archived records from all accessible management sectors.</p></div><button type="button" class="secondary" onclick="showDashboard()">Back to dashboard</button></div>
+ <p class="form-help">Archived records remain recoverable until an authorised administrator permanently deletes them. Restoring a record returns it to its original module and institution.</p>
+ <div class="actions"><button type="button" class="secondary" onclick="openRecycleBin()">Refresh</button></div>
+ <div id="recycleBinMessage" class="status" aria-live="polite">Loading archived records...</div>
+ <div id="recycleBinTable" class="tablewrap"></div>
+</section>
+
+<!-- AGRICULTURE-ONLY DASHBOARD -->
 <section id="agricultureView" class="panel hidden">
  <div id="agriDashboardPanel">
   <div class="topline"><div><h2>🌾 Agriculture Management</h2><p class="small">Broader agricultural operations, production, inputs, traceability, safety and sector-wide reporting.</p></div><button class="secondary" onclick="agriBackToHub()">Back to main dashboard</button></div>
@@ -848,8 +872,8 @@ import{
  signInWithEmailAndPassword,signOut,sendPasswordResetEmail
 }from'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import{
- getFirestore,collection,addDoc,getDocs,getDoc,query,where,orderBy,
- serverTimestamp,doc,updateDoc,deleteDoc,writeBatch,setDoc
+ getFirestore,initializeFirestore,persistentLocalCache,persistentSingleTabManager,clearIndexedDbPersistence,terminate,collection,addDoc,getDocs,getDoc,query,where,orderBy,
+ serverTimestamp,doc,updateDoc,deleteDoc,writeBatch,setDoc,waitForPendingWrites
 }from'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 import{getStorage,ref as storageRef,uploadBytes,getDownloadURL}from'https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js';
 
@@ -865,13 +889,15 @@ const firebaseConfig={
 
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
-const db=getFirestore(app);
+let db,offlinePersistenceEnabled=false;
+try{db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentSingleTabManager()})});offlinePersistenceEnabled=true;}
+catch(cacheError){console.warn('Persistent offline cache unavailable; using the standard Firestore cache.',cacheError);db=getFirestore(app);}
 const storage=getStorage(app);
 const $=id=>document.getElementById(id);
 // New records are stored under the selected institution, as by Firestore rules.
 function getInstitutionId(){
  if(currentRole==='superAdmin') return selectedInstitutionId && selectedInstitutionId!=='all' ? selectedInstitutionId : '';
- return currentProfile?.institutionId || currentProfile?.InstitutionId || '';
+ return currentProfile?.institutionId || currentProfile?.InstitutionId || currentProfile?.schoolId || currentProfile?.schoolID || currentProfile?.school || currentProfile?.institution || '';
 }
 const recordsRef=()=>{
  const institutionId=getInstitutionId();
@@ -893,7 +919,7 @@ const categories={
  schools:{
   title:'School Management',
   desc:'School administration, academics, learners and finances.',
-  modules:['schoolDetails','students','teachers','schoolEmployees','attendance','leave','pupilLeaveOut','parentPortal','contacts','finance','expenses','timetables','academics','reportsCertificates','library','kicdBooks','learningNotes','examMaterials','holidayBooks','revisionQuestionBank','transport','inventoryAssets','documents','notifications','branches','managementDashboard','securityBackups','excel','calculators','myActivity']
+  modules:['schoolDetails','students','teachers','schoolEmployees','attendance','leave','pupilLeaveOut','parentPortal','contacts','finance','expenses','timetables','academics','reportsCertificates','library','kicdBooks','kicdLearningAreas','learningNotes','examMaterials','holidayBooks','revisionQuestionBank','transport','inventoryAssets','documents','notifications','branches','managementDashboard','securityBackups','excel','calculators','myActivity']
  },
  businesses:{
   title:'Business Management',
@@ -1005,6 +1031,7 @@ const modules={
  reportsCertificates:{title:'Reports & Certificates',desc:'Keep a register of generated report cards, progress reports, receipts and certificates. Printing and PDF tools are available for saved module records.',fields:['Document type','Learner / staff / organisation name','Admission / staff / reference number','Class / department','Term / reporting period','Academic year','Date generated','Prepared by','Approval status','Notes']},
  library:{title:'Library Management',desc:'Register books, track borrowing, returns, overdue books and borrower history.',fields:['Book title','ISBN / book code','Author','Category / subject','Copies available','Borrower name','Admission / staff number','Date borrowed','Due date','Date returned','Book condition','Fine (KSh)','Status (Available / Borrowed / Overdue)']},
  kicdBooks:{title:'KICD-Approved Books Portal',desc:'Catalogue KICD-approved curriculum books across the full Kenyan CBC pathway: PP1, PP2, Grades 1–6 (Primary), Grades 7–9 (Junior School) and Grades 10–12 (Senior School). Record the approval reference and verify approval against current KICD information before publishing. Add a secure file or resource link for authorised users.',fields:['Book / resource title','Learning area / subject','CBC stage (Pre-primary / Primary / Junior School / Senior School)','Grade / level (PP1 / PP2 / Grade 1–Grade 12)','Curriculum (CBC / other)','Strand / topic','Author(s)','Publisher','Edition / year','ISBN','KICD approval status (Verified approved / Pending verification / Not approved)','KICD approval reference / evidence','Verification date','Verified by','Language','Resource format (Print / PDF / eBook / Audio / Other)','Book cover image link','Digital book file / secure resource link','Physical copies available','Library shelf / location','Access group (Teachers / Learners / Scholars / All authorised users)','Access status (Draft / Published / Archived)','Notes']},
+ kicdLearningAreas:{title:'KICD Learning Areas',desc:'Open official KICD curriculum designs for PP1, PP2 and Grades 1–12. Save learning-area strands, sub-strands, specific learning outcomes, learning experiences, assessment notes, teaching resources and teacher reflections. All fields are optional and records can be saved in stages.',fields:['Resource title','Grade / level (PP1 / PP2 / Grade 1–Grade 12)','Learning area / subject','CBC stage (Pre-primary / Primary / Junior School / Senior School)','Strand','Sub-strand','Topic / content','Specific learning outcome','Learning experience / activity','Assessment criteria / method','Teaching / learning resources','Teacher notes / reflection','Term','Week','Lesson date','KICD curriculum design link','Additional resource link','Attachment / document link','Visibility (Teacher only / Learners / Teachers and learners / Authorised users)','Notes']},
  learningNotes:{title:'Learning Notes & Revision Materials',desc:'Organise notes, summaries, worksheets, revision questions and study resources for every level of the Kenyan CBC pathway: PP1, PP2 and Grades 1–12, covering Pre-primary, Primary, Junior School and Senior School. Organise by grade, learning area, term and topic. Access to uploaded files must be restricted to authorised school users.',fields:['Resource title','Resource type (Class notes / Summary / Worksheet / Revision questions / Marking scheme / Lesson handout / Other)','CBC stage (Pre-primary / Primary / Junior School / Senior School)','Grade / level (PP1 / PP2 / Grade 1–Grade 12)','Learning area / subject','Strand','Sub-strand / topic','Specific learning outcome','Term','Week','Academic year','Teacher / author name','Teacher staff number','Language','Description / instructions','Notes text / content','Attachment file name','Secure file / resource link','Related KICD-approved book / ISBN','Visibility (Teacher only / Learners / Scholars / Teachers and learners / All authorised users)','Publication status (Draft / Submitted for review / Approved / Published / Archived)','Reviewed / approved by','Date uploaded','Last updated','Version','Notes']},
  examMaterials:{title:'Examinations & Assessment Materials',desc:'Manage examination resources for the complete Kenyan CBC pathway from PP1 and PP2 through Grades 1–12, including Primary, Junior School and Senior School. Organise past papers, school exams, mock exams, assessment tasks, question banks, answer keys, marking schemes and examiner reports by grade, subject, term and year. Publish only materials the school is authorised to share.',fields:['Material title','Material type (Past paper / End-term exam / Mid-term exam / Mock exam / Continuous assessment task / Question bank / Practical assessment / Oral assessment / Answer key / Marking scheme / Examiner report / Other)','CBC stage (Pre-primary / Primary / Junior School / Senior School)','Grade / level (PP1 / PP2 / Grade 1–Grade 12)','Learning area / subject','Strand / topic covered','Term','Week / assessment period','Academic year','Exam / assessment name','Exam series / sitting','Paper number / section','Duration','Total marks','Question count','Difficulty / level','Language','Source (School-created / KNEC / Other publisher / Teacher-created / Other)','Examiner / teacher name','Prepared by','Reviewed by','Approval status (Draft / Under review / Approved / Published / Archived)','Answer key available (Yes / No)','Marking scheme available (Yes / No)','Attachment file name','Question paper file / secure resource link','Answer key file / secure resource link','Marking scheme file / secure resource link','Examiner report / feedback link','Copyright / permission status','Access group (Teachers only / Learners / Teachers and learners / Scholars / Authorised users)','Publication date','Last updated','Notes']},
  holidayBooks:{title:'Holiday Books & Learner Work Packs',desc:'Prepare holiday learning booklets and take-home work packs for PP1, PP2 and every grade through Grade 12. Teachers can assign packs to an individual learner, class, stream or grade, set issue and return dates, track completion and provide parent/guardian instructions. Include approved book references and printable or downloadable materials where sharing is permitted.',fields:['Holiday pack title','Pack type (Holiday book / Activity booklet / Homework pack / Reading pack / Project pack / Revision pack / Other)','CBC stage (Pre-primary / Primary / Junior School / Senior School)','Grade / level (PP1 / PP2 / Grade 1–Grade 12)','Learning area / subject','Strand / topic','Term / holiday period','Academic year','Pack description / learner instructions','Activities / tasks included','Number of pages / activities','Related KICD-approved book / ISBN','Prepared by teacher','Reviewed / approved by','Assigned to (Individual learner / Class / Stream / Grade)','Learner name','Admission number','Class / stream','Issue date','Due / return date','Parent / guardian instructions','Printable file / secure download link','Materials issued (Booklet / Printed copy / Digital copy)','Completion status (Not started / In progress / Completed / Submitted / Reviewed)','Date submitted','Teacher feedback','Marks / score','Parent acknowledgement','Publication status (Draft / Approved / Published / Archived)','Copyright / permission status','Notes']},
@@ -1086,21 +1113,25 @@ function friendlyError(e){
  return messages[e.code]||e.message||'An unexpected error occurred.';
 }
 
-async function getAllRecords(){
+async function getAllRecords(includeArchived=false){
  let institutionDocs=[];
  recordRefsById.clear();
  legacyRecordIds.clear();
  if(currentRole==='employee'){
   // Firestore rules do not filter query results. Employees query only modules
   // for which their trusted institution employee document grants view access.
+  const relatedModules={finance:['feeStructures','feePayments'],expenses:['expenses'],sales:['sales','products'],excel:[],calculators:[]};
   const assigned=Object.entries(currentEmployeePermissions||{})
    .filter(([moduleName,actions])=>{
     const regularModule=!!modules[moduleName];
+    const specialModule=['finance','expenses','sales','excel','calculators'].includes(moduleName);
     const agricultureModule=moduleName.startsWith('agri_')&&!!agriModules[moduleName.slice(5)];
-    return (regularModule||agricultureModule)&&actions?.view===true;
+    return (regularModule||specialModule||agricultureModule)&&actions?.view===true;
    })
    .map(([moduleName])=>moduleName);
-  const snaps=await Promise.all(assigned.map(moduleName=>
+  const queryModules=[...new Set(assigned.flatMap(moduleName=>[moduleName,...(relatedModules[moduleName]||[])]))];
+  if(assigned.includes('finance')&&currentEmployeePermissions?.students?.view===true)queryModules.push('students');
+  const snaps=await Promise.all(queryModules.map(moduleName=>
    getDocs(query(recordsRef(),where('module','==',moduleName)))
   ));
   snaps.forEach(snap=>snap.forEach(d=>institutionDocs.push({doc:d,institutionId:getInstitutionId()})));
@@ -1132,7 +1163,17 @@ async function getAllRecords(){
   recordRefsById.set(recordKey,doc(db,'users',currentUser.uid,'records',d.id));
   allRecords.push({id:recordKey,_documentId:d.id,...d.data(),_legacy:true});
  });
- return allRecords;
+ return includeArchived?allRecords:allRecords.filter(record=>record.archived!==true);
+}
+
+async function writeRecordAudit(action,record,extra={}){
+ if(!currentUser)return;
+ const institutionId=record?._institutionId||record?.institutionId||getInstitutionId();
+ const values={Action:action,Module:record?.module||currentModule||'Unknown',RecordReference:record?._documentId||record?.id||'',Category:record?.category||currentCategory||'',Actor:currentUser.email||currentUser.uid,When:new Date().toISOString(),...extra};
+ const permissionModule=['feeStructures','feePayments'].includes(record?.module)?'finance':(record?.module||'');
+ const audit={module:'auditTrail',category:record?.category||currentCategory||'platform',ownerUid:currentUser.uid,createdBy:currentUser.uid,institutionId:institutionId||'legacy',permissionModule,values,createdAt:serverTimestamp()};
+ if(institutionId&&institutionId!=='legacy')await addDoc(collection(db,'institutions',institutionId,'records'),audit);
+ else await addDoc(legacyRecordsRef(),audit);
 }
 
 async function logActivity(action,details){
@@ -1149,26 +1190,46 @@ async function logActivity(action,details){
 }
 
 async function loadTrustedAccount(){
- const profileSnap=await getDoc(doc(db,'users',currentUser.uid));
- currentProfile=profileSnap.exists()?profileSnap.data():null;
  currentEmployeePermissions={};
- if(!currentProfile)return;
- const active=currentProfile.active ?? currentProfile.Active ?? false;
- const role=String(currentProfile.role ?? currentProfile.Role ?? '').trim().toLowerCase();
- if(active!==true)return;
- if(['superadmin','super admin'].includes(role)) { currentRole='superAdmin'; selectedInstitutionId='all'; return; }
- else if(['institutionadmin','institution admin','admin'].includes(role)) currentRole='institutionAdmin';
- else if(role==='employee') currentRole='employee';
- if(currentRole==='institutionAdmin' && !(currentProfile.institutionId || currentProfile.InstitutionId)) currentRole=null;
- if(currentRole==='employee'){
-  const institutionId=currentProfile.institutionId || currentProfile.InstitutionId || '';
-  if(!institutionId)return;
-  const employeeSnap=await getDoc(doc(db,'institutions',institutionId,'employees',currentUser.uid));
-  if(employeeSnap.exists()){
-   const data=employeeSnap.data();
-   if((data.active ?? data.Active)===true){
-    currentEmployeePermissions=data.permissions || data.Permissions || {};
-   }
+ // First-account bootstrap for the platform owner UID supplied for this project.
+ // Firestore rules must still enforce this same UID on privileged reads/writes.
+ const isProjectOwner=currentUser.uid==='hrqnLeSmi4UaFmiDYSMbfSiMYSv1';
+ if(isProjectOwner){currentProfile={role:'superAdmin',active:true,_bootstrapSuperAdmin:true};currentRole='superAdmin';selectedInstitutionId='all';return;}
+ let profileSnap=null;
+ try{profileSnap=await getDoc(doc(db,'users',currentUser.uid));}
+ catch(error){if(!isProjectOwner)throw error;}
+ currentProfile=profileSnap?.exists()?profileSnap.data():null;
+ if(!currentProfile){
+  if(isProjectOwner){currentProfile={role:'superAdmin',active:true,_bootstrapSuperAdmin:true};currentRole='superAdmin';selectedInstitutionId='all';return;}
+  return;
+ }
+ // Accept the current and legacy profile field names used by earlier Hub versions.
+ const roleRaw=currentProfile.role ?? currentProfile.Role ?? currentProfile.accountRole ?? currentProfile.account_role ?? currentProfile.userRole ?? currentProfile.user_role ?? currentProfile.roleName ?? currentProfile.type ?? '';
+ const role=String(roleRaw).trim().toLowerCase().replace(/[ _-]+/g,'');
+ const activeValue=currentProfile.active ?? currentProfile.Active ?? currentProfile.isActive ?? currentProfile.enabled;
+ const status=String(currentProfile.status ?? currentProfile.Status ?? '').trim().toLowerCase();
+ if(!role && isProjectOwner && activeValue!==false && !['inactive','disabled','suspended','blocked'].includes(status)){
+  currentProfile={...currentProfile,role:'superAdmin',active:true,_bootstrapSuperAdmin:true};currentRole='superAdmin';selectedInstitutionId='all';return;
+ }
+ // Older trusted profiles did not always contain an active flag. A role-bearing
+ // profile remains active unless it is explicitly disabled/suspended.
+ const active=activeValue===undefined ? !['inactive','disabled','suspended','blocked'].includes(status) : activeValue===true;
+ if(!active)return;
+ if(['superadmin','platformadmin'].includes(role)) { currentRole='superAdmin'; selectedInstitutionId='all'; return; }
+ else if(['institutionadmin','admin'].includes(role)) currentRole='institutionAdmin';
+ else if(['employee','staff'].includes(role)) currentRole='employee';
+ const profileInstitutionId=currentProfile.institutionId || currentProfile.InstitutionId || currentProfile.schoolId || currentProfile.schoolID || currentProfile.school || currentProfile.institution || '';
+ if(currentRole==='institutionAdmin' && !profileInstitutionId) currentRole=null;
+ if(currentRole==='institutionAdmin'||currentRole==='employee'){
+  const institutionId=profileInstitutionId;
+  if(!institutionId){currentRole=null;return;}
+  const institutionSnap=await getDoc(doc(db,'institutions',institutionId));
+  if(!institutionSnap.exists()||institutionSnap.data().active===false||institutionSnap.data().Active===false||institutionSnap.data().archived===true||['suspended','archived','disabled','blocked'].includes(String(institutionSnap.data().status||institutionSnap.data().Status||'').toLowerCase())){currentProfile={...currentProfile,_institutionSuspended:true};currentRole=null;currentEmployeePermissions={};return;}
+  if(currentRole==='employee'){
+   const employeeSnap=await getDoc(doc(db,'institutions',institutionId,'employees',currentUser.uid));
+   if(employeeSnap.exists()&&(employeeSnap.data().active ?? employeeSnap.data().Active)===true){
+    const data=employeeSnap.data();currentEmployeePermissions=data.permissions || data.Permissions || {};
+   }else{currentRole=null;currentEmployeePermissions={};}
   }
  }
 }
@@ -1183,10 +1244,11 @@ async function loadInstitutionOptions(){
  selector.appendChild(allOption);
  const accountSelect=$('accountInstitutionId');if(accountSelect)accountSelect.innerHTML='<option value="">Choose an institution</option>';
  snap.forEach(d=>{
+  const data=d.data();if(data.archived===true)return;
   const option=document.createElement('option');
-  option.value=d.id;option.textContent=d.data().name || d.id;
+  option.value=d.id;const suspended=(data.active??data.Active)===false||['suspended','disabled','blocked'].includes(String(data.status||data.Status||'').toLowerCase());option.textContent=(data.name || d.id)+(suspended?' (Suspended)':'');
   selector.appendChild(option);
-  if(accountSelect){const accountOption=document.createElement('option');accountOption.value=d.id;accountOption.textContent=d.data().name||d.id;accountSelect.appendChild(accountOption);}
+  if(accountSelect){const accountOption=document.createElement('option');accountOption.value=d.id;accountOption.textContent=(data.name||d.id)+(suspended?' (Suspended)':'');accountSelect.appendChild(accountOption);}
  });
  selector.value=[...selector.options].some(o=>o.value===selectedInstitutionId)?selectedInstitutionId:'all';
  selectedInstitutionId=selector.value;
@@ -1202,13 +1264,18 @@ async function renderInstitutionManager(){
   const thead=document.createElement('thead');thead.appendChild(head);table.appendChild(thead);const body=document.createElement('tbody');
   if(snap.empty){const row=document.createElement('tr');const cell=document.createElement('td');cell.colSpan=6;cell.textContent='No institutions have been created yet.';row.appendChild(cell);body.appendChild(row);}
   snap.forEach(d=>{
-   const data=d.data();const row=document.createElement('tr');
-   [data.name||d.id,d.id,data.institutionType||'',data.location||'',(data.active??data.Active)===false?'Suspended':'Active'].forEach(value=>{const td=document.createElement('td');td.textContent=String(value);row.appendChild(td);});
-   const actions=document.createElement('td');const choose=document.createElement('button');choose.type='button';choose.textContent='Select';choose.onclick=()=>{const selector=$('institutionSelector');selector.value=d.id;setSelectedInstitution(d.id);};actions.appendChild(choose);
-   const active=(data.active??data.Active)!==false;const toggle=document.createElement('button');toggle.type='button';toggle.className='secondary';toggle.textContent=active?'Suspend':'Reactivate';toggle.onclick=()=>changeInstitutionStatus(d.id,!active);actions.appendChild(toggle);row.appendChild(actions);body.appendChild(row);
+   const data=d.data(),row=document.createElement('tr');
+   const archived=data.archived===true,active=(data.active??data.Active)!==false&&!['suspended','disabled','blocked'].includes(String(data.status||data.Status||'').toLowerCase());
+   [data.name||d.id,d.id,data.institutionType||'',data.location||'',archived?'Archived':(active?'Active':'Suspended')].forEach(value=>{const td=document.createElement('td');td.textContent=String(value);row.appendChild(td);});
+   const actions=document.createElement('td');
+   if(!archived){const choose=document.createElement('button');choose.type='button';choose.textContent='Select';choose.onclick=()=>{const selector=$('institutionSelector');selector.value=d.id;setSelectedInstitution(d.id);};actions.appendChild(choose);}
+   const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='Edit';edit.onclick=()=>editInstitution(d.id,data);actions.appendChild(edit);
+   if(!archived){const toggle=document.createElement('button');toggle.type='button';toggle.className='secondary';toggle.textContent=active?'Suspend':'Reactivate';toggle.onclick=()=>changeInstitutionStatus(d.id,!active);actions.appendChild(toggle);}
+   const archive=document.createElement('button');archive.type='button';archive.className='danger';archive.textContent=archived?'Restore':'Archive';archive.onclick=()=>archiveInstitution(d.id,!archived);actions.appendChild(archive);
+   row.appendChild(actions);body.appendChild(row);
   });
   table.appendChild(body);host.replaceChildren(table);
-  $('institutionManagerMessage').textContent=snap.size+' institution(s) found.';
+  $('institutionManagerMessage').textContent=snap.size+' institution(s) found. Archived institutions retain their records and can be restored.';
  }catch(e){$('institutionManagerMessage').textContent='Could not load institutions: '+friendlyError(e);}
 }
 window.renderInstitutionManager=renderInstitutionManager;
@@ -1221,16 +1288,33 @@ window.createInstitution=async()=>{
  try{
   const ref=doc(db,'institutions',id);const existing=await getDoc(ref);
   if(existing.exists()){$('institutionManagerMessage').textContent='That institution ID already exists. Choose another ID.';return;}
-  await setDoc(ref,{name,active:true,institutionType:$('newInstitutionType').value.trim(),location:$('newInstitutionLocation').value.trim(),createdBy:currentUser.uid,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+  await setDoc(ref,{name,active:true,status:'active',archived:false,institutionType:$('newInstitutionType').value.trim(),location:$('newInstitutionLocation').value.trim(),createdBy:currentUser.uid,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+  await addDoc(collection(db,'institutions',id,'records'),{module:'auditTrail',category:'platform',createdBy:currentUser.uid,ownerUid:currentUser.uid,institutionId:id,values:{Action:'Institution created',Institution:id,When:new Date().toISOString()},createdAt:serverTimestamp()});
   $('newInstitutionName').value='';$('newInstitutionId').value='';$('newInstitutionType').value='';$('newInstitutionLocation').value='';
   selectedInstitutionId=id;await loadInstitutionOptions();$('institutionSelector').value=id;selectedInstitutionId=id;
   $('institutionManagerMessage').textContent='Institution created successfully: '+name+' ('+id+').';
   await renderInstitutionManager();
  }catch(e){$('institutionManagerMessage').textContent='Could not create institution: '+friendlyError(e);}
 };
+window.editInstitution=async(id,data)=>{
+ if(currentRole!=='superAdmin'){alert('Only the Super Admin can edit institutions.');return;}
+ const name=prompt('Institution name:',data.name||id);if(name===null)return;
+ const type=prompt('Institution type:',data.institutionType||'');if(type===null)return;
+ const location=prompt('Institution location:',data.location||'');if(location===null)return;
+ if(!name.trim()){alert('Institution name cannot be blank.');return;}
+ try{await updateDoc(doc(db,'institutions',id),{name:name.trim(),institutionType:type.trim(),location:location.trim(),updatedAt:serverTimestamp(),updatedBy:currentUser.uid});await addDoc(collection(db,'institutions',id,'records'),{module:'auditTrail',category:'platform',createdBy:currentUser.uid,ownerUid:currentUser.uid,institutionId:id,values:{Action:'Institution updated',Institution:id,When:new Date().toISOString()},createdAt:serverTimestamp()});await renderInstitutionManager();$('institutionManagerMessage').textContent='Institution details updated.';}
+ catch(error){$('institutionManagerMessage').textContent='Could not edit institution: '+friendlyError(error);}
+};
+window.archiveInstitution=async(id,restore=false)=>{
+ if(currentRole!=='superAdmin'){alert('Only the Super Admin can archive institutions.');return;}
+ const action=restore?'restore':'archive';if(!confirm((restore?'Restore':'Archive')+' institution '+id+'? '+(restore?'It will be available again.':'Its records will be retained and the institution removed from the active selector.')))return;
+ try{await updateDoc(doc(db,'institutions',id),{archived:!restore,active:restore,status:restore?'active':'archived',updatedAt:serverTimestamp(),archivedAt:restore?null:serverTimestamp(),archivedBy:restore?null:currentUser.uid});await addDoc(collection(db,'institutions',id,'records'),{module:'auditTrail',category:'platform',createdBy:currentUser.uid,ownerUid:currentUser.uid,institutionId:id,values:{Action:restore?'Institution restored':'Institution archived',Institution:id,When:new Date().toISOString()},createdAt:serverTimestamp()});if(selectedInstitutionId===id&&!restore)selectedInstitutionId='all';await loadInstitutionOptions();await renderInstitutionManager();$('institutionManagerMessage').textContent='Institution '+id+' '+(restore?'restored.':'archived. Existing records were retained.');}
+ catch(error){$('institutionManagerMessage').textContent='Could not '+action+' institution: '+friendlyError(error);}
+};
 window.changeInstitutionStatus=async(id,active)=>{
  if(currentRole!=='superAdmin'){alert('Only the Super Admin can change institution status.');return;}
- try{await updateDoc(doc(db,'institutions',id),{active,updatedAt:serverTimestamp(),statusChangedBy:currentUser.uid});await loadInstitutionOptions();await renderInstitutionManager();$('institutionManagerMessage').textContent='Institution '+id+' is now '+(active?'active.':'suspended.');}
+ if(!confirm((active?'Reactivate':'Suspend')+' institution '+id+'?'))return;
+ try{await updateDoc(doc(db,'institutions',id),{active,status:active?'active':'suspended',updatedAt:serverTimestamp(),statusChangedBy:currentUser.uid});await addDoc(collection(db,'institutions',id,'records'),{module:'auditTrail',category:'platform',createdBy:currentUser.uid,ownerUid:currentUser.uid,institutionId:id,values:{Action:active?'Institution reactivated':'Institution suspended',Institution:id,When:new Date().toISOString()},createdAt:serverTimestamp()});await loadInstitutionOptions();await renderInstitutionManager();$('institutionManagerMessage').textContent='Institution '+id+' is now '+(active?'active.':'suspended.');}
  catch(e){$('institutionManagerMessage').textContent='Could not change institution status: '+friendlyError(e);}
 };
 window.sendAccountReset=async()=>{
@@ -1248,6 +1332,7 @@ window.assignAccountRole=async()=>{
   const profile={email,role,active:true,institutionId,updatedAt:serverTimestamp()};if(!existing.exists())profile.createdAt=serverTimestamp();
   await setDoc(profileRef,profile,{merge:true});
   if(role==='employee')await setDoc(doc(db,'institutions',institutionId,'employees',uid),{employeeUid:uid,institutionId,active:true,permissions:{},updatedAt:serverTimestamp()},{merge:true});
+  await addDoc(collection(db,'institutions',institutionId,'records'),{module:'auditTrail',category:'platform',createdBy:currentUser.uid,ownerUid:currentUser.uid,institutionId,values:{Action:'Account role assigned',AccountUid:uid,Role:role,When:new Date().toISOString()},createdAt:serverTimestamp()});
   $('accountRoleMessage').textContent='Role profile saved. The user must sign in with the matching Firebase Authentication account. Employee permissions can then be assigned by the Institution Admin.';
  }catch(e){$('accountRoleMessage').textContent='Could not assign account role: '+friendlyError(e);}
 };
@@ -1263,13 +1348,14 @@ window.saveEmployeePermissions=async()=>{
    for(const action of ['view','add','edit','delete'])if(actions[action]!==undefined&&typeof actions[action]!=='boolean')throw new Error('Permission '+moduleName+'.'+action+' must be true or false.');
   }
   await setDoc(doc(db,'institutions',institutionId,'employees',uid),{employeeUid:uid,institutionId,active:true,permissions,updatedAt:serverTimestamp()},{merge:true});
+  await addDoc(collection(db,'institutions',institutionId,'records'),{module:'auditTrail',category:'platform',createdBy:currentUser.uid,ownerUid:currentUser.uid,institutionId,values:{Action:'Employee permissions updated',EmployeeUid:uid,When:new Date().toISOString()},createdAt:serverTimestamp()});
   $('adminPermissionsMessage').textContent='Employee permissions saved for '+uid+'. They take effect the next time the employee signs in.';
  }catch(e){$('adminPermissionsMessage').textContent='Could not save permissions: '+(e.message||friendlyError(e));}
 };
 
 function hideAllViews(){
  ['dashboard','categoryView','moduleView','financeView','expensesView',
-  'salesView','excelView','calculatorsView','notificationsView','agricultureView','farmManagementView','adminDashboard','superAdminDashboard','employeeDashboard','accountPendingView'].forEach(id=>$(id).classList.add('hidden'));
+  'salesView','excelView','calculatorsView','notificationsView','recycleBinView','agricultureView','farmManagementView','adminDashboard','superAdminDashboard','employeeDashboard','accountPendingView'].forEach(id=>$(id).classList.add('hidden'));
 }
 
 window.signIn=async()=>{
@@ -1296,13 +1382,25 @@ window.resetPassword=async()=>{
 };
 
 window.signOutUser=async()=>{
- try{await logActivity('Signed out','User signed out of Kenya Management Hub.');}catch(e){}
+ if(!navigator.onLine){alert('You are offline. Your changes are queued on this device. Reconnect and wait for sync before signing out so no saved work is lost.');return;}
+ try{await logActivity('Signed out','User signed out of Kenya Management Hub.');await Promise.race([waitForPendingWrites(db),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Sync is taking too long.')),15000))]);}
+ catch(syncError){alert('Your latest changes have not finished syncing. Stay signed in and try again when the connection is stable.');return;}
  await signOut(auth);
+ try{await terminate(db);await clearIndexedDbPersistence(db);}
+ catch(cacheError){console.warn('Could not clear the local offline cache. Close other Hub tabs before another person uses this device.',cacheError);}
+ window.location.reload();
 };
+
+function updateConnectionStatus(){
+ const status=$('connectionStatus');if(!status)return;
+ const online=navigator.onLine;status.textContent=online?'Online · sync active':(offlinePersistenceEnabled?'Offline · changes queued for sync':'Offline · keep this page open until reconnected');status.classList.toggle('offline',!online);
+}
+window.addEventListener('online',updateConnectionStatus);window.addEventListener('offline',updateConnectionStatus);updateConnectionStatus();
 
 onAuthStateChanged(auth,async user=>{
  currentUser=user;currentClaims={};currentRole=null;currentProfile=null;currentEmployeePermissions={};
  document.body.dataset.accountRole='signedOut';
+ $('superAdminMainCard').classList.add('hidden');
  $('authView').classList.toggle('hidden',!!user);
  $('mainNav').classList.toggle('hidden',!user);
  hideAllViews();
@@ -1314,11 +1412,12 @@ onAuthStateChanged(auth,async user=>{
   document.body.dataset.accountRole=currentRole||'user';
   const lastLogin=user.metadata?.lastSignInTime||'Not available';
   $('userLabel').textContent='Signed in as '+user.email+' | Role: '+(currentRole||'pending')+' | Last login: '+lastLogin;
-  $('roleStatus').textContent=currentRole==='superAdmin'?'Super Admin access verified using the active trusted Firestore role profile.':currentRole==='institutionAdmin'?'Institution Admin access verified using your trusted Firestore profile.':currentRole==='employee'?'Employee access verified. Your assigned module permissions are loaded from your institution profile.':'Your account has no active approved role or institution assignment. Contact the Super Admin.';
+  $('roleStatus').textContent=currentRole==='superAdmin'?(currentProfile?._bootstrapSuperAdmin?'Super Admin account recognised by the configured project-owner UID. Firestore rules must allow this UID to access platform data.':'Super Admin access verified using the active trusted Firestore role profile.'):currentRole==='institutionAdmin'?'Institution Admin access verified using your trusted Firestore profile.':currentRole==='employee'?'Employee access verified. Your assigned module permissions are loaded from your institution profile.':currentProfile?._institutionSuspended?'Your institution is suspended or archived. Contact the platform Super Admin.':'Your account has no active approved role or institution assignment. Contact the Super Admin.';
   const canAdmin=currentRole==='institutionAdmin'||currentRole==='superAdmin';
   $('roleSwitchBar').classList.toggle('hidden',!canAdmin);
   $('openRoleDashboard').textContent=currentRole==='superAdmin'?'Open Super Admin dashboard':'Open Institution Admin dashboard';
   $('institutionFilterPanel').classList.toggle('hidden',currentRole!=='superAdmin');
+  $('superAdminMainCard').classList.toggle('hidden',currentRole!=='superAdmin');
   $('globalSearch').value='';
   if(currentRole==='superAdmin'||currentRole==='institutionAdmin') $('dashboard').classList.remove('hidden');
   else if(currentRole==='employee') renderEmployeeDashboard();
@@ -1332,19 +1431,24 @@ function renderEmployeeDashboard(){
  hideAllViews();
  $('employeeDashboard').classList.remove('hidden');
  const host=$('employeeAssignedModules');host.replaceChildren();
+ const specialTitles={finance:'Fees & Finance',expenses:'Expenses',sales:'Sales',excel:'Excel Tools',calculators:'Calculators'};
  const assigned=Object.entries(currentEmployeePermissions||{}).filter(([,actions])=>actions&&actions.view===true).map(([id])=>id);
  $('employeeNoAssignments').classList.toggle('hidden',assigned.length>0);
  assigned.forEach(id=>{
-  const isAgri=id.startsWith('agri_');const agriId=isAgri?id.slice(5):'';
-  const titleText=isAgri?(agriModules[agriId]?.title||agriId):(modules[id]?.title||id);
+  const isAgri=id.startsWith('agri_'),agriId=isAgri?id.slice(5):'';
+  const titleText=isAgri?(agriModules[agriId]?.title||agriId):(modules[id]?.title||specialTitles[id]||id);
   const b=document.createElement('button');b.type='button';b.className='module';
-  const title=document.createElement('strong');title.textContent=titleText;
-  const desc=document.createElement('span');desc.textContent='Open assigned workspace';
-  b.append(title,desc);b.addEventListener('click',async()=>{
-   if(!isAgri){await openModule(id);return;}
-   if(agriId.startsWith('fm'))await fmOpenModule(agriId);
-   else{await openAgricultureDashboard();await agriOpenModule(agriId);}
-  });host.appendChild(b);
+  const title=document.createElement('strong');title.textContent=titleText;b.appendChild(title);
+  b.addEventListener('click',async()=>{
+   if(isAgri){if(agriId.startsWith('fm'))await fmOpenModule(agriId);else{await openAgricultureDashboard();await agriOpenModule(agriId);}return;}
+   if(id==='finance'){await openFinance();return;}
+   if(id==='expenses'){await openExpenses(currentProfile?.category||'schools');return;}
+   if(id==='sales'){await openSales();return;}
+   if(id==='excel'){openExcel();return;}
+   if(id==='calculators'){openCalculators();return;}
+   await openModule(id);
+  });
+  host.appendChild(b);
  });
  window.scrollTo(0,0);
 }
@@ -1462,7 +1566,7 @@ window.openCategory=category=>{
   academics:'📚',excel:'📊',calculators:'🧮',
   businessDetails:'🏪',products:'📦',sales:'🛒',
   customers:'🤝',companyDetails:'🏢',employees:'👥',
-  departments:'🏬',attendance:'🕒',payroll:'💵',schoolEmployees:'🧑‍💼',leave:'📅',pupilLeaveOut:'🚸',parentPortal:'👨‍👩‍👧',reportsCertificates:'📑',library:'📚',kicdBooks:'📘',learningNotes:'📝',examMaterials:'📝',holidayBooks:'📒',revisionQuestionBank:'❓',transport:'🚌',inventoryAssets:'🗃️',documents:'📂',notifications:'🔔',branches:'🏢',managementDashboard:'📊',securityBackups:'🔐',contacts:'☎️',myActivity:'📋',
+  departments:'🏬',attendance:'🕒',payroll:'💵',schoolEmployees:'🧑‍💼',leave:'📅',pupilLeaveOut:'🚸',parentPortal:'👨‍👩‍👧',reportsCertificates:'📑',library:'📚',kicdBooks:'📘',kicdLearningAreas:'📖',learningNotes:'📝',examMaterials:'📝',holidayBooks:'📒',revisionQuestionBank:'❓',transport:'🚌',inventoryAssets:'🗃️',documents:'📂',notifications:'🔔',branches:'🏢',managementDashboard:'📊',securityBackups:'🔐',contacts:'☎️',myActivity:'📋',
   hospitalDetails:'🏥',hospitalDepartments:'🩺',doctors:'👨‍⚕️',nurses:'👩‍⚕️',hospitalStaff:'👥',patients:'🧑',appointments:'🗓️',wards:'🛏️',hospitalBilling:'💳',
   airportDetails:'✈️',airportDepartments:'🛫',airportStaff:'👥',pilots:'🧑‍✈️',groundCrew:'🦺',flights:'🛬',passengers:'🧳',airportCargo:'📦',airportBaggage:'🧳',
   portDetails:'⚓',portDepartments:'🚢',portStaff:'👷',vessels:'🚢',shipments:'📦',cargoTracking:'🚚',portPayments:'💳',
@@ -1473,7 +1577,7 @@ window.openCategory=category=>{
  const modulePhotos={farmDetails:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=700&q=80',farmCrops:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=700&q=80',farmLivestock:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=700&q=80',farmWorkers:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=700&q=80',farmMachinery:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=700&q=80',farmInputs:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=700&q=80',farmActivities:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=700&q=80',farmProduction:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=700&q=80',farmSales:'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=700&q=80',farmCustomers:'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=700&q=80',farmExpenses:'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=700&q=80',farmFinance:'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=700&q=80',students:'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=700&q=80',teachers:'https://images.unsplash.com/photo-1580894732444-8ecded7900cd?auto=format&fit=crop&w=700&q=80',schoolEmployees:'https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=700&q=80',attendance:'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=700&q=80',leave:'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=700&q=80',pupilLeaveOut:'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=700&q=80',parentPortal:'https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=700&q=80',reportsCertificates:'https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=700&q=80',library:'https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=700&q=80',transport:'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=700&q=80',inventoryAssets:'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=700&q=80',documents:'https://images.unsplash.com/photo-1568667256549-094345857637?auto=format&fit=crop&w=700&q=80',notifications:'https://images.unsplash.com/photo-1557200134-90327ee9fafa?auto=format&fit=crop&w=700&q=80',branches:'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=700&q=80',managementDashboard:'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=700&q=80',securityBackups:'https://images.unsplash.com/photo-1563013544-824ae1b704d3?auto=format&fit=crop&w=700&q=80',finance:'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=700&q=80',timetables:'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=700&q=80'};
  info.modules.forEach(id=>{
   const b=document.createElement('button');
-  b.className='module';
+  b.className='module category-module';
   const title=id==='excel'?'Excel Results Import':
    id==='calculators'?'Calculators':
    id==='finance'?'Learner Fees & Finance':
@@ -1552,7 +1656,272 @@ function renderModuleAdvice(id){
 }
 
 function employeeCan(action,moduleName=currentModule){return currentRole!=='employee'||currentEmployeePermissions?.[moduleName]?.[action]===true;}
+
+const KICD_LIBRARY={
+ preprimary:{url:'https://kicd.ac.ke/cbc-materials/pre-primary/',areas:['Language Activities','Mathematical Activities','Environmental Activities','Psychomotor and Creative Activities']},
+ lower:{url:'https://kicd.ac.ke/cbc-materials/lower-primary/',areas:['English','Kiswahili','Mathematical Activities','Environmental Activities','Creative Activities','Christian Religious Education','Hindu Religious Education','Islamic Religious Education','Indigenous Languages']},
+ upper:{url:'https://kicd.ac.ke/cbc-materials/curriculum-designs/upper-primary-designs/',areas:['English','Kiswahili','Mathematics','Science and Technology','Agriculture','Social Studies','Creative Arts','Christian Religious Education','Hindu Religious Education','Islamic Religious Education','Arabic','French','German','Indigenous Language','Mandarin']},
+ junior:{url:'https://kicd.ac.ke/cbc-materials/curriculum-designs/junior-school-designs/',areas:['English','Kiswahili','Mathematics','Integrated Science','Social Studies','Agriculture','Pre-Technical Studies','Creative Arts and Sports','Christian Religious Education','Hindu Religious Education','Islamic Religious Education','Arabic','French','German','Indigenous Language','Mandarin']},
+ senior:{url:'https://kicd.ac.ke/cbc-materials/curriculum-designs/senior-school-designs/',areas:['Agriculture','Home Science','Computer Studies','Information Communication Technology','Fine Arts','Music and Dance','Physical Education','Sports and Recreation','Theatre and Film','Arabic','French','German','Mandarin Chinese','Business Studies','Community Service Learning','Geography','History and Citizenship','English','Fasihi ya Kiswahili','Indigenous Languages','Kiswahili','Literature in English','Biology','Chemistry','Core Mathematics','Essential Mathematics','General Science','Physics','Christian Religious Education','Hindu Religious Education','Islamic Religious Education','Aviation','Building Construction','Electricity','Marine & Fisheries Technology','Media Technology','Metalwork','Power Mechanics','Woodwork']}
+};
+const KICD_DIRECT_LINKS={
+ 'PP1':'https://drive.google.com/file/d/1eUe0MMsMl5MEt4jd-k9CkZEbpnWAw3Jc/preview',
+ 'PP2':'https://drive.google.com/file/d/1js3mYj3X3dX5-WFTyaTGvPfJbPCywe_V/preview',
+ 'Grade 1|English':'https://drive.google.com/file/d/10KIOCSmh7CyDbjElisPQeeMTLu8AJI9z/preview',
+ 'Grade 1|Kiswahili':'https://drive.google.com/file/d/1xVa-cvQ3jSlfR4yNEL3DIXGmU-U7tHXk/preview',
+ 'Grade 1|Mathematical Activities':'https://drive.google.com/file/d/1YlwoCFAVxhjUo_V1A-89GRcho0r0Gq1u/preview',
+ 'Grade 1|Environmental Activities':'https://drive.google.com/file/d/1aw6VOZadfc1cFTa0x4o4ztzdorLY8xUS/preview',
+ 'Grade 1|Creative Activities':'https://drive.google.com/file/d/1vrC5cJO2MpDm9v4u3-qwCze9yPa9HcEZ/preview',
+ 'Grade 1|Christian Religious Education':'https://drive.google.com/file/d/1YSXfOr81O2bn5t0ILvqDYkz3GchE9M3i/preview',
+ 'Grade 1|Hindu Religious Education':'https://drive.google.com/file/d/1iLmA5Hxzgscln94VzP0n5EhrH4I12iDQ/preview',
+ 'Grade 1|Islamic Religious Education':'https://drive.google.com/file/d/1toUw1LJYL23CAdEl-tUJwjqn7wu89JIb/preview',
+ 'Grade 1|Indigenous Languages':'https://drive.google.com/file/d/1vrC5cJO2MpDm9v4u3-qwCze9yPa9HcEZ/preview',
+ 'Grade 4|English':'https://drive.google.com/file/d/1o3j3bJwiqJyerdZIFPDJaSprYdTp3Eu1/preview',
+ 'Grade 5|English':'https://drive.google.com/file/d/1ctDo-PB4W6AKbKV0Lb-1OobOC2-L3_e_/preview',
+ 'Grade 6|English':'https://drive.google.com/file/d/1QR9nW3baakrHLIIpv-9UfQyMbOoDTcDX/preview',
+ 'Grade 7|English':'https://drive.google.com/file/d/1HAU_WMYmdmfWmr4kAvZxjcgG0lizPHZv/preview',
+ 'Grade 8|English':'https://drive.google.com/file/d/1WmQXD4FTiFrInrCQMu1w-cjmPPaLEvw5/preview',
+ 'Grade 9|English':'https://drive.google.com/file/d/1ehe01q4q8G-ft1PsA0r7skcz6grZfiNQ/preview',
+ 'Grade 10|English':'https://drive.google.com/file/d/1OFcHiuBagmwsfkqWe2aaDCaf_4JR4tt7/preview',
+ 'Grade 10|Kiswahili':'https://drive.google.com/file/d/18IUToqMjNfHeduzCW4xULCYnDK6MHs_4/preview',
+ 'Grade 10|Literature in English':'https://drive.google.com/file/d/1zAu0cFvhsNlKDg2f4XMXqx8RSaGfxfww/preview',
+ 'Grade 10|Agriculture':'https://drive.google.com/file/d/1AWkdwe-QpHx3wcyjjBM_ALRAnrC_X6ER/preview',
+ 'Grade 2|English':'https://drive.google.com/file/d/10KIOCSmh7CyDbjElisPQeeMTLu8AJI9z/preview',
+ 'Grade 2|Kiswahili':'https://drive.google.com/file/d/1xVa-cvQ3jSlfR4yNEL3DIXGmU-U7tHXk/preview',
+ 'Grade 2|Mathematical Activities':'https://drive.google.com/file/d/1YlwoCFAVxhjUo_V1A-89GRcho0r0Gq1u/preview',
+ 'Grade 2|Environmental Activities':'https://drive.google.com/file/d/1aw6VOZadfc1cFTa0x4o4ztzdorLY8xUS/preview',
+ 'Grade 2|Creative Activities':'https://drive.google.com/file/d/1vrC5cJO2MpDm9v4u3-qwCze9yPa9HcEZ/preview',
+ 'Grade 2|Christian Religious Education':'https://drive.google.com/file/d/1YSXfOr81O2bn5t0ILvqDYkz3GchE9M3i/preview',
+ 'Grade 2|Hindu Religious Education':'https://drive.google.com/file/d/1iLmA5Hxzgscln94VzP0n5EhrH4I12iDQ/preview',
+ 'Grade 2|Islamic Religious Education':'https://drive.google.com/file/d/1toUw1LJYL23CAdEl-tUJwjqn7wu89JIb/preview',
+ 'Grade 2|Indigenous Languages':'https://drive.google.com/file/d/1vrC5cJO2MpDm9v4u3-qwCze9yPa9HcEZ/preview',
+ 'Grade 3|English':'https://drive.google.com/file/d/10KIOCSmh7CyDbjElisPQeeMTLu8AJI9z/preview',
+ 'Grade 3|Kiswahili':'https://drive.google.com/file/d/1xVa-cvQ3jSlfR4yNEL3DIXGmU-U7tHXk/preview',
+ 'Grade 3|Mathematical Activities':'https://drive.google.com/file/d/1YlwoCFAVxhjUo_V1A-89GRcho0r0Gq1u/preview',
+ 'Grade 3|Environmental Activities':'https://drive.google.com/file/d/1aw6VOZadfc1cFTa0x4o4ztzdorLY8xUS/preview',
+ 'Grade 3|Creative Activities':'https://drive.google.com/file/d/1vrC5cJO2MpDm9v4u3-qwCze9yPa9HcEZ/preview',
+ 'Grade 3|Christian Religious Education':'https://drive.google.com/file/d/1YSXfOr81O2bn5t0ILvqDYkz3GchE9M3i/preview',
+ 'Grade 3|Hindu Religious Education':'https://drive.google.com/file/d/1iLmA5Hxzgscln94VzP0n5EhrH4I12iDQ/preview',
+ 'Grade 3|Islamic Religious Education':'https://drive.google.com/file/d/1toUw1LJYL23CAdEl-tUJwjqn7wu89JIb/preview',
+ 'Grade 3|Indigenous Languages':'https://drive.google.com/file/d/1vrC5cJO2MpDm9v4u3-qwCze9yPa9HcEZ/preview',
+ 'Grade 4|Kiswahili':'https://drive.google.com/file/d/1MO1ddc7tFvcpKYy7Trr4VBhllBmwKntW/preview',
+ 'Grade 4|Mathematics':'https://drive.google.com/file/d/1o5tDq16yC0Jj1h6zb9mo3dsxtjqXUk4G/preview',
+ 'Grade 4|Science and Technology':'https://drive.google.com/file/d/1jbAvVAWmif-toAfPShQm9UujN7bZ0luX/preview',
+ 'Grade 4|Agriculture':'https://drive.google.com/file/d/1xfUKusjuRlNi22arhYCWy3IS_obPhcvL/preview',
+ 'Grade 4|Social Studies':'https://drive.google.com/file/d/1I81sEkJJz7zj2rp4thpUN3MOlHPK5-mG/preview',
+ 'Grade 4|Creative Arts':'https://drive.google.com/file/d/1NhyGe8EsZLgubbxwEvva-sNUPxDHR8r1/preview',
+ 'Grade 4|Christian Religious Education':'https://drive.google.com/file/d/1vW3aipLZDPSkl2z29W7RbBEEUrCdEbt7/preview',
+ 'Grade 4|Hindu Religious Education':'https://drive.google.com/file/d/15TMyiOpDL71sr6ZLCn-M-w30XHksCdTy/preview',
+ 'Grade 4|Islamic Religious Education':'https://drive.google.com/file/d/1ifDV-yVjmntZvnU-7WPLxLLDuborohUh/preview',
+ 'Grade 5|Kiswahili':'https://drive.google.com/file/d/1aGnwbMdfKkwTBtVOcliEiyge6qAHpHhd/preview',
+ 'Grade 5|Mathematics':'https://drive.google.com/file/d/1ShOUex4qEQosDCvkKdaXIRvteOILPHTP/preview',
+ 'Grade 5|Science and Technology':'https://drive.google.com/file/d/1CituzlfluxqVvjExx7xHiV_j_ZDXwpja/preview',
+ 'Grade 5|Agriculture':'https://drive.google.com/file/d/1jlMN272UeRa-FbyB5es488O5jI9llekn/preview',
+ 'Grade 5|Social Studies':'https://drive.google.com/file/d/1uOCVkljUKcfMkRs1gwAbDZMj_p9cjbut/preview',
+ 'Grade 5|Creative Arts':'https://drive.google.com/file/d/1euaxMgHyMqSm4qVSzOeJ_-9LXYgj6jyS/preview',
+ 'Grade 5|Christian Religious Education':'https://drive.google.com/file/d/1unhtcU1tzdsPceoadKCovjFIkPTF1wP4/preview',
+ 'Grade 5|Hindu Religious Education':'https://drive.google.com/file/d/1O7MWGBaA5Iwl5HKmKrEw6XmI-qzFgU1c/preview',
+ 'Grade 5|Islamic Religious Education':'https://drive.google.com/file/d/10RolK-hE8ylrhuNbq3fN6ZnPlgNM_VuB/preview',
+ 'Grade 6|Kiswahili':'https://drive.google.com/file/d/1p4DSwvmGPzn3ZHCZhRTN88Zvju3XtgYf/preview',
+ 'Grade 6|Mathematics':'https://drive.google.com/file/d/1ki1N1YnslIpZomG-0IoYogkzek7CKx0j/preview',
+ 'Grade 6|Science and Technology':'https://drive.google.com/file/d/1Cqoxx-afRo1d3DdjdCY8l5STD1lXJhJI/preview',
+ 'Grade 6|Agriculture':'https://drive.google.com/file/d/18PxeRHiqXx4I3uj71kxqspQn8za43YLO/preview',
+ 'Grade 6|Social Studies':'https://drive.google.com/file/d/1H1QZ6wgFPsEL6S4A7dFdjukr2jEG8sS2/preview',
+ 'Grade 6|Creative Arts':'https://drive.google.com/file/d/1ar14Jn_EMuxsqbJ_evfZCNoHg66r4Fvv/preview',
+ 'Grade 6|Christian Religious Education':'https://drive.google.com/file/d/11IpqIrMdTmPcoFRKhELKaUliB3IQw6oP/preview',
+ 'Grade 6|Hindu Religious Education':'https://drive.google.com/file/d/1DkJ_S-CX54BWOBbunQNSvL4htQkXHdcz/preview',
+ 'Grade 6|Islamic Religious Education':'https://drive.google.com/file/d/1EXqXIKZMzOu7GYtgNS6XB_Aoyv7Isncs/preview',
+ 'Grade 7|Kiswahili':'https://drive.google.com/file/d/1pZ3Q6EwKhyBSfpmbYCjF8yTDrJifUrJJ/preview',
+ 'Grade 7|Mathematics':'https://drive.google.com/file/d/12Vb6W1_Vzn9BEH2MsM2WmUwWL5OKoucK/preview',
+ 'Grade 7|Integrated Science':'https://drive.google.com/file/d/1jbicj1qkLFEV_ZXwO8Kmlw7KzGhZD2ri/preview',
+ 'Grade 7|Social Studies':'https://drive.google.com/file/d/1nr9z0Z11ue76h2odpYQJNeUU4jFJWbbB/preview',
+ 'Grade 7|Agriculture':'https://drive.google.com/file/d/1ShQA3XZmu_X2jKolAA_rGzbvFVHNe-FA/preview',
+ 'Grade 7|Pre-Technical Studies':'https://drive.google.com/file/d/1vBIF-5Z0-hpYxr2YWJIrg1ATzO9f4YRH/preview',
+ 'Grade 7|Creative Arts and Sports':'https://drive.google.com/file/d/13vhFpDNHHufpz__VRZ5lZUkARfIUra7L/preview',
+ 'Grade 7|Christian Religious Education':'https://drive.google.com/file/d/1Vx6Y8lWUiSpWO-MBO58nEOtPlFDM7JA3/preview',
+ 'Grade 7|Hindu Religious Education':'https://drive.google.com/file/d/1kdOYtnA1cJVgipZI2i8soM00d0jVW4io/preview',
+ 'Grade 7|Islamic Religious Education':'https://drive.google.com/file/d/1Po_NF_oEsMMYXukVcM82nVEqXS7yY2Zu/preview',
+ 'Grade 8|Kiswahili':'https://drive.google.com/file/d/1l-TPHn7cSCasqwb7auMUX2Cbtcu2cWoI/preview',
+ 'Grade 8|Mathematics':'https://drive.google.com/file/d/1ttNvzuQbHUnABVcP-TAoix8-TVmehYph/preview',
+ 'Grade 8|Integrated Science':'https://drive.google.com/file/d/1RpqZRmeMywbc1Tya0_x-tNJBs75Gy0-v/preview',
+ 'Grade 8|Social Studies':'https://drive.google.com/file/d/1yx30v28nVLKYSByRB9G2Omalh76-ZL6h/preview',
+ 'Grade 8|Agriculture':'https://drive.google.com/file/d/1MzOFhLc8kbRwvjg03q7oeDrbbvux75Wy/preview',
+ 'Grade 8|Pre-Technical Studies':'https://drive.google.com/file/d/1Cvh2JSBlrHU4z4FKt7uVMgTMXEWq9jdu/preview',
+ 'Grade 8|Creative Arts and Sports':'https://drive.google.com/file/d/1ji89ZIdF9ZA5d6rkchqJJYa2G5ZQO5zP/preview',
+ 'Grade 8|Christian Religious Education':'https://drive.google.com/file/d/1ZVqaVImBDLeGVUbLwA54C8zqWZMsr3V8/preview',
+ 'Grade 8|Hindu Religious Education':'https://drive.google.com/file/d/17tep-A_DwMx7ZHQ_JTtCm6wH6HLISdIW/preview',
+ 'Grade 8|Islamic Religious Education':'https://drive.google.com/file/d/10HXITblf3E9bwYFABlcbv_qA9ZGSSod1/preview',
+ 'Grade 9|Kiswahili':'https://drive.google.com/file/d/14r0D5u2jy79nZdcixJ2Gu3qTattpY0_Y/preview',
+ 'Grade 9|Mathematics':'https://drive.google.com/file/d/1HgntYl8nS1zydy8k00KrjEt_zJiMqISL/preview',
+ 'Grade 9|Integrated Science':'https://drive.google.com/file/d/18QAC1qZzTWQv4vso-y1c5qaY9YxeSaUp/preview',
+ 'Grade 9|Social Studies':'https://drive.google.com/file/d/1gMXIzQnV-F1a7n_dJ82QU2-BTtw3B-NW/preview',
+ 'Grade 9|Agriculture':'https://drive.google.com/file/d/14lKcmhXxEMYRHLISkK8j-ZzcCmLE59hf/preview',
+ 'Grade 9|Pre-Technical Studies':'https://drive.google.com/file/d/1sHIe4eN9oE8ojrjBPojqHj7YIdYdFWzP/preview',
+ 'Grade 9|Creative Arts and Sports':'https://drive.google.com/file/d/1XONxUP98Z6I85bPKx7CYIsAkEucl_dm-/preview',
+ 'Grade 9|Hindu Religious Education':'https://drive.google.com/file/d/1ePaw7pIrLG3AjX2mbTXIEimXTRnkdfuC/preview',
+ 'Grade 9|Islamic Religious Education':'https://drive.google.com/file/d/1QAtDW4Pq0enTVPOb32TlfQzge2au4RRC/preview',
+ 'Grade 10|Agriculture':'https://drive.google.com/file/d/1AWkdwe-QpHx3wcyjjBM_ALRAnrC_X6ER/preview',
+ 'Grade 10|Home Science':'https://drive.google.com/file/d/1NUCQjFPtDxCBJ3HerHE7OXM-bLdKili2/preview',
+ 'Grade 10|Computer Studies':'https://drive.google.com/file/d/1e5lBROYbbw6JeVCduFMCkWh1MbluV5M8/preview',
+ 'Grade 10|Information Communication Technology':'https://drive.google.com/file/d/1tT2NXWjmKRIUx4H4mX08-_IJGN5GZ3PT/preview',
+ 'Grade 10|Fine Arts':'https://drive.google.com/file/d/1gGJTA2HJGH8yrJiT5RFEMTc83SOHBQ0i/preview',
+ 'Grade 10|Music and Dance':'https://drive.google.com/file/d/1OHOaw5D4XHReOfFu2MyAxMx4PlIRxAb8/preview',
+ 'Grade 10|Physical Education':'https://drive.google.com/file/d/1F4mCo6uosoo7SxsIvWaf5CmLv3xyhG9y/preview',
+ 'Grade 10|Sports and Recreation':'https://drive.google.com/file/d/1PiDA3G-WHJzMJxfVXDHqvXZLXqTzWNDM/preview',
+ 'Grade 10|Theatre and Film':'https://drive.google.com/file/d/1enGiaMZNlf81lSwVmf7F-kOPySRc81pK/preview',
+ 'Grade 10|Arabic':'https://drive.google.com/file/d/1Wwsy9kE5Hf6pnolTfMbtEZi4eeTymvd1/preview',
+ 'Grade 10|French':'https://drive.google.com/file/d/1STLTzGqa_atYaumAl6fWAh-kKM5jtybY/preview',
+ 'Grade 10|German':'https://drive.google.com/file/d/1CP0Ou6183X39e2hrrsKlBXck0ZESpqfW/preview',
+ 'Grade 10|Mandarin Chinese':'https://drive.google.com/file/d/11hQzVm8eXb4c-RRfhwEENnAbONwoPSL7/preview',
+ 'Grade 10|Business Studies':'https://drive.google.com/file/d/1IWWelD1Cfk2TaqhWg8pA1adt1ieKLx7L/preview',
+ 'Grade 10|Community Service Learning':'https://drive.google.com/file/d/15YaAz-FPWv2aa3MmfywqPs3DmFSh0SFD/preview',
+ 'Grade 10|Geography':'https://drive.google.com/file/d/1NOeCbiPRSXjsU0t_1WL0rUAT1sRJBcWb/preview',
+ 'Grade 10|History and Citizenship':'https://drive.google.com/file/d/1OfTy7Q2i-MPypS0xoIP6et2R5LPBlmib/preview',
+ 'Grade 10|English':'https://drive.google.com/file/d/1OFcHiuBagmwsfkqWe2aaDCaf_4JR4tt7/preview',
+ 'Grade 10|Fasihi ya Kiswahili':'https://drive.google.com/file/d/19wYZonmGJeNw9PD4fJLXFb1IlUfp0hUL/preview',
+ 'Grade 10|Indigenous Languages':'https://drive.google.com/file/d/1EMzi8uwtnX5tRXD2EbXCpXI5rkkSE78w/preview',
+ 'Grade 10|Kiswahili':'https://drive.google.com/file/d/18IUToqMjNfHeduzCW4xULCYnDK6MHs_4/preview',
+ 'Grade 10|Literature in English':'https://drive.google.com/file/d/1zAu0cFvhsNlKDg2f4XMXqx8RSaGfxfww/preview',
+ 'Grade 10|Biology':'https://drive.google.com/file/d/146apd-v5RRjkag1oqn214pPStKsSIanK/preview',
+ 'Grade 10|Chemistry':'https://drive.google.com/file/d/1R293rOfFoxio7GqwY-mVAolmLDnnHnQ2/preview',
+ 'Grade 10|Core Mathematics':'https://drive.google.com/file/d/1XwcFQpw5J29rryJUjwJwpd1Py5PWDpqu/preview',
+ 'Grade 10|Essential Mathematics':'https://drive.google.com/file/d/1_pRZqZQQ_XiSbJc5BFUNgKPjlo5XSu7X/preview',
+ 'Grade 10|General Science':'https://drive.google.com/file/d/18-lTCJ258Gno5vyBKnwXV7gd00CxPZtW/preview',
+ 'Grade 10|Physics':'https://drive.google.com/file/d/1vBYR4lx-zLtdjAe3n9FCJv7D0wiLhAGc/preview',
+ 'Grade 10|Christian Religious Education':'https://drive.google.com/file/d/1i35Q_3RZ475rMpPaD49PmgV-uhPCWH5-/preview',
+ 'Grade 10|Hindu Religious Education':'https://drive.google.com/file/d/1I2XV5G-tc8SmYaX9Lx6l5t4ikJ91wvjN/preview',
+ 'Grade 10|Islamic Religious Education':'https://drive.google.com/file/d/1yOkFItNFdP7iZ1lcblWIAU6WkmRQb5m-/preview',
+ 'Grade 10|Aviation':'https://drive.google.com/file/d/1KnaB7YU8F0Tgd483lA0PY31dluH6GzSp/preview',
+ 'Grade 10|Building Construction':'https://drive.google.com/file/d/1Me5EvPkj2KugmZfDQ7sDmSXwiVe5oPlr/preview',
+ 'Grade 10|Electricity':'https://drive.google.com/file/d/1DohFLCqnrjdaifgNolv40vdpLNLPo67C/preview',
+ 'Grade 10|Media Technology':'https://drive.google.com/file/d/15xkH3_MnkVKfikJ2DyyZXf-6tLr6vXXR/preview',
+ 'Grade 10|Metalwork':'https://drive.google.com/file/d/1WoBDudNEMssactstaIBIq1GzsvZ4AyqL/preview',
+ 'Grade 10|Power Mechanics':'https://drive.google.com/file/d/1AucNtsaKXAyaZC0ow8vs7noaiWND3ku6/preview',
+ 'Grade 10|Woodwork':'https://drive.google.com/file/d/1W_7L_7B3WLGvblXw3_6Hp9zs1Vkr33ET/preview',
+ 'Grade 11|Agriculture':'https://drive.google.com/file/d/14pVwCW9ILsBNRKhSpnEwK_NXaC29UhIB/preview',
+ 'Grade 11|Computer Studies':'https://drive.google.com/file/d/1vBGOwcqmvR8vkJok_T0GQbncQpC2m1M2/preview',
+ 'Grade 11|Home Science':'https://drive.google.com/file/d/1syYY2i8-6Mu7OTbr9sQyAqk34QOETAKA/preview',
+ 'Grade 11|Information Communication Technology':'https://drive.google.com/file/d/1BB4qErHGCWYfdPQsyPdPUWiaHtvSY4G6/preview',
+ 'Grade 11|Fine Arts':'https://drive.google.com/file/d/1gsa8ae2Qoc_cwCzUnN-D1i35EmyeYo89/preview',
+ 'Grade 11|Music and Dance':'https://drive.google.com/file/d/1nh-7wbrjH19ajvQ3NhUDt0ZwSimHr-GQ/preview',
+ 'Grade 11|Physical Education':'https://drive.google.com/file/d/1Z7Ck5FpyNI9Dpd136HO6DAUGRvxtiSE7/preview',
+ 'Grade 11|Sports and Recreation':'https://drive.google.com/file/d/1s2CkgXcxSyi_8iLmrj3Z-8yb7Crqmf6B/preview',
+ 'Grade 11|Theatre and Film':'https://drive.google.com/file/d/1l9_K6XK772Hq6DHiknbHEJ58FxCMzrAr/preview',
+ 'Grade 11|Arabic':'https://drive.google.com/file/d/1AFVkFewW3BHo2VgBAZMxzWXpy9NXLTTc/preview',
+ 'Grade 11|French':'https://drive.google.com/file/d/1G_dNRvQvEUo1onD-sKqrk_MUwUnFgcDJ/preview',
+ 'Grade 11|German':'https://drive.google.com/file/d/12frWRaYABu0A_LnOHIeBa9yacETfxgpk/preview',
+ 'Grade 11|Mandarin Chinese':'https://drive.google.com/file/d/15cv0IYwew_MhZw9_CJLEAhzADaWHZTPP/preview',
+ 'Grade 11|Business Studies':'https://drive.google.com/file/d/1l7zGw0k_uFDMmMYc62pXOmCTAY03EO8a/preview',
+ 'Grade 11|Community Service Learning':'https://drive.google.com/file/d/1bLrkKq-wn2csEEaCcDnvYmEtamU6rWlb/preview',
+ 'Grade 11|Geography':'https://drive.google.com/file/d/1flRaApTl8ZYW4xFKnbRKatFzJpRuT6yi/preview',
+ 'Grade 11|History and Citizenship':'https://drive.google.com/file/d/1vCrTIPSFiFy2G8Jho3_yQ5pxut1_SUVx/preview',
+ 'Grade 11|English':'https://drive.google.com/file/d/1ulacCjI0LBvJpJg86pAYeZnItS5HL-lV/preview',
+ 'Grade 11|Fasihi ya Kiswahili':'https://drive.google.com/file/d/1DYb2faY_eMCA78lsinwxSoVbiOuAuwt8/preview',
+ 'Grade 11|Indigenous Languages':'https://drive.google.com/file/d/1Gx6vnaH0acjs_DISFi9Y0VviAqsAYrVV/preview',
+ 'Grade 11|Kiswahili':'https://drive.google.com/file/d/1yL_S9kUn2OPYo98YzUdqODT8IioOEDDX/preview',
+ 'Grade 11|Literature in English':'https://drive.google.com/file/d/1QOVYBdQMw4vDNvFtCGt4YU0FaMCFTBaY/preview',
+ 'Grade 11|Biology':'https://drive.google.com/file/d/1JqMHCxYA2nCucmO7YEDKawQ7xr_ub1Cc/preview',
+ 'Grade 11|Chemistry':'https://drive.google.com/file/d/1Xp7ws5c4_FEE84KdHw9YFEuaz1S_8xaz/preview',
+ 'Grade 11|Core Mathematics':'https://drive.google.com/file/d/10-EFHm5J8wzO8h_zzEstrBKDMeOdrrGY/preview',
+ 'Grade 11|Essential Mathematics':'https://drive.google.com/file/d/12E5lUfgjalNpY_YFZvSpBWjepoPmB2Oq/preview',
+ 'Grade 11|General Science':'https://drive.google.com/file/d/1vWVsPhCo-L0RIDc8IQek9f8TNXqc8XgU/preview',
+ 'Grade 11|Physics':'https://drive.google.com/file/d/1RVLrkaBcX1ZgbSjJ3d21CaCW1A84ZDSQ/preview',
+ 'Grade 11|Christian Religious Education':'https://drive.google.com/file/d/1aDo9iUhoS6pVy57wTJHpRfj5BH3g565z/preview',
+ 'Grade 11|Hindu Religious Education':'https://drive.google.com/file/d/1qFNwG_S6YfMRq-BDGs6kescnW9wOlvI0/preview',
+ 'Grade 11|Islamic Religious Education':'https://drive.google.com/file/d/1Zy9LG0TLNZDbhKGeoNRW8qkl3_Nhat60/preview',
+ 'Grade 11|Aviation':'https://drive.google.com/file/d/1Swtk3kfN82r8EPdV4VZOc2Y8_0FiMdo1/preview',
+ 'Grade 11|Building Construction':'https://drive.google.com/file/d/1Oy5eGKsV7gGzMMU7kHhZ7LwHpRshPuXu/preview',
+ 'Grade 11|Electricity':'https://drive.google.com/file/d/1D1omnXw9u2KIYHGbxs7m1kjoZ9O7J0H5/preview',
+ 'Grade 11|Marine & Fisheries Technology':'https://drive.google.com/file/d/10Nir4B0MA8VbV9nZg99liydb0l8vAf5k/preview',
+ 'Grade 11|Media Technology':'https://drive.google.com/file/d/11DdWMqmo0TNawArGPc_3UdaWNFS9k09E/preview',
+ 'Grade 11|Metalwork':'https://drive.google.com/file/d/1UMtvORnVoqqHs97JtDhGxieJACNY3RXf/preview',
+ 'Grade 11|Power Mechanics':'https://drive.google.com/file/d/1PT_oNIJ2jgty03vZ067f8YhMNPUtLCQM/preview',
+ 'Grade 11|Woodwork':'https://drive.google.com/file/d/1B0-eesVyrLVg8bxBU5NDEVLTIZYsjnqn/preview',
+ 'Grade 12|Agriculture':'https://drive.google.com/file/d/1gfH3cDl2282221lDeCgFHmdNhLhr6U2t/preview',
+ 'Grade 12|Computer Studies':'https://drive.google.com/file/d/1cHrNaL3KqtunkI5TIo_2Cw_CDrcP9JgW/preview',
+ 'Grade 12|Home Science':'https://drive.google.com/file/d/1VdYXsYI114EgPqnwlWJ7Dn9Jmv2Xbct-/preview',
+ 'Grade 12|Information Communication Technology':'https://drive.google.com/file/d/19hCnERDirl5rnMCnVOalbvLN07c58BVH/preview',
+ 'Grade 12|Fine Arts':'https://drive.google.com/file/d/1lQHo9l_ZdbsOl_a6OsO82OpoyA9o3DYb/preview',
+ 'Grade 12|Music and Dance':'https://drive.google.com/file/d/1_HKWsDxTc60lFusFbbuN5IufZiqEapZN/preview',
+ 'Grade 12|Physical Education':'https://drive.google.com/file/d/1OzK78HR9l2jE3lx2fsVZNTviwBxtwrb3/preview',
+ 'Grade 12|Sports and Recreation':'https://drive.google.com/file/d/1imCyMeOYWYoV0ZvustqxwN5xIU08EwKU/preview',
+ 'Grade 12|Theatre and Film':'https://drive.google.com/file/d/1DShWBYhePIV9hvLrDXpYbr-PnesyVFEe/preview',
+ 'Grade 12|Arabic':'https://drive.google.com/file/d/1BSA2Osc8jUbldCkOi2oVUrqjbqwftkTV/preview',
+ 'Grade 12|French':'https://drive.google.com/file/d/1BfpLyRc59spHCU4mZsKzkC0bL971PbZf/preview',
+ 'Grade 12|German':'https://drive.google.com/file/d/1Pu5GNNUPcIlzjWJJw_9xcEhbtZc3sXcR/preview',
+ 'Grade 12|Mandarin Chinese':'https://drive.google.com/file/d/1yY1qP3wERDlVCojRgg2XGpQyZ4oDeQzR/preview',
+ 'Grade 12|Business Studies':'https://drive.google.com/file/d/15pl2sGv6-x3hYyZPrn0QavTz0toPXZ9h/preview',
+ 'Grade 12|Community Service Learning':'https://drive.google.com/file/d/1V0UL6mPGkAI8GhwVyaphU0uEbnK6vm8n/preview',
+ 'Grade 12|Geography':'https://drive.google.com/file/d/1hNjIpVt41AJhUO8y8LN0dwJYQX6IHoLa/preview',
+ 'Grade 12|History and Citizenship':'https://drive.google.com/file/d/1tPOlPbfa8ePIYSQq5v9vwMUI1zpiRz9R/preview',
+ 'Grade 12|English':'https://drive.google.com/file/d/1rvmzyo9hhzUfhKdoGSyAXVXz4eLrdPAe/preview',
+ 'Grade 12|Fasihi ya Kiswahili':'https://drive.google.com/file/d/1o4Kc4k5ORvr6mCmVqhmOvjpUir6l0Dev/preview',
+ 'Grade 12|Indigenous Languages':'https://drive.google.com/file/d/1-TWlDcKyixt8op9MO6GEea28GL2l1DRE/preview',
+ 'Grade 12|Kiswahili':'https://drive.google.com/file/d/1_QzsqQB8Mhm0JhXogIALTWakKDnXXqKV/preview',
+ 'Grade 12|Literature in English':'https://drive.google.com/file/d/1OFM21rpwiexXG8LOU2Fi3mqpaoGchT5F/preview',
+ 'Grade 12|Biology':'https://drive.google.com/file/d/1YNHD3E0kZ55o_B2HBtcWQPKttHBA6-W1/preview',
+ 'Grade 12|Chemistry':'https://drive.google.com/file/d/1GcLr251w5DqDlHQXTtdFy3HPdS6jWf1q/preview',
+ 'Grade 12|Core Mathematics':'https://drive.google.com/file/d/1fWQgXTbmpU4jcrUeBj8LiOlvVcAJSrQP/preview',
+ 'Grade 12|Essential Mathematics':'https://drive.google.com/file/d/1EZY-DH1iHY8iCTg8JDf6xkaUKOPHWP2E/preview',
+ 'Grade 12|General Science':'https://drive.google.com/file/d/1sZigVO4-SD6cxio9wXcbAkPuL5u14GG0/preview',
+ 'Grade 12|Physics':'https://drive.google.com/file/d/19s1ooB6CzN5RB9hAz85T0HemYdCx3sf9/preview',
+ 'Grade 12|Christian Religious Education':'https://drive.google.com/file/d/1vljnsfI-8BBgKV7m5B3DAIpqGVh8JDc6/preview',
+ 'Grade 12|Hindu Religious Education':'https://drive.google.com/file/d/1iKZKexi-iy90d5x2igJb52YKAtcLVhu_/preview',
+ 'Grade 12|Islamic Religious Education':'https://drive.google.com/file/d/1kvaWgn6qSDD4NqCPmPyhanmI-JWNxKCD/preview',
+ 'Grade 12|Aviation':'https://drive.google.com/file/d/1xVmHEQWLmz0nerCxwOdE9ouq3kcjm-7j/preview',
+ 'Grade 12|Building Construction':'https://drive.google.com/file/d/1r84vSdYuUxgv3joxvFyShSI2n1xgF0Xr/preview',
+ 'Grade 12|Electricity':'https://drive.google.com/file/d/1QllA6XnET5CuOzLtzY6Q5Xp7wKjNk6OK/preview',
+ 'Grade 12|Marine & Fisheries Technology':'https://drive.google.com/file/d/1pu5vXuuB0ef7Ew1mbVSTpqsJ54e-TLc4/preview',
+ 'Grade 12|Media Technology':'https://drive.google.com/file/d/1w1pWPDnjM1lVfqXou8ZWkmwBI4a8B7xH/preview',
+ 'Grade 12|Metalwork':'https://drive.google.com/file/d/1OhSGrdsU4-06mTX7bTE5Dkx9WgjRWdpA/preview',
+ 'Grade 12|Power Mechanics':'https://drive.google.com/file/d/131IL-58X4hfxxYP9_Ta3c-V9Dxuo0Qo3/preview',
+ 'Grade 12|Woodwork':'https://drive.google.com/file/d/1f9UaX2QeG1nyNpD__ASZ-V6JDMi2QuXx/preview',
+ 'Grade 4|Arabic':'https://drive.google.com/file/d/1rYeB-zhF68YnNBlozbm9qhwPnPI_i0UF/preview',
+ 'Grade 4|French':'https://drive.google.com/file/d/18qVRdnMqrdBkf6eGuIDdxHfoAwydu-wv/preview',
+ 'Grade 4|German':'https://drive.google.com/file/d/1YtlkH6n9skVQqt1g15twi54mx8ZUGlDV/preview',
+ 'Grade 4|Indigenous Language':'https://drive.google.com/file/d/1687tUM9DvYbjUIryPMDU2Ve4cF--otB6/preview',
+ 'Grade 4|Mandarin':'https://drive.google.com/file/d/1zOfFS4neSdP_8LguOc1FaGPc5DUy80Oj/preview',
+ 'Grade 5|Arabic':'https://drive.google.com/file/d/12KOvt5WY9acj1wMbNox_dGYIKLY1eg-G/preview',
+ 'Grade 5|French':'https://drive.google.com/file/d/1nM2fBafwuozVi1LsceBT54HIcya9KEuP/preview',
+ 'Grade 5|German':'https://drive.google.com/file/d/1w0-eB6lY90dYvmfn-g5dAK2vGvghkGeC/preview',
+ 'Grade 5|Indigenous Language':'https://drive.google.com/file/d/1PGfkAZOvmQxvE76gxDRReZDl5YFMfcXr/preview',
+ 'Grade 5|Mandarin':'https://drive.google.com/file/d/1tpuL_OmDaPJ-54-hRqb8OLLMdZ1jV_4q/preview',
+ 'Grade 6|Arabic':'https://drive.google.com/file/d/1o9VR546EOuq70ULiLGmN1FJzYX6ylbOP/preview',
+ 'Grade 6|French':'https://drive.google.com/file/d/1JNkK1WNt85B6lxbHFBI4_TaLdDBZNyz4/preview',
+ 'Grade 6|German':'https://drive.google.com/file/d/1r5mCofdUnDCDRh_PZS16bpgpm0GEF_p3/preview',
+ 'Grade 6|Indigenous Language':'https://drive.google.com/file/d/1EKntVjIlVnU37rMPP5ya60TVLPGv9Asl/preview',
+ 'Grade 6|Mandarin':'https://drive.google.com/file/d/1NS6XW6s9aZS5iSxo_52BGj1A2A20T8V2/preview',
+ 'Grade 7|Arabic':'https://drive.google.com/file/d/1numDrwyg0qgWR0HOMNxwzZLN1WJcQyLf/preview',
+ 'Grade 7|French':'https://drive.google.com/file/d/1XyzWUEmjBQ7h3rAWF2_plaSdVa5Mslxh/preview',
+ 'Grade 7|German':'https://drive.google.com/file/d/1I2zlbTmFwaLjIzkLHHEPegCwi4QxWYtq/preview',
+ 'Grade 7|Indigenous Language':'https://drive.google.com/file/d/1yh_xr49uwn0ohXThoIDuyHh9J2lpUnh2/preview',
+ 'Grade 7|Mandarin':'https://drive.google.com/file/d/1DEYhWOkEzMRq78C-jAnFj1VzCh9efb-7/preview',
+ 'Grade 8|Arabic':'https://drive.google.com/file/d/1NfGYxAz5-4jS_uwouuhwT40ieEgQRs98/preview',
+ 'Grade 8|French':'https://drive.google.com/file/d/1wLw_tfQGzPV-uu8Ept6eg8onLSoJAYyP/preview',
+ 'Grade 8|German':'https://drive.google.com/file/d/1irJwC6GArXWf934-_xCDiaGQYJQZHv5m/preview',
+ 'Grade 8|Indigenous Language':'https://drive.google.com/file/d/1WEG5wJplprPae9blpB9oVyI1UaVrq-xj/preview',
+ 'Grade 8|Mandarin':'https://drive.google.com/file/d/1KxyvR6lreOFJQ8LcdFuWCQteJvSUGJrI/preview',
+ 'Grade 9|French':'https://drive.google.com/file/d/1KM4ezz3BKbm3l3kdb9O6XWb-jDscdl4n/preview',
+ 'Grade 9|German':'https://drive.google.com/file/d/1MDKVJH-QW5Qv7KcDzWU9VCCKD_CDCIrd/preview',
+ 'Grade 9|Indigenous Language':'https://drive.google.com/file/d/1CS2EzUFDl3wJ_zJKWI302GsAkRF3KfP6/preview',
+ 'Grade 9|Mandarin':'https://drive.google.com/file/d/1Qn8CsuytmDlsnmfaf89KAZ3Fg2y-bYe2/preview'
+};
+function addKicdCurriculumLibrary(host){
+ if(!host)return;
+ const panel=document.createElement('section');panel.className='panel';panel.id='kicdOfficialLibrary';panel.style.cssText='margin:12px 0;background:#f5faf7';
+ panel.innerHTML='<h3>Official KICD Curriculum Library</h3><p class="form-help">Choose a grade and learning area. Where KICD publishes a direct document link, Open curriculum takes you straight to that document. Otherwise it opens the official KICD level library so you can select the matching document.</p><div class="form-grid"><label>Grade / level<select id="kicdGradeSelect"><option>PP1</option><option>PP2</option><option>Grade 1</option><option>Grade 2</option><option>Grade 3</option><option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option>Grade 7</option><option>Grade 8</option><option>Grade 9</option><option>Grade 10</option><option>Grade 11</option><option>Grade 12</option></select></label><label>Learning area<select id="kicdAreaSelect"></select></label></div><div class="actions"><button type="button" id="openKicdArea">Open curriculum</button><a class="button-link" href="https://kicd.ac.ke/cbc-materials/approved-cbc-course-materials/" target="_blank" rel="noopener noreferrer">Approved coursebooks</a><a class="button-link" href="https://kicd.ac.ke/cbc-materials/curriculum-designs/" target="_blank" rel="noopener noreferrer">All curriculum designs</a></div><div id="kicdSelectedResource" class="status" aria-live="polite">Select a grade and learning area to open its curriculum.</div>';
+ host.prepend(panel);
+ const gradeSelect=panel.querySelector('#kicdGradeSelect'),areaSelect=panel.querySelector('#kicdAreaSelect'),openButton=panel.querySelector('#openKicdArea'),status=panel.querySelector('#kicdSelectedResource');
+ const groupFor=grade=>grade==='PP1'||grade==='PP2'?'preprimary':Number(grade.replace('Grade ',''))<=3?'lower':Number(grade.replace('Grade ',''))<=6?'upper':Number(grade.replace('Grade ',''))<=9?'junior':'senior';
+ const renderAreas=()=>{const grade=gradeSelect.value,group=KICD_LIBRARY[groupFor(grade)];const areas=grade==='Grade 9'&&groupFor(grade)==='junior'?group.areas.filter(area=>area!=='Christian Religious Education'):group.areas;areaSelect.replaceChildren();areas.forEach(area=>{const option=document.createElement('option');option.value=area;option.textContent=area;areaSelect.appendChild(option);});updateStatus();};
+ const getResource=()=>{const grade=gradeSelect.value,area=areaSelect.value;const direct=KICD_DIRECT_LINKS[grade+'|'+area]||(grade==='PP1'||grade==='PP2'?KICD_DIRECT_LINKS[grade]:null);return {grade,area,url:direct||KICD_LIBRARY[groupFor(grade)].url,direct:!!direct};};
+ const updateStatus=()=>{const r=getResource();status.textContent=r.grade+' — '+r.area+'. '+(r.direct?'A verified direct KICD curriculum document is linked.':'The official KICD level library will open. Choose the same learning area there if the document is not directly linked yet.');openButton.textContent=r.direct?'Open curriculum document':'Open KICD learning-area library';};
+ gradeSelect.addEventListener('change',renderAreas);areaSelect.addEventListener('change',updateStatus);
+ openButton.addEventListener('click',()=>{const r=getResource();const opened=window.open(r.url,'_blank');if(!opened){status.textContent='Your browser blocked the new tab. Allow pop-ups for this site and tap Open curriculum again.';return;}try{opened.opener=null;}catch(error){}status.textContent='Opened '+r.grade+' — '+r.area+'. Use the document viewer download or print controls where provided.';});
+ renderAreas();
+}
 window.openModule=async id=>{
+ if(id==='recycleBin'){await openRecycleBin();return;}
  if(currentRole==='employee'&&!employeeCan('view',id)){alert('This workspace has not been assigned to your employee account. Contact your Institution Admin.');return;}
  if(currentRole==='user'){alert('Your account has no approved role yet. Contact the Super Admin or Institution Admin.');return;}
  currentModule=id;
@@ -1609,11 +1978,12 @@ window.openModule=async id=>{
   $('addAcademicSubject').onclick=()=>addAcademicSubjectRow();
   addAcademicSubjectRow();
  }
- if(['kicdBooks','learningNotes','examMaterials','holidayBooks','revisionQuestionBank'].includes(id)){
+ if(['kicdBooks','kicdLearningAreas','learningNotes','examMaterials','holidayBooks','revisionQuestionBank'].includes(id)){
   const browse=document.createElement('section');browse.id='learningBrowseFilters';browse.className='panel';browse.style.cssText='margin:12px 0;background:#f5faf7';
   browse.innerHTML='<h3>Browse available materials</h3><p class="form-help">Choose a subject and grade, or search by book title or topic. Select Open to read an available digital resource. No form is needed to browse.</p><div class="form-grid"><label>Subject / learning area<select id="learningSubjectFilter"><option value="">All subjects</option></select></label><label>Grade / level<select id="learningGradeFilter"><option value="">All grades</option></select></label><label>Search title or topic<input id="learningSearchFilter" type="search" placeholder="Search books, topics or papers"></label></div><div class="actions"><button type="button" class="secondary" id="showLearningEntry">+ Add / upload material (optional)</button></div>';
   $('formFields').prepend(browse);
-  const subjectIndex=({kicdBooks:1,learningNotes:4,examMaterials:4,holidayBooks:4,revisionQuestionBank:3})[id];
+  if(id==='kicdBooks'||id==='kicdLearningAreas')addKicdCurriculumLibrary(browse);
+  const subjectIndex=({kicdBooks:1,kicdLearningAreas:2,learningNotes:4,examMaterials:4,holidayBooks:4,revisionQuestionBank:3})[id];
   const subjectSelect=document.getElementById('learningSubjectFilter'),gradeSelect=document.getElementById('learningGradeFilter'),searchInput=document.getElementById('learningSearchFilter');
   const gradeIndex=modules[id].fields.findIndex(f=>/grade \/ level/i.test(f));
   const subjectInput=document.querySelector('[name="f'+subjectIndex+'"]');if(subjectInput)subjectInput.placeholder='Select or enter a subject (optional)';
@@ -1682,6 +2052,7 @@ $('recordForm').addEventListener('submit',async e=>{
  e.preventDefault();
  if(!currentUser||!currentModule)return;
  if(currentRole==='employee'&&editingId&&currentEmployeePermissions?.[currentModule]?.edit!==true){alert('Your employee account does not have permission to edit records in this module.');return;}
+ if(currentRole==='employee'&&!editingId&&currentEmployeePermissions?.[currentModule]?.add!==true){alert('Your employee account does not have permission to add records in this module.');return;}
  const values=[];
  for(let i=0;i<modules[currentModule].fields.length;i++){
   const field=modules[currentModule].fields[i];
@@ -1705,19 +2076,21 @@ $('recordForm').addEventListener('submit',async e=>{
  try{
   if(currentRole==='superAdmin' && !getInstitutionId()) throw new Error('Choose one institution from the institution selector before saving.');
   if(editingId){
+   const previousRecord=allRecords.find(item=>item.id===editingId);
+   await writeRecordAudit('Update',previousRecord,{PreviousValues:JSON.stringify(previousRecord?.values||[]).slice(0,3000),UpdatedValues:JSON.stringify(values).slice(0,3000)});
    await updateDoc(recordDoc(editingId),{
-    values,updatedAt:serverTimestamp()
+    values,updatedAt:serverTimestamp(),updatedBy:currentUser.uid
    });
   }else{
    await addDoc(recordsRef(),{
     module:currentModule,category:currentCategory,values,
     institutionId:getInstitutionId(),ownerUid:currentUser.uid,createdBy:currentUser.uid,
-    createdAt:serverTimestamp()
+    createdAt:serverTimestamp(),archived:false
    });
   }
   await logActivity(editingId?'Updated record':'Added record',modules[currentModule].title+' in '+(currentCategory||'platform'));
   $('recordForm').reset();
-  if(['kicdBooks','learningNotes','examMaterials','holidayBooks','revisionQuestionBank'].includes(currentModule)){
+  if(['kicdBooks','kicdLearningAreas','learningNotes','examMaterials','holidayBooks','revisionQuestionBank'].includes(currentModule)){
    const grid=$('simpleFormGrid'),actions=$('recordForm').querySelector('.actions');if(grid)grid.classList.add('hidden');if(actions)actions.classList.add('hidden');
    const addButton=document.getElementById('showLearningEntry');if(addButton)addButton.textContent='+ Add / upload material (optional)';
   }
@@ -1729,6 +2102,31 @@ $('recordForm').addEventListener('submit',async e=>{
   alert('Record saved successfully.');
  }catch(err){alert('Could not save record: '+friendlyError(err));}
 });
+
+window.openRecycleBin=async()=>{
+ if(!currentUser||!['superAdmin','institutionAdmin'].includes(currentRole)){alert('The Recycle Bin is available to authorised administrators only.');return;}
+ hideAllViews();document.getElementById('recycleBinView').classList.remove('hidden');
+ const host=document.getElementById('recycleBinTable'),message=document.getElementById('recycleBinMessage');host.replaceChildren();message.textContent='Loading archived records...';
+ try{
+  const records=await getAllRecords(true);
+  const archived=records.filter(r=>r.archived===true).sort((a,b)=>{const ta=a.archivedAt?.toMillis?.()||0,tb=b.archivedAt?.toMillis?.()||0;return tb-ta;});
+  if(!archived.length){message.textContent='The Recycle Bin is empty. Deleted records will appear here after they are archived.';return;}
+  const table=document.createElement('table'),thead=document.createElement('thead'),head=document.createElement('tr');
+  ['Sector','Module','Record summary','Deleted by','Date archived','Actions'].forEach(label=>{const th=document.createElement('th');th.textContent=label;head.appendChild(th);});thead.appendChild(head);table.appendChild(thead);
+  const body=document.createElement('tbody');
+  archived.forEach(record=>{
+   const row=document.createElement('tr'),values=record.values||{};
+   const summary=Array.isArray(values)?String(values[0]||values[1]||'Archived record'):String(values['Name']||values['Learner full name']||values['Farm name']||values['Farm Name']||values['Title']||values['Record title']||Object.values(values).find(v=>String(v||'').trim())||'Archived record');
+   const sector=record.category||'Other';const moduleName=record.module||'Unknown';
+   [sector,moduleName.replace(/^agri_/,'Agriculture: '),summary,record.archivedBy||'Not recorded',record.archivedAt?.toDate?.().toLocaleString?.()||''].forEach(value=>{const td=document.createElement('td');td.textContent=String(value);row.appendChild(td);});
+   const actions=document.createElement('td');
+   const restore=document.createElement('button');restore.type='button';restore.textContent='Restore';restore.onclick=async()=>{if(!confirm('Restore this record to its original module?'))return;try{await updateDoc(recordDoc(record.id),{archived:false,restoredAt:serverTimestamp(),restoredBy:currentUser.uid});await writeRecordAudit('Restore',record,{RestoredRecord:record._documentId||record.id});await openRecycleBin();}catch(error){message.textContent='Could not restore record: '+friendlyError(error);}};actions.appendChild(restore);
+   const remove=document.createElement('button');remove.type='button';remove.className='danger';remove.style.marginLeft='6px';remove.textContent='Delete permanently';remove.onclick=async()=>{if(!confirm('Permanently delete this archived record? This cannot be undone.'))return;const typed=prompt('Type DELETE to confirm permanent deletion.');if(typed!=='DELETE')return;try{await writeRecordAudit('Permanent delete',record,{DeletedRecord:record._documentId||record.id});await deleteDoc(recordDoc(record.id));await openRecycleBin();}catch(error){message.textContent='Could not permanently delete record: '+friendlyError(error);}};actions.appendChild(remove);row.appendChild(actions);body.appendChild(row);
+  });
+  table.appendChild(body);host.appendChild(table);message.textContent=archived.length+' archived record(s). Restore returns records to their original module.';
+ }catch(error){message.textContent='Could not load the Recycle Bin: '+friendlyError(error);}
+ window.scrollTo(0,0);
+};
 
 async function loadRecords(id){
  $('recordsTable').textContent='Loading records...';
@@ -1900,8 +2298,8 @@ function renderRecords(){
  const term=isStudents?$('filterStudentName').value.trim().toLowerCase():'';
  const classFilter=isStudents?$('filterStudentClass').value:'';
  const streamFilter=isStudents?$('filterStudentStream').value:'';
- const isLearningResource=['kicdBooks','learningNotes','examMaterials','holidayBooks','revisionQuestionBank'].includes(currentModule);
- const subjectIndex=({kicdBooks:1,learningNotes:4,examMaterials:4,holidayBooks:4,revisionQuestionBank:3})[currentModule];
+ const isLearningResource=['kicdBooks','kicdLearningAreas','learningNotes','examMaterials','holidayBooks','revisionQuestionBank'].includes(currentModule);
+ const subjectIndex=({kicdBooks:1,kicdLearningAreas:2,learningNotes:4,examMaterials:4,holidayBooks:4,revisionQuestionBank:3})[currentModule];
  const gradeIndex=isLearningResource?fields.findIndex(f=>/grade \/ level/i.test(f)):-1;
  const visible=currentRows.map((row,index)=>({row,index})).filter(item=>{
   const r=item.row;
@@ -1948,8 +2346,9 @@ function renderRecords(){
    fields.forEach((field,j)=>{const value=String(row[j]||'').trim();if(!value||!/(file|link|url|secure resource|download)/i.test(field)||!urlPattern.test(value))return;const a=document.createElement('a');a.href=value;a.target='_blank';a.rel='noopener noreferrer';a.textContent=/answer key/i.test(field)?'Open answer key':/marking scheme/i.test(field)?'Open marking scheme':/examiner report/i.test(field)?'Open report':/cover/i.test(field)?'View cover':'Open / read resource';a.className='button-link';a.style.cssText='display:inline-block;padding:9px 12px;border-radius:7px;background:#075b43;color:#fff;text-decoration:none;font-weight:600';links.appendChild(a);linkCount++;});
    if(!linkCount){const note=document.createElement('p');note.className='small';note.textContent='No digital reading link has been added yet.';card.appendChild(note);}else card.appendChild(links);
    const actions=document.createElement('div');actions.className='actions';actions.style.marginTop='10px';
+   const printButton=document.createElement('button');printButton.type='button';printButton.className='secondary';printButton.textContent='Print details';printButton.onclick=()=>{const printable=window.open('','_blank');if(!printable){alert('Allow pop-ups to print this resource.');return;}const safe=value=>String(value??'').replace(/[&<>\"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch]));printable.document.write('<!doctype html><html><head><title>'+safe(row[0]||'Learning resource')+'</title><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{font:16px Arial,sans-serif;margin:28px;color:#222}h1{color:#075b43}table{border-collapse:collapse;width:100%}td{border:1px solid #ccc;padding:8px;vertical-align:top}td:first-child{font-weight:bold;width:32%}</style></head><body><h1>'+safe(row[0]||'Learning resource')+'</h1><table>'+fields.map((field,j)=>'<tr><td>'+safe(field)+'</td><td>'+safe(row[j]||'')+'</td></tr>').join('')+'</table></body></html>');printable.document.close();printable.focus();printable.print();};actions.appendChild(printButton);
    if(employeeCan('edit')){const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='Edit details';edit.onclick=()=>{ $('simpleFormGrid').classList.remove('hidden');const formActions=$('recordForm').querySelector('.actions');if(formActions)formActions.classList.remove('hidden');editRecord(index);};actions.appendChild(edit);}
-   if(employeeCan('delete')){const del=document.createElement('button');del.type='button';del.className='danger';del.textContent='Remove';del.onclick=()=>deleteRecord(index);actions.appendChild(del);}
+   if(employeeCan('delete')){const del=document.createElement('button');del.type='button';del.className='danger';del.textContent='Archive';del.onclick=()=>deleteRecord(index);actions.appendChild(del);}
    if(actions.childElementCount)card.appendChild(actions);cards.appendChild(card);
   });
   host.appendChild(cards);return;
@@ -1979,7 +2378,7 @@ function renderRecords(){
   });
   const action=document.createElement('td');
   if(employeeCan('edit')){const edit=document.createElement('button');edit.textContent='Edit';edit.onclick=()=>editRecord(index);action.appendChild(edit);}
-  if(employeeCan('delete')){const del=document.createElement('button');del.textContent='Remove';del.className='danger';del.style.marginLeft='5px';del.onclick=()=>deleteRecord(index);action.appendChild(del);}
+  if(employeeCan('delete')){const del=document.createElement('button');del.textContent='Archive';del.className='danger';del.style.marginLeft='5px';del.onclick=()=>deleteRecord(index);action.appendChild(del);}
   if(!action.childElementCount)action.textContent='View only';
   tr.append(action);body.appendChild(tr);
  });
@@ -1991,7 +2390,7 @@ $('filterStudentName').addEventListener('input',renderRecords);
 
 window.editRecord=index=>{
  if(!employeeCan('edit')){alert('Your employee account does not have edit permission for this module.');return;}
- if(['kicdBooks','learningNotes','examMaterials','holidayBooks','revisionQuestionBank'].includes(currentModule)){
+ if(['kicdBooks','kicdLearningAreas','learningNotes','examMaterials','holidayBooks','revisionQuestionBank'].includes(currentModule)){
   const grid=$('simpleFormGrid'),actions=$('recordForm').querySelector('.actions');if(grid)grid.classList.remove('hidden');if(actions)actions.classList.remove('hidden');
  }
  const row=currentRows[index];
@@ -2024,13 +2423,14 @@ window.cancelEdit=()=>{
 
 window.deleteRecord=async index=>{
  if(!employeeCan('delete')){alert('Your employee account does not have delete permission for this module.');return;}
- if(!confirm('Remove this saved item? This cannot be undone.'))return;
+ if(!confirm('Move this record to the Recycle Bin? You can restore it later.'))return;
  try{
-  await deleteDoc(recordDoc(currentDocs[index]));
+  const id=currentDocs[index],record=allRecords.find(item=>item.id===id)||{id,module:currentModule,category:currentCategory};
+  await updateDoc(recordDoc(id),{archived:true,archivedAt:serverTimestamp(),archivedBy:currentUser.uid,archiveReason:'Archived from '+currentModule});
+  await writeRecordAudit('Archive',record,{ArchivedRecord:record._documentId||record.id});
   await loadRecords(currentModule);
-  await logActivity('Deleted record',modules[currentModule].title+' record was deleted.');
-  alert('Record deleted.');
- }catch(e){alert('Could not delete record: '+friendlyError(e));}
+  alert('Record moved to the Recycle Bin.');
+ }catch(e){alert('Could not archive record: '+friendlyError(e));}
 };
 
 function reportText(){
@@ -2072,7 +2472,8 @@ window.smsReport=()=>{const body=encodeURIComponent(reportText().slice(0,1200));
 
 /* SECTION-WIDE EXCEL IMPORT / EXPORT */
 window.openExcelOnline=()=>{
- const win=window.open('https://www.microsoft365.com/launch/excel','_blank','noopener');
+ const win=window.open('https://www.microsoft365.com/launch/excel','_blank');
+ if(win){try{win.opener=null;}catch(error){}}
  $('moduleExcelMessage').textContent=win?'Excel opened in a new tab. Return here to import a workbook; opening Excel does not automatically transfer data.':'Allow pop-ups, or use the Excel app on your phone. You can still choose a workbook below.';
 };
 $('moduleExcelFile').addEventListener('change',async e=>{
@@ -2112,12 +2513,10 @@ window.previewModuleExcel=()=>{
   let incomplete=0;
   moduleExcelPrepared=moduleExcelRows.map(row=>{const values=modules[currentModule].fields.map(()=> '');mapping.forEach(m=>values[m.index]=String(row[m.column]??'').trim());return values;}).filter(values=>{
    if(!values.some(v=>v!==''))return false;
-   const needsIdentity=['students','teachers','schoolEmployees','employees'].includes(currentModule);
-   if(needsIdentity&&(!values[0]||!values[1])){incomplete++;return false;}
-   if(currentModule==='students'&&!values[2]){incomplete++;return false;}
+   // All mapped fields are optional. Keep partial rows and skip only completely empty rows.
    return true;
   });
-  if(!moduleExcelPrepared.length)throw new Error('No valid records found. For learners, include full name, admission number and class/grade. For staff, include full name and staff number.');
+  if(!moduleExcelPrepared.length)throw new Error('No non-empty data rows found. Match any columns you have; blank fields are allowed.');
   const table=document.createElement('table'),head=document.createElement('tr');
   const fieldIndexes=mapping.map(m=>m.index);fieldIndexes.forEach(i=>{const th=document.createElement('th');th.textContent=modules[currentModule].fields[i];head.appendChild(th);});
   const thead=document.createElement('thead');thead.appendChild(head);table.appendChild(thead);const body=document.createElement('tbody');
@@ -2127,6 +2526,8 @@ window.previewModuleExcel=()=>{
 };
 window.saveModuleExcel=async()=>{
  if(!currentUser||!currentModule||!moduleExcelPrepared.length)return;
+ if(currentRole==='superAdmin'&&!getInstitutionId()){$('moduleExcelMessage').textContent='Select one institution before importing records.';return;}
+ if(currentRole==='employee'&&currentEmployeePermissions?.[currentModule]?.add!==true){$('moduleExcelMessage').textContent='Your employee account does not have permission to import records into this module.';return;}
  const button=$('saveModuleExcelButton');button.disabled=true;let saved=0,skipped=0;
  try{
   const existing=new Set(currentRows.map(row=>JSON.stringify(row)));
@@ -2138,7 +2539,7 @@ window.saveModuleExcel=async()=>{
     const identity=identityField>=0?String(values[identityField]||'').trim().toLowerCase():'';
     if(existing.has(exact)||(identity&&existingIds.has(identity))){skipped++;return;}
     const ref=doc(recordsRef());
-    batch.set(ref,{module:currentModule,category:currentCategory,values,importedFromExcel:true,createdAt:serverTimestamp()});
+    batch.set(ref,{module:currentModule,category:currentCategory,values,institutionId:getInstitutionId(),ownerUid:currentUser.uid,createdBy:currentUser.uid,archived:false,importedFromExcel:true,createdAt:serverTimestamp()});
     existing.add(exact);if(identity)existingIds.add(identity);pending++;
    });
    if(pending){await batch.commit();saved+=pending;}
@@ -2224,12 +2625,16 @@ document.addEventListener('click',e=>{
 });
 /* FINANCE AND LEARNER FEE ACCOUNTS */
 window.openFinance=async()=>{
+ if(currentRole==='employee'&&!employeeCan('view','finance')){alert('Finance access has not been assigned to your account.');return;}
  hideAllViews();$('financeView').classList.remove('hidden');
  $('feeYear').value=new Date().getFullYear();
  $('paymentDate').value=today();
  $('learnerAccount').classList.add('hidden');
  selectedLearner=null;
  $('learnerSearch').value='';
+ const financeCanAdd=currentRole!=='employee'||employeeCan('add','finance');
+ $('feeStructureForm').classList.toggle('hidden',!financeCanAdd);
+ $('paymentForm').classList.toggle('hidden',!financeCanAdd);
  await loadFeeStructures();
  window.scrollTo(0,0);
 };
@@ -2247,13 +2652,15 @@ async function loadFeeStructures(){
    const tr=document.createElement('tr');
    [f.className,f.year,f.term,f.frequency||'Termly',f.stream||'All streams',Object.entries(f.categories||{}).map(([k,v])=>k+': '+money(v)).join(' | ')||'Legacy total',money(f.amount)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});
    const td=document.createElement('td');
-   const del=document.createElement('button');del.className='danger';del.textContent='Remove';
+   if(currentRole!=='employee'||employeeCan('delete','finance')){const del=document.createElement('button');del.className='danger';del.textContent='Archive';
    del.onclick=async()=>{
     if(!confirm('Delete this fee structure?'))return;
-    await deleteDoc(recordDoc(f.id));
+    await updateDoc(recordDoc(f.id),{archived:true,archivedAt:serverTimestamp(),archivedBy:currentUser.uid,archiveReason:'Fee structure removed'});
+    await writeRecordAudit('Archive fee structure',f);
     loadFeeStructures();
    };
-   td.appendChild(del);tr.appendChild(td);body.appendChild(tr);
+   td.appendChild(del);}
+   tr.appendChild(td);body.appendChild(tr);
   });
   table.appendChild(body);
   $('feeStructureList').replaceChildren(table);
@@ -2264,8 +2671,10 @@ async function loadFeeStructures(){
 
 $('feeStructureForm').addEventListener('submit',async e=>{
  e.preventDefault();
+ if(currentRole==='superAdmin'&&!getInstitutionId()){alert('Select one institution before saving a fee structure.');return;}
+ if(currentRole==='employee'&&!employeeCan('add','finance')){alert('You do not have permission to add fee structures.');return;}
  const data={
-  module:'feeStructures',category:'schools',
+  module:'feeStructures',category:'schools',institutionId:getInstitutionId(),ownerUid:currentUser.uid,createdBy:currentUser.uid,archived:false,
   className:$('feeClass').value.trim(),
   year:$('feeYear').value,term:$('feeTerm').value,
   frequency:$('feeFrequency').value,stream:$('feeStream').value.trim(),
@@ -2390,6 +2799,8 @@ async function refreshLearnerAccount(){
 
 $('paymentForm').addEventListener('submit',async e=>{
  e.preventDefault();
+ if(currentRole==='superAdmin'&&!getInstitutionId()){alert('Select one institution before recording a fee payment.');return;}
+ if(currentRole==='employee'&&!employeeCan('add','finance')){alert('You do not have permission to record fee payments.');return;}
  if(!selectedLearner){alert('Select a learner first.');return;}
  const v=selectedLearner.values||[];
  const term=$('paymentTerm')?.value||'Term 1';
@@ -2397,7 +2808,7 @@ $('paymentForm').addEventListener('submit',async e=>{
  const amount=Number($('paymentAmount').value);
  if(amount<=0){alert('Enter a payment amount greater than zero.');return;}
  const data={
-  module:'feePayments',category:'schools',
+  module:'feePayments',category:'schools',institutionId:getInstitutionId(),ownerUid:currentUser.uid,createdBy:currentUser.uid,archived:false,
   studentId:selectedLearner.id,studentName:v[0]||'',
   admission:v[1]||'',className:v[2]||'',
   purpose:$('paymentPurpose').value,amount,
@@ -2447,7 +2858,8 @@ window.exportFeeStatementExcel=()=>{if(!selectedLearner){alert('Select a learner
 
 /* EXPENSE MANAGEMENT FOR SCHOOLS, BUSINESSES AND COMPANIES */
 window.openExpenses=async(category=currentCategory)=>{
- currentCategory=category||currentCategory;
+ if(currentRole==='employee'&&!employeeCan('view','expenses')){alert('Expenses access has not been assigned to your account.');return;}
+ currentCategory=category||currentCategory||'schools';
  hideAllViews();$('expensesView').classList.remove('hidden');
  const names={schools:'School Expenses',businesses:'Business Expenses',companies:'Company Expenses',hospitals:'Hospital Expenses',airports:'Airport Expenses',ports:'Port & Depot Expenses'};
  $('expensesTitle').textContent=names[currentCategory]||'Expenses Management';
@@ -2455,6 +2867,7 @@ window.openExpenses=async(category=currentCategory)=>{
  expenseEditingId=null;
  $('expenseCancelButton').classList.add('hidden');
  $('expenseSaveButton').textContent='Save expense';
+ $('expenseForm').classList.toggle('hidden',currentRole==='employee'&&!employeeCan('add','expenses')&&!employeeCan('edit','expenses'));
  await loadExpenses();
  window.scrollTo(0,0);
 };
@@ -2470,8 +2883,10 @@ async function loadExpenses(){
 
 $('expenseForm').addEventListener('submit',async e=>{
  e.preventDefault();
+ if(currentRole==='superAdmin'&&!getInstitutionId()){alert('Select one institution before saving an expense.');return;}
+ if(currentRole==='employee'&&!employeeCan(expenseEditingId?'edit':'add','expenses')){alert('You do not have permission to save or edit expenses.');return;}
  const data={
-  module:'expenses',category:currentCategory,
+  module:'expenses',category:currentCategory,institutionId:getInstitutionId(),ownerUid:currentUser.uid,createdBy:currentUser.uid,archived:false,
   date:$('expenseDate').value,
   description:$('expenseDescription').value.trim(),
   amount:Number($('expenseAmount').value),
@@ -2526,18 +2941,15 @@ function renderExpenseTable(rows){
   const tr=document.createElement('tr');
   [r.date,r.description,money(r.amount)].forEach(x=>{const td=document.createElement('td');td.textContent=x||'';tr.appendChild(td);});
   const td=document.createElement('td');
-  const edit=document.createElement('button');edit.textContent='Edit';
+  if(currentRole!=='employee'||employeeCan('edit','expenses')){const edit=document.createElement('button');edit.textContent='Edit';
   edit.onclick=()=>{
    $('expenseDate').value=r.date;$('expenseDescription').value=r.description;$('expenseAmount').value=r.amount;
    expenseEditingId=r.id;$('expenseCancelButton').classList.remove('hidden');
    $('expenseSaveButton').textContent='Update expense';window.scrollTo(0,0);
   };
-  const del=document.createElement('button');del.textContent='Remove';del.className='danger';del.style.marginLeft='5px';
-  del.onclick=async()=>{
-   if(!confirm('Delete this expense?'))return;
-   await deleteDoc(recordDoc(r.id));await loadExpenses();
-  };
-  td.append(edit,del);tr.appendChild(td);body.appendChild(tr);
+  td.appendChild(edit);}
+  if(currentRole!=='employee'||employeeCan('delete','expenses')){const del=document.createElement('button');del.textContent='Archive';del.className='danger';del.style.marginLeft='5px';del.onclick=async()=>{if(!confirm('Move this expense to the Recycle Bin?'))return;try{await updateDoc(recordDoc(r.id),{archived:true,archivedAt:serverTimestamp(),archivedBy:currentUser.uid});await writeRecordAudit('Archive expense',r);await loadExpenses();}catch(error){alert('Could not archive expense: '+friendlyError(error));}};td.appendChild(del);}
+  tr.appendChild(td);body.appendChild(tr);
  });
  table.appendChild(body);$('expenseTable').replaceChildren(table);
 }
@@ -2574,7 +2986,9 @@ window.exportExpensesExcel=()=>{if(!window.XLSX){alert('Excel library did not lo
 
 /* BUSINESS SALES AND STOCK */
 window.openSales=async()=>{
+ if(currentRole==='employee'&&!employeeCan('view','sales')){alert('Sales access has not been assigned to your account.');return;}
  currentCategory='businesses';
+ $('saleForm').classList.toggle('hidden',currentRole==='employee'&&!employeeCan('add','sales'));
  hideAllViews();$('salesView').classList.remove('hidden');
  $('saleDate').value=today();
  await loadSalesData();
@@ -2628,6 +3042,8 @@ function updateSalePreview(){
 
 $('saleForm').addEventListener('submit',async e=>{
  e.preventDefault();
+ if(currentRole==='superAdmin'&&!getInstitutionId()){alert('Select one institution before recording a sale.');return;}
+ if(currentRole==='employee'&&!employeeCan('add','sales')){alert('You do not have permission to record sales.');return;}
  const p=selectedProduct();
  if(!p){alert('Select a product.');return;}
  const v=p.values||[];
@@ -2642,7 +3058,7 @@ $('saleForm').addEventListener('submit',async e=>{
  const remaining=stock-qty;
  const newValues=[...v];newValues[3]=String(remaining);
  const data={
-  module:'sales',category:'businesses',
+  module:'sales',category:'businesses',institutionId:getInstitutionId(),ownerUid:currentUser.uid,createdBy:currentUser.uid,archived:false,
   productId:p.id,productName:v[0],quantity:qty,
   sellingPrice:price,buyingPrice:buying,total,cost,
   profit:total-cost,remainingStock:remaining,
@@ -2717,6 +3133,7 @@ window.launchExcelApp=()=>{
 };
 
 window.openExcel=()=>{
+ if(currentRole==='employee'&&!employeeCan('view','excel')){alert('Excel access has not been assigned to your account.');return;}
  hideAllViews();$('excelView').classList.remove('hidden');
  $('excelMessage').textContent='Upload an Excel workbook to begin.';
  $('mappingArea').classList.add('hidden');$('excelPreview').innerHTML='';
@@ -2805,9 +3222,10 @@ window.previewExcel=event=>{
 window.saveExcelResults=async event=>{
  event.preventDefault();
  if(!currentUser||!preparedExcel.length){alert('Prepare Excel results first.');return;}
+ if(currentRole==='superAdmin'&&!getInstitutionId()){alert('Select one institution before saving examination results.');return;}
  const school=$('excelSchool').value.trim(),className=$('excelClass').value.trim();
  const exam=$('excelExam').value.trim(),term=$('excelTerm').value,year=$('excelYear').value.trim();
- if(!school||!className||!exam||!term||!year){alert('Complete the school, class, exam, term and year fields.');return;}
+ if(currentRole==='employee'&&!employeeCan('add','academics')&&!employeeCan('edit','academics')){alert('Your employee account does not have permission to add or update examination results.');return;}
  const button=$('saveExcelButton');button.disabled=true;let added=0,updated=0,skipped=0;
  const norm=v=>String(v??'').trim().toLowerCase().replace(/\s+/g,' ');
  try{
@@ -2833,11 +3251,13 @@ window.saveExcelResults=async event=>{
    seen.add(key);
    const match=index.get(key);
    if(match){
-    await updateDoc(recordDoc(match.id),{values,importedFromExcel:true,updatedAt:serverTimestamp()});
+    if(currentRole==='employee'&&!employeeCan('edit','academics')){skipped++;continue;}
+    await updateDoc(recordDoc(match.id),{values,importedFromExcel:true,updatedAt:serverTimestamp(),updatedBy:currentUser.uid});
     updated++;
    }else{
+    if(currentRole==='employee'&&!employeeCan('add','academics')){skipped++;continue;}
     const ref=doc(recordsRef());
-    await setDoc(ref,{module:'academics',category:'schools',values,importedFromExcel:true,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+    await setDoc(ref,{module:'academics',category:'schools',institutionId:getInstitutionId(),ownerUid:currentUser.uid,createdBy:currentUser.uid,archived:false,values,importedFromExcel:true,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
     const record={id:ref.id,module:'academics',category:'schools',values};index.set(key,record);added++;
    }
   }
@@ -2852,18 +3272,20 @@ window.saveExcelResults=async event=>{
 window.backToAcademics=()=>openCategory('schools');
 
 /* NOTIFICATION CENTRE */
-window.openNotifications=async()=>{hideAllViews();$('notificationsView').classList.remove('hidden');await loadNotifications();window.scrollTo(0,0);};
+window.openNotifications=async()=>{if(currentRole==='employee'&&!employeeCan('view','notifications')){alert('Notifications access has not been assigned to your account.');return;}hideAllViews();$('notificationsView').classList.remove('hidden');await loadNotifications();window.scrollTo(0,0);};
 window.saveQuickNotification=async()=>{
  const title=$('quickNoticeTitle').value.trim(),message=$('quickNoticeMessage').value.trim();
  if(!title||!message){alert('Enter a notification title and message.');return;}
  if(!currentUser){$('notificationMessage').textContent='Sign in before saving a notification.';return;}
+ if(currentRole==='superAdmin'&&!getInstitutionId()){$('notificationMessage').textContent='Select one institution before saving a notification.';return;}
+ if(currentRole==='employee'&&!employeeCan('add','notifications')){$('notificationMessage').textContent='Your employee account does not have permission to create notifications.';return;}
  const values=[title,'General',$('quickNoticeRecipient').value.trim(),$('quickNoticeEmail').value.trim(),$('quickNoticePhone').value.trim(),$('quickNoticeChannel').value,message,'General','',$('quickNoticeDate').value,$('quickNoticeTime').value,$('quickNoticePriority').value,'Saved','Unread',currentUser.email||'', ''];
- try{await addDoc(recordsRef(),{module:'notifications',category:currentCategory||'platform',values,read:false,createdAt:serverTimestamp(),createdBy:currentUser.uid});
+ try{await addDoc(recordsRef(),{module:'notifications',category:currentCategory||'platform',institutionId:getInstitutionId(),ownerUid:currentUser.uid,values,read:false,archived:false,createdAt:serverTimestamp(),createdBy:currentUser.uid});
  ['quickNoticeTitle','quickNoticeMessage','quickNoticeRecipient','quickNoticeEmail','quickNoticePhone','quickNoticeDate','quickNoticeTime'].forEach(id=>$(id).value='');$('notificationMessage').textContent='Notification saved with its recipient, channel and schedule details. Delivery still requires the configured backend/provider.';await loadNotifications();}
  catch(e){$('notificationMessage').textContent='Could not save notification: '+friendlyError(e);}
 };
 window.markAllNotificationsRead=async()=>{
- if(!currentUser)return;try{const rows=await getAllRecords();const pending=rows.filter(x=>x.module==='notifications'&&!x.read).map(x=>x.id);for(const id of pending)await updateDoc(recordDoc(id),{read:true,readAt:serverTimestamp()});$('notificationMessage').textContent=pending.length+' notification(s) marked as read.';await loadNotifications();}catch(e){$('notificationMessage').textContent='Could not update notifications: '+friendlyError(e);}
+ if(!currentUser)return;if(currentRole==='employee'&&!employeeCan('edit','notifications')){alert('You do not have permission to mark notifications as read.');return;}try{const rows=await getAllRecords();const pending=rows.filter(x=>x.module==='notifications'&&!x.read).map(x=>x.id);for(const id of pending)await updateDoc(recordDoc(id),{read:true,readAt:serverTimestamp()});$('notificationMessage').textContent=pending.length+' notification(s) marked as read.';await loadNotifications();}catch(e){$('notificationMessage').textContent='Could not update notifications: '+friendlyError(e);}
 };
 window.loadNotifications=async()=>{
  const host=$('notificationList');if(!currentUser){host.textContent='Sign in to view notifications.';return;}
@@ -2871,12 +3293,13 @@ window.loadNotifications=async()=>{
  const unread=rows.filter(x=>!x.read).length;$('notificationBadge').textContent=unread?'('+unread+')':'';
  if(!rows.length){host.textContent='No saved notifications yet.';return;}
  const table=document.createElement('table'),head=document.createElement('tr');['Status','Title','Recipient','Channel','Schedule','Message','Priority','Actions'].forEach(t=>{const th=document.createElement('th');th.textContent=t;head.appendChild(th);});table.appendChild(head);
- rows.forEach(r=>{const v=r.values||[];const tr=document.createElement('tr');[r.read?'Read':'Unread',v[0]||'',v[2]||'',v[5]||'',(v[9]||'')+' '+(v[10]||''),v[6]||'',v[11]||'Normal'].forEach(t=>{const td=document.createElement('td');td.textContent=t;tr.appendChild(td);});const td=document.createElement('td');const b=document.createElement('button');b.className='secondary';b.textContent=r.read?'Read':'Mark read';b.disabled=!!r.read;b.onclick=async()=>{await updateDoc(recordDoc(r.id),{read:true,readAt:serverTimestamp()});await loadNotifications();};td.appendChild(b);tr.appendChild(td);table.appendChild(tr);});host.innerHTML='';host.appendChild(table);
+ rows.forEach(r=>{const v=r.values||[];const tr=document.createElement('tr');[r.read?'Read':'Unread',v[0]||'',v[2]||'',v[5]||'',(v[9]||'')+' '+(v[10]||''),v[6]||'',v[11]||'Normal'].forEach(t=>{const td=document.createElement('td');td.textContent=t;tr.appendChild(td);});const td=document.createElement('td');const b=document.createElement('button');b.className='secondary';b.textContent=r.read?'Read':'Mark read';b.disabled=!!r.read||(currentRole==='employee'&&!employeeCan('edit','notifications'));b.onclick=async()=>{await updateDoc(recordDoc(r.id),{read:true,readAt:serverTimestamp()});await loadNotifications();};td.appendChild(b);tr.appendChild(td);table.appendChild(tr);});host.innerHTML='';host.appendChild(table);
  }catch(e){host.textContent='Could not load notifications: '+friendlyError(e);}
 };
 
 /* CALCULATORS */
 window.openCalculators=()=>{
+ if(currentRole==='employee'&&!employeeCan('view','calculators')){alert('Calculator access has not been assigned to your account.');return;}
  hideAllViews();$('calculatorsView').classList.remove('hidden');window.scrollTo(0,0);
 };
 window.calcFees=()=>{
@@ -3065,7 +3488,8 @@ function agriMakeField(field,value=''){
  let input;
  if(agriIsPhoto(field)){
   input=document.createElement('input');input.type='file';input.accept='image/*,.pdf,.doc,.docx';input.multiple=/photographs|documents/i.test(field);input.dataset.agriPhoto='1';
-  const hint=document.createElement('small');hint.className='agri-hint';hint.textContent=value?'A file is already saved. Choose a replacement or leave blank to keep it.':'Optional: choose from camera or phone gallery.';wrap.appendChild(input);wrap.appendChild(hint);
+  const hint=document.createElement('small');hint.className='agri-hint';hint.textContent=value?'A file is already saved. Choose another file to add or leave blank to keep it.':'Optional: choose from camera or phone gallery.';wrap.appendChild(input);wrap.appendChild(hint);
+  const linkInput=document.createElement('input');linkInput.type='url';linkInput.dataset.fileUrlFor=field;linkInput.placeholder='Or paste an optional secure file link';if(typeof value==='string'&&/^https?:\/\//i.test(value))linkInput.value=value;wrap.appendChild(linkInput);
   const preview=document.createElement('div');preview.className='agri-photo-list';preview.dataset.previewFor=field;wrap.appendChild(preview);
  }else if(agriInputType(field)==='textarea'){
   input=document.createElement('textarea');input.rows=2;input.value=value||'';
@@ -3076,7 +3500,7 @@ function agriMakeField(field,value=''){
  input.name='agri_'+field;input.dataset.field=field;input.required=false;input.placeholder='Optional';if(agriIsCalculatedField(field)){input.readOnly=true;input.title='Calculated automatically from the related entries.';}wrap.appendChild(input);return wrap;
 }
 async function agriGetRecords(moduleId=null,includeArchived=false){
- const snap=await getAllRecords();const out=[];const farmMode=moduleId?String(moduleId).startsWith('agri_fm'):agriIsFarmManagement();
+ const snap=await getAllRecords(includeArchived);const out=[];const farmMode=moduleId?String(moduleId).startsWith('agri_fm'):agriIsFarmManagement();
  snap.forEach(x=>{const isFarmModule=String(x.module||'').startsWith('agri_fm');const categoryMatches=farmMode?(x.category==='farmManagement'||(x.category==='agriculture'&&isFarmModule)):(x.category==='agriculture'&&!isFarmModule);if(categoryMatches&&String(x.module||'').startsWith('agri_')&&(includeArchived||!x.archived)&&(!moduleId||x.module===moduleId))out.push(x);});
  return out;
 }
@@ -3180,10 +3604,26 @@ window.agriOpenModule=agriOpenModule;
 window.agriBackToDashboard=async()=>{document.getElementById('agriModulePanel').classList.add('hidden');if(agriReturnView==='farmManagementView'){agriShowView('farmManagementView');await openFarmManagementDashboard();}else{agriShowView('agricultureView');document.getElementById('agriDashboardPanel').classList.remove('hidden');await agriRenderDashboard();}window.scrollTo(0,0);};
 async function agriUploadFiles(recordId,values){
  for(const [field,files] of Object.entries(agriSelectedFiles)){
-  if(!files||!files.length)continue;const urls=[];
-  for(const file of files){if(file.size>12*1024*1024)throw new Error(file.name+' is larger than 12 MB.');const path='users/'+currentUser.uid+'/agriculture/'+recordId+'/'+Date.now()+'_'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const ref=storageRef(storage,path);await uploadBytes(ref,file);urls.push(await getDownloadURL(ref));}
-  if(files.length>1){let previous=[];try{const parsed=JSON.parse(values[field]||'[]');previous=Array.isArray(parsed)?parsed:(values[field]?[values[field]]:[]);}catch(e){if(values[field])previous=[values[field]];}values[field]=JSON.stringify([...previous,...urls]);}else{values[field]=urls[0];}
+  if(!files||!files.length)continue;
+  if(files.length>4)throw new Error('Choose no more than four files for '+field+' at a time.');
+  const urls=[];
+  for(const file of files){
+   if(file.size>12*1024*1024)throw new Error(file.name+' is larger than 12 MB.');
+   if(file.type.startsWith('image/')){
+    const compressed=await compressProfilePhoto(file);
+    if(compressed.length>220000)throw new Error(file.name+' is still too large after compression. Choose a smaller image.');
+    urls.push(compressed);
+   }else{
+    const institutionId=getInstitutionId();if(!institutionId)throw new Error('Select one institution before uploading farm documents.');
+    const path='institutions/'+institutionId+'/agriculture/agri_'+agriCurrentModule+'/'+recordId+'/'+Date.now()+'_'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+    const ref=storageRef(storage,path);await uploadBytes(ref,file);urls.push(await getDownloadURL(ref));
+   }
+  }
+  let previous=[];try{const parsed=JSON.parse(values[field]||'[]');previous=Array.isArray(parsed)?parsed:(values[field]?[values[field]]:[]);}catch(e){if(values[field])previous=[values[field]];}
+  const combined=[...previous,...urls];values[field]=combined.length>1?JSON.stringify(combined):combined[0];
  }
+ const embeddedImageBytes=Object.values(values).reduce((sum,value)=>sum+(typeof value==='string'&&value.startsWith('data:image/')?value.length:0),0);
+ if(embeddedImageBytes>700000)throw new Error('The selected photos are too large to save together. Save fewer photos in this record or add them in separate records.');
  return values;
 }
 function agriCalculate(moduleId,v){
@@ -3222,17 +3662,18 @@ async function agriSaveRecord(e){
  e.preventDefault();if(!currentUser||!agriCurrentModule)return;if(['archive','audit'].includes(agriCurrentModule)){agriSetMessage('This is a protected history view. Use the recovery controls instead of adding records here.');return;}
  const permissionModule='agri_'+agriCurrentModule;
  if(currentRole==='employee'&&agriEditingId&&currentEmployeePermissions?.[permissionModule]?.edit!==true){agriSetMessage('Your employee account does not have permission to edit records in this farm workspace.');return;}
+ if(currentRole==='employee'&&!agriEditingId&&currentEmployeePermissions?.[permissionModule]?.add!==true){agriSetMessage('Your employee account does not have permission to add records in this farm workspace.');return;}
  const meta=agriModules[agriCurrentModule];
- const values={};meta.fields.forEach(field=>{const input=document.querySelector('#agriForm [data-field="'+CSS.escape(field)+'"]');if(!input)return;if(!input.dataset.agriPhoto)values[field]=input.value.trim();});
+ const values={};meta.fields.forEach(field=>{const input=document.querySelector('#agriForm [data-field="'+CSS.escape(field)+'"]');if(!input)return;if(!input.dataset.agriPhoto)values[field]=input.value.trim();else{const link=document.querySelector('#agriForm [data-file-url-for="'+CSS.escape(field)+'"]');if(link?.value.trim())values[field]=link.value.trim();}});
  agriCalculate('agri_'+agriCurrentModule,values);
  try{
   if(currentRole==='superAdmin' && !getInstitutionId()) throw new Error('Choose one institution from the institution selector before saving.');
-  if(agriEditingId){const previous=agriCurrentRows.find(r=>r.id===agriEditingId)?.values||{};agriModules[agriCurrentModule].fields.filter(agriIsPhoto).forEach(f=>{const selected=agriSelectedFiles[f]||[];if(!selected.length&&previous[f])values[f]=previous[f];else if(selected.length>0&&/photographs|documents/i.test(f)&&previous[f])values[f]=previous[f];});}
+  if(agriEditingId){const previous=agriCurrentRows.find(r=>r.id===agriEditingId)?.values||{};agriModules[agriCurrentModule].fields.filter(agriIsPhoto).forEach(f=>{const selected=agriSelectedFiles[f]||[];const link=document.querySelector('#agriForm [data-file-url-for="'+CSS.escape(f)+'"]');if(!selected.length&&!(link?.value.trim())&&previous[f])values[f]=previous[f];else if(selected.length>0&&/photographs|documents/i.test(f)&&previous[f])values[f]=previous[f];});}
   const col=agriRef();let id=agriEditingId;
   if(!id){const newRef=doc(col);id=newRef.id;}
   await agriUploadFiles(id,values);
   const payload={module:'agri_'+agriCurrentModule,category:agriRecordCategory(),ownerUid:currentUser.uid,institutionId:getInstitutionId(),createdBy:currentUser.uid,farmId:agriCurrentModule==='farms'?id:(agriCurrentModule==='fmFarmRegistration'?'':(agriSelectedFarm==='all'?'':agriSelectedFarm)),farmName:agriCurrentModule==='farms'?(values['Farm name']||values['Farm Name']||''):(agriCurrentModule==='fmFarmRegistration'?(values['Farm Name']||values['Farm name']||''):(agriSelectedFarm==='all'?'':agriFarmName(agriSelectedFarm))),values,archived:false,updatedAt:serverTimestamp()};
-  if(agriEditingId){const old=agriCurrentRows.find(r=>r.id===agriEditingId);await addDoc(col,{module:agriIsFarmManagement()?'agri_fm_audit':'agri_audit',category:agriRecordCategory(),ownerUid:currentUser.uid,institutionId:getInstitutionId(),createdBy:currentUser.uid,farmId:old?.farmId||agriSelectedFarm,values:{Action:'Edited',Module:meta.title,'Record reference':agriEditingId,'Change date':new Date().toISOString(),'Previous values':JSON.stringify(old?.values||{}),'Updated values':JSON.stringify(values)},createdAt:serverTimestamp()});await updateDoc(recordDoc(agriEditingId),payload);}
+  if(agriEditingId){const old=agriCurrentRows.find(r=>r.id===agriEditingId);await addDoc(col,{module:agriIsFarmManagement()?'agri_fm_audit':'agri_audit',permissionModule,category:agriRecordCategory(),ownerUid:currentUser.uid,institutionId:getInstitutionId(),createdBy:currentUser.uid,farmId:old?.farmId||agriSelectedFarm,values:{Action:'Edited',Module:meta.title,'Record reference':agriEditingId,'Change date':new Date().toISOString(),'Previous values':JSON.stringify(old?.values||{}),'Updated values':JSON.stringify(values)},createdAt:serverTimestamp()});await updateDoc(recordDoc(agriEditingId),payload);}
   else{payload.createdAt=serverTimestamp();await setDoc(doc(col,id),payload);}
   agriEditingId=null;agriSelectedFiles={};document.getElementById('agriForm').reset();document.getElementById('agriCancelEdit').classList.add('hidden');document.getElementById('agriSaveButton').textContent='Save record';
   await agriLoadFarms();await agriLoadModuleRecords();agriSetMessage('Record saved successfully.');
@@ -3242,25 +3683,28 @@ async function agriLoadModuleRecords(){
  const all=await agriGetRecords('agri_'+agriCurrentModule,true);const visible=agriSelectedFarm==='all'?all:all.filter(r=>r.farmId===agriSelectedFarm);
  agriCurrentRows=visible.filter(r=>!r.archived);agriCurrentDocs=agriCurrentRows.map(r=>r.id);agriRenderTable();
 }
-function agriPhotoCell(value,field=''){let urls=[];try{const p=JSON.parse(value);urls=Array.isArray(p)?p:[value];}catch(e){if(value)urls=[value];}const box=document.createElement('div');box.className='agri-photo-list';urls.forEach(url=>{if(/^https?:/.test(url)&&!/document/i.test(field)){const img=document.createElement('img');img.src=url;img.alt='Record photograph';box.appendChild(img);}else{const a=document.createElement('a');a.href=url;a.textContent='Open file';a.target='_blank';a.rel='noopener';box.appendChild(a);}});return box;}
+function agriPhotoCell(value,field=''){let urls=[];try{const p=JSON.parse(value);urls=Array.isArray(p)?p:[value];}catch(e){if(value)urls=[value];}const box=document.createElement('div');box.className='agri-photo-list';urls.forEach(url=>{if(/^data:image\//i.test(url)||(/^https?:/.test(url)&&!/document/i.test(field))){const img=document.createElement('img');img.src=url;img.alt='Record photograph';box.appendChild(img);}else{const a=document.createElement('a');a.href=url;a.textContent='Open file';a.target='_blank';a.rel='noopener';box.appendChild(a);}});return box;}
 function agriRenderTable(){
  const meta=agriModules[agriCurrentModule];const term=document.getElementById('agriSearchRecords').value.toLowerCase();const host=document.getElementById('agriRecordsTable');host.innerHTML='';
  const rows=agriCurrentRows.map((r,i)=>({r,i})).filter(({r})=>!term||Object.values(r.values||{}).join(' ').toLowerCase().includes(term));document.getElementById('agriRecordCount').textContent=rows.length+' saved record(s)';
  if(!rows.length){host.textContent='No saved records found.';return;}
  const canEdit=currentRole!=='employee'||currentEmployeePermissions?.['agri_'+agriCurrentModule]?.edit===true;
- const canDelete=currentRole!=='employee'||currentEmployeePermissions?.['agri_'+agriCurrentModule]?.delete===true;
+ const canDelete=currentRole==='superAdmin'||currentRole==='institutionAdmin';
+ const canArchive=currentRole!=='employee'||currentEmployeePermissions?.['agri_'+agriCurrentModule]?.delete===true||currentEmployeePermissions?.['agri_'+agriCurrentModule]?.edit===true;
  const wrap=document.createElement('div');wrap.className='agri-table-wrap';const table=document.createElement('table');const head=document.createElement('thead');const tr=document.createElement('tr');
  const selectTh=document.createElement('th');selectTh.textContent='Select';selectTh.style.display=canEdit||canDelete?'':'none';tr.appendChild(selectTh);meta.fields.forEach(f=>{const th=document.createElement('th');th.textContent=f;tr.appendChild(th);});const act=document.createElement('th');act.textContent='Actions';tr.appendChild(act);head.appendChild(tr);table.appendChild(head);
- const body=document.createElement('tbody');rows.forEach(({r,i})=>{const row=document.createElement('tr');const checkTd=document.createElement('td');checkTd.style.display=canEdit||canDelete?'':'none';const check=document.createElement('input');check.type='checkbox';check.dataset.docId=r.id;checkTd.appendChild(check);row.appendChild(checkTd);meta.fields.forEach(f=>{const td=document.createElement('td');const value=r.values?.[f]??'';if(agriIsPhoto(f)&&value)td.appendChild(agriPhotoCell(value,f));else td.textContent=String(value);row.appendChild(td);});const action=document.createElement('td');if(canEdit){const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.onclick=()=>agriEditRecord(i);action.appendChild(edit);const archive=document.createElement('button');archive.type='button';archive.className='danger';archive.textContent='Archive';archive.onclick=()=>agriArchiveRecord(i);action.appendChild(archive);}if(canDelete){const permanent=document.createElement('button');permanent.type='button';permanent.className='danger';permanent.textContent='Delete permanently';permanent.onclick=async()=>{if(confirm('Permanently delete this record? This cannot be undone.')){try{await deleteDoc(recordDoc(r.id));await agriLoadModuleRecords();}catch(e){agriSetMessage('Could not delete record: '+e.message);}}};action.appendChild(permanent);}if(!action.childElementCount)action.textContent='View only';row.appendChild(action);body.appendChild(row);});table.appendChild(body);wrap.appendChild(table);host.appendChild(wrap);
+ const body=document.createElement('tbody');rows.forEach(({r,i})=>{const row=document.createElement('tr');const checkTd=document.createElement('td');checkTd.style.display=canEdit||canDelete?'':'none';const check=document.createElement('input');check.type='checkbox';check.dataset.docId=r.id;checkTd.appendChild(check);row.appendChild(checkTd);meta.fields.forEach(f=>{const td=document.createElement('td');const value=r.values?.[f]??'';if(agriIsPhoto(f)&&value)td.appendChild(agriPhotoCell(value,f));else td.textContent=String(value);row.appendChild(td);});const action=document.createElement('td');if(canEdit){const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.onclick=()=>agriEditRecord(i);action.appendChild(edit);}if(canArchive){const archive=document.createElement('button');archive.type='button';archive.className='danger';archive.textContent='Archive';archive.onclick=()=>agriArchiveRecord(i);action.appendChild(archive);}if(!action.childElementCount)action.textContent='View only';row.appendChild(action);body.appendChild(row);});table.appendChild(body);wrap.appendChild(table);host.appendChild(wrap);
 }
-function agriEditRecord(index){if(currentRole==='employee'&&currentEmployeePermissions?.['agri_'+agriCurrentModule]?.edit!==true){agriSetMessage('Your employee account does not have edit permission.');return;}const row=agriCurrentRows[index];agriEditingId=row.id;agriSelectedFiles={};const meta=agriModules[agriCurrentModule];meta.fields.forEach(field=>{const input=document.querySelector('#agriForm [data-field="'+CSS.escape(field)+'"]');if(input&&!input.dataset.agriPhoto)input.value=row.values?.[field]??'';else if(input){input.title='Existing file: '+(row.values?.[field]||'')+'. Choose a new file to replace it.';const preview=document.querySelector('#agriForm [data-preview-for="'+CSS.escape(field)+'"]');if(preview&&row.values?.[field]){preview.innerHTML='';let urls=[];try{const parsed=JSON.parse(row.values[field]);urls=Array.isArray(parsed)?parsed:[row.values[field]];}catch(e){urls=[row.values[field]];}urls.forEach(url=>{if(/^https?:/.test(url)&&!(/documents/i.test(field))){const img=document.createElement('img');img.src=url;img.alt='Saved '+field;preview.appendChild(img);}else{const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent='Open saved file';preview.appendChild(a);}});}}});document.getElementById('agriCancelEdit').classList.remove('hidden');document.getElementById('agriSaveButton').textContent='Save changes';window.scrollTo(0,0);}
+function agriEditRecord(index){if(currentRole==='employee'&&currentEmployeePermissions?.['agri_'+agriCurrentModule]?.edit!==true){agriSetMessage('Your employee account does not have edit permission.');return;}const row=agriCurrentRows[index];agriEditingId=row.id;agriSelectedFiles={};const meta=agriModules[agriCurrentModule];meta.fields.forEach(field=>{const input=document.querySelector('#agriForm [data-field="'+CSS.escape(field)+'"]');if(input&&!input.dataset.agriPhoto)input.value=row.values?.[field]??'';else if(input){const linkInput=document.querySelector('#agriForm [data-file-url-for="'+CSS.escape(field)+'"]');if(linkInput)linkInput.value=typeof row.values?.[field]==='string'&&/^https?:\/\//i.test(row.values[field])?row.values[field]:'';input.title='Existing file: '+(row.values?.[field]||'')+'. Choose another file or leave blank to keep it.';const preview=document.querySelector('#agriForm [data-preview-for="'+CSS.escape(field)+'"]');if(preview&&row.values?.[field]){preview.innerHTML='';let urls=[];try{const parsed=JSON.parse(row.values[field]);urls=Array.isArray(parsed)?parsed:[row.values[field]];}catch(e){urls=[row.values[field]];}urls.forEach(url=>{if(/^data:image\//i.test(url)||(/^https?:/.test(url)&&!(/documents/i.test(field)))){const img=document.createElement('img');img.src=url;img.alt='Saved '+field;preview.appendChild(img);}else{const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent='Open saved file';preview.appendChild(a);}});}}});document.getElementById('agriCancelEdit').classList.remove('hidden');document.getElementById('agriSaveButton').textContent='Save changes';window.scrollTo(0,0);}
 window.agriCancelEdit=()=>{agriEditingId=null;agriSelectedFiles={};document.getElementById('agriForm').reset();document.querySelectorAll('#agriForm .agri-photo-list').forEach(x=>x.innerHTML='');document.getElementById('agriCancelEdit').classList.add('hidden');document.getElementById('agriSaveButton').textContent='Save record';};
-async function agriArchiveRecord(index){if(currentRole==='employee'&&currentEmployeePermissions?.['agri_'+agriCurrentModule]?.edit!==true){agriSetMessage('Your employee account does not have permission to archive records.');return;}const row=agriCurrentRows[index];if(!confirm('Move this record to the recoverable archive?'))return;try{await updateDoc(recordDoc(row.id),{archived:true,archivedAt:serverTimestamp()});await addDoc(agriRef(),{module:agriIsFarmManagement()?'agri_fm_audit':'agri_audit',category:agriRecordCategory(),ownerUid:currentUser.uid,institutionId:getInstitutionId(),createdBy:currentUser.uid,farmId:row.farmId,values:{Action:'Archived',Module:agriModules[agriCurrentModule].title,'Record reference':row.id,'Change date':new Date().toISOString(),'Previous values':JSON.stringify(row.values||{})},createdAt:serverTimestamp()});await agriLoadModuleRecords();agriSetMessage('Record archived. It can be restored from Archived Records & Recovery.');}catch(e){agriSetMessage('Could not archive record: '+e.message);}}
-window.agriDeleteSelected=async()=>{if(currentRole==='employee'&&currentEmployeePermissions?.['agri_'+agriCurrentModule]?.edit!==true){agriSetMessage('Your employee account does not have permission to archive records.');return;}const ids=[...document.querySelectorAll('#agriRecordsTable input[type=checkbox]:checked')].map(x=>x.dataset.docId);if(!ids.length){alert('Select at least one record.');return;}if(!confirm('Archive '+ids.length+' selected record(s)?'))return;for(const id of ids){const row=agriCurrentRows.find(x=>x.id===id);if(row)await updateDoc(recordDoc(id),{archived:true,archivedAt:serverTimestamp()});}await agriLoadModuleRecords();agriSetMessage(ids.length+' record(s) archived.');};
+async function agriArchiveRecord(index){if(currentRole==='employee'&&currentEmployeePermissions?.['agri_'+agriCurrentModule]?.edit!==true&&currentEmployeePermissions?.['agri_'+agriCurrentModule]?.delete!==true){agriSetMessage('Your employee account does not have permission to archive records.');return;}const row=agriCurrentRows[index];if(!confirm('Move this record to the recoverable archive?'))return;try{await updateDoc(recordDoc(row.id),{archived:true,archivedAt:serverTimestamp(),archivedBy:currentUser.uid});await addDoc(agriRef(),{module:agriIsFarmManagement()?'agri_fm_audit':'agri_audit',permissionModule:'agri_'+agriCurrentModule,category:agriRecordCategory(),ownerUid:currentUser.uid,institutionId:getInstitutionId(),createdBy:currentUser.uid,farmId:row.farmId,values:{Action:'Archived',Module:agriModules[agriCurrentModule].title,'Record reference':row.id,'Change date':new Date().toISOString(),'Previous values':JSON.stringify(row.values||{})},createdAt:serverTimestamp()});await agriLoadModuleRecords();agriSetMessage('Record archived. It can be restored from Archived Records & Recovery.');}catch(e){agriSetMessage('Could not archive record: '+e.message);}}
+window.agriDeleteSelected=async()=>{if(currentRole==='employee'&&currentEmployeePermissions?.['agri_'+agriCurrentModule]?.edit!==true&&currentEmployeePermissions?.['agri_'+agriCurrentModule]?.delete!==true){agriSetMessage('Your employee account does not have permission to archive records.');return;}const ids=[...document.querySelectorAll('#agriRecordsTable input[type=checkbox]:checked')].map(x=>x.dataset.docId);if(!ids.length){alert('Select at least one record.');return;}if(!confirm('Archive '+ids.length+' selected record(s)?'))return;for(const id of ids){const row=agriCurrentRows.find(x=>x.id===id);if(row)await updateDoc(recordDoc(id),{archived:true,archivedAt:serverTimestamp(),archivedBy:currentUser.uid});}await addDoc(agriRef(),{module:agriIsFarmManagement()?'agri_fm_audit':'agri_audit',permissionModule:'agri_'+agriCurrentModule,category:agriRecordCategory(),ownerUid:currentUser.uid,institutionId:getInstitutionId(),createdBy:currentUser.uid,values:{Action:'Bulk archive',Module:agriModules[agriCurrentModule].title,Count:ids.length,'Change date':new Date().toISOString()},createdAt:serverTimestamp()});await agriLoadModuleRecords();agriSetMessage(ids.length+' record(s) archived.');};
 window.agriSearchRecords=()=>agriRenderTable();
 window.agriExportExcel=()=>{if(!window.XLSX){alert('Excel library is unavailable.');return;}const meta=agriModules[agriCurrentModule],fields=meta.fields;const data=[fields.map(f=>agriExcelColumnLabel(meta,f)),...agriCurrentRows.map(r=>fields.map(f=>r.values?.[f]??''))];const ws=XLSX.utils.aoa_to_sheet(data);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,agriCurrentModule.slice(0,31));XLSX.writeFile(wb,'farm-management-'+agriCurrentModule+'.xlsx');};
 window.agriDownloadTemplate=()=>{if(!window.XLSX){alert('Excel library is unavailable.');return;}const meta=agriModules[agriCurrentModule];const ws=XLSX.utils.aoa_to_sheet([meta.fields.map(f=>agriExcelColumnLabel(meta,f))]);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Template');XLSX.writeFile(wb,'farm-management-'+agriCurrentModule+'-template.xlsx');};
 window.agriImportExcel=async()=>{
+ if(currentRole==='superAdmin'&&!getInstitutionId()){agriSetMessage('Select one institution before importing farm records.');return;}
+ if(currentRole==='employee'&&currentEmployeePermissions?.['agri_'+agriCurrentModule]?.add!==true){agriSetMessage('Your employee account does not have permission to import records into this farm workspace.');return;}
  const file=document.getElementById('agriExcelFile').files[0];if(!file){alert('Choose an Excel file first.');return;}if(!window.XLSX){alert('Excel library is unavailable.');return;}
  // Farm association is optional during Excel import.
  try{
@@ -3284,9 +3728,9 @@ function agriRenderArchiveTable(){
  agriCurrentRows.forEach(r=>{
   const tr=document.createElement('tr');
   [agriModules[(r.module||'').replace('agri_','')]?.title||r.module,r.farmName||'',r.archivedAt?.toDate?.().toLocaleString?.()||''].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});
-  const td=document.createElement('td');const canRestore=currentRole!=='employee'||currentEmployeePermissions?.[r.module]?.edit===true;const canDelete=currentRole!=='employee'||currentEmployeePermissions?.[r.module]?.delete===true;
-  if(canRestore){const restore=document.createElement('button');restore.textContent='Restore';restore.onclick=async()=>{try{await updateDoc(recordDoc(r.id),{archived:false,restoredAt:serverTimestamp()});await agriOpenArchive();}catch(e){agriSetMessage('Could not restore record: '+e.message);}};td.appendChild(restore);}
-  if(canDelete){const del=document.createElement('button');del.className='danger';del.textContent='Delete permanently';del.onclick=async()=>{if(confirm('Permanently delete this archived record?')){try{await deleteDoc(recordDoc(r.id));await agriOpenArchive();}catch(e){agriSetMessage('Could not delete record: '+e.message);}}};td.appendChild(del);}
+  const td=document.createElement('td');const canRestore=currentRole!=='employee'||currentEmployeePermissions?.[r.module]?.edit===true;const canDelete=currentRole==='superAdmin'||currentRole==='institutionAdmin';
+  if(canRestore){const restore=document.createElement('button');restore.textContent='Restore';restore.onclick=async()=>{try{await updateDoc(recordDoc(r.id),{archived:false,restoredAt:serverTimestamp(),restoredBy:currentUser.uid});await addDoc(agriRef(),{module:agriIsFarmManagement()?'agri_fm_audit':'agri_audit',permissionModule:r.module,category:agriRecordCategory(),ownerUid:currentUser.uid,institutionId:getInstitutionId(),createdBy:currentUser.uid,values:{Action:'Restored',Module:r.module,'Record reference':r.id,'Change date':new Date().toISOString()},createdAt:serverTimestamp()});await agriOpenArchive();}catch(e){agriSetMessage('Could not restore record: '+e.message);}};td.appendChild(restore);}
+  if(canDelete){const del=document.createElement('button');del.className='danger';del.textContent='Delete permanently';del.onclick=async()=>{if(confirm('Permanently delete this archived record?')){try{await addDoc(agriRef(),{module:agriIsFarmManagement()?'agri_fm_audit':'agri_audit',category:agriRecordCategory(),ownerUid:currentUser.uid,institutionId:getInstitutionId(),createdBy:currentUser.uid,values:{Action:'Permanent delete',Module:r.module,'Record reference':r.id,'Change date':new Date().toISOString()},createdAt:serverTimestamp()});await deleteDoc(recordDoc(r.id));await agriOpenArchive();}catch(e){agriSetMessage('Could not delete record: '+e.message);}}};td.appendChild(del);}
   if(!td.childElementCount)td.textContent='View only';tr.appendChild(td);body.appendChild(tr);
  });table.appendChild(body);host.appendChild(table);
 }
@@ -3298,7 +3742,7 @@ window.agriShowDashboardPanel=()=>{document.getElementById('agriModulePanel').cl
 window.addEventListener('online',()=>{const s=document.getElementById('agriMessage');if(s)s.textContent='Internet connection restored. New changes can now synchronise.';});
 
 document.getElementById('agriForm').addEventListener('submit',agriSaveRecord);
-document.getElementById('agriFormGrid').addEventListener('change',event=>{const input=event.target;if(input&&input.dataset&&input.dataset.agriPhoto==='1'){agriSelectedFiles[input.dataset.field]=[...(input.files||[])];agriPreviewFiles(input);}});
+document.getElementById('agriFormGrid').addEventListener('change',event=>{const input=event.target;if(input&&input.dataset&&input.dataset.agriPhoto==='1'){agriSelectedFiles[input.dataset.field]=[...(input.files||[])];if(input.files?.length){const link=document.querySelector('#agriForm [data-file-url-for="'+CSS.escape(input.dataset.field)+'"]');if(link)link.value='';}agriPreviewFiles(input);}});
 document.getElementById('agriFormGrid').addEventListener('input',()=>{if(!agriCurrentModule)return;const values={};agriModules[agriCurrentModule].fields.forEach(field=>{const input=document.querySelector('#agriForm [data-field="'+CSS.escape(field)+'"]');if(input&&!input.dataset.agriPhoto)values[field]=input.value.trim();});agriCalculate('agri_'+agriCurrentModule,values);agriModules[agriCurrentModule].fields.filter(agriIsCalculatedField).forEach(field=>{const input=document.querySelector('#agriForm [data-field="'+CSS.escape(field)+'"]');if(input)input.value=values[field]??'';});});
 
 </script>
