@@ -80,7 +80,10 @@ th{background:#edf4f0}
 .statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:12px 0}
 .stat{background:#edf4f0;border-radius:9px;padding:13px}
 .stat strong{display:block;color:var(--green);font-size:20px;margin-top:5px}
-.registration-shortcuts{background:#f1f7f3;border:1px solid #cfe2d5;border-radius:10px;padding:14px;margin:14px 0}\n.registration-shortcuts h3{margin:0 0 6px;color:var(--green)}\n.registration-shortcuts .actions{margin:10px 0 0}\n.searchbox{max-width:650px;margin:15px auto;position:relative}
+.registration-shortcuts{background:#f1f7f3;border:1px solid #cfe2d5;border-radius:10px;padding:14px;margin:14px 0}
+.registration-shortcuts h3{margin:0 0 6px;color:var(--green)}
+.registration-shortcuts .actions{margin:10px 0 0}
+.searchbox{max-width:650px;margin:15px auto;position:relative}
 .searchbox input{margin:0}
 .suggestions{position:absolute;top:100%;left:0;right:0;background:white;border:1px solid var(--line);border-radius:8px;z-index:50;max-height:330px;overflow:auto;box-shadow:0 5px 15px #0002}
 .suggestion{display:block;width:100%;text-align:left;background:white;color:var(--ink);border-radius:0;border-bottom:1px solid var(--line);font-weight:400}
@@ -1149,16 +1152,12 @@ async function loadTrustedAccount(){
  const profileSnap=await getDoc(doc(db,'users',currentUser.uid));
  currentProfile=profileSnap.exists()?profileSnap.data():null;
  currentEmployeePermissions={};
- if(currentUser.uid==='hrqnLeSmi4UaFmiDYSMbfSiMYSv1'){
-  currentRole='superAdmin';
-  selectedInstitutionId='all';
-  return;
- }
  if(!currentProfile)return;
  const active=currentProfile.active ?? currentProfile.Active ?? false;
  const role=String(currentProfile.role ?? currentProfile.Role ?? '').trim().toLowerCase();
  if(active!==true)return;
- if(['institutionadmin','institution admin','admin'].includes(role)) currentRole='institutionAdmin';
+ if(['superadmin','super admin'].includes(role)) { currentRole='superAdmin'; selectedInstitutionId='all'; return; }
+ else if(['institutionadmin','institution admin','admin'].includes(role)) currentRole='institutionAdmin';
  else if(role==='employee') currentRole='employee';
  if(currentRole==='institutionAdmin' && !(currentProfile.institutionId || currentProfile.InstitutionId)) currentRole=null;
  if(currentRole==='employee'){
@@ -1315,7 +1314,7 @@ onAuthStateChanged(auth,async user=>{
   document.body.dataset.accountRole=currentRole||'user';
   const lastLogin=user.metadata?.lastSignInTime||'Not available';
   $('userLabel').textContent='Signed in as '+user.email+' | Role: '+(currentRole||'pending')+' | Last login: '+lastLogin;
-  $('roleStatus').textContent=currentRole==='superAdmin'?'Super Admin access verified using the trusted Firebase UID.':currentRole==='institutionAdmin'?'Institution Admin access verified using your trusted Firestore profile.':currentRole==='employee'?'Employee access verified. Your assigned module permissions are loaded from your institution profile.':'Your account has no active approved role or institution assignment. Contact the Super Admin.';
+  $('roleStatus').textContent=currentRole==='superAdmin'?'Super Admin access verified using the active trusted Firestore role profile.':currentRole==='institutionAdmin'?'Institution Admin access verified using your trusted Firestore profile.':currentRole==='employee'?'Employee access verified. Your assigned module permissions are loaded from your institution profile.':'Your account has no active approved role or institution assignment. Contact the Super Admin.';
   const canAdmin=currentRole==='institutionAdmin'||currentRole==='superAdmin';
   $('roleSwitchBar').classList.toggle('hidden',!canAdmin);
   $('openRoleDashboard').textContent=currentRole==='superAdmin'?'Open Super Admin dashboard':'Open Institution Admin dashboard';
@@ -3030,15 +3029,15 @@ const agriModules={
 // The 8th icon has its own nine-module list. Its records use the selected
 // institution's secure records collection and unique module IDs to stay separate.
 Object.assign(agriModules,{
- fmFarmRegistration:{title:'Farm Registration Details',group:'Farm Management',icon:'🌾',fmOnly:true,fields:['Farm Name','Owner','Location','Farm Size','Main Activities','Farm Manager','Main Phone Number','Water Source','Permanent Workers','All Assets','Cost of All Structures','Land Ownership','Notes']},
- fmCropsFields:{title:'Crop Farming & Fields',group:'Farm Management',icon:'🌱',fmOnly:true,fieldGroups:[{title:'Crop Details',fields:['Crop Name','Crop Variety','Size of Land Planted','Expected Harvest','Amount of Harvest']},{title:'Total Costs',fields:['Cost of Ploughing','Cost of Seeds','Chemicals (e.g. Herbicides)','Fertilizers','Labour Costs','Transportation Costs']},{title:'Harvest Details',fields:['Materials Used','Remains','Quantity of Harvest','Reason for Deferment in Harvest']}],fields:['Crop Name','Crop Variety','Size of Land Planted','Expected Harvest','Amount of Harvest','Cost of Ploughing','Cost of Seeds','Chemicals (e.g. Herbicides)','Fertilizers','Labour Costs','Transportation Costs','Materials Used','Remains','Quantity of Harvest','Reason for Deferment in Harvest']},
- fmLivestock:{title:'Livestock & Animal Records',group:'Farm Management',icon:'🐄',fmOnly:true,fieldGroups:[{title:'Food',fields:['Seller','Type','Transportation Costs','Buyer','Days Expected to Last','Days It Lasted','Cost of Buying','Reason for Difference in Days Lasted','Supplements in Food']},{title:'Water',fields:['Frequency in a Day','Source','Any Medication Through Water']}],fields:['Seller','Type','Transportation Costs','Buyer','Days Expected to Last','Days It Lasted','Cost of Buying','Reason for Difference in Days Lasted','Supplements in Food','Frequency in a Day','Source','Any Medication Through Water']},
- fmWorkersPayroll:{title:'Farm Workers & Payroll',group:'Farm Management',icon:'👩‍🌾',fmOnly:true,fields:["Workers' Full Names",'Phone Number','Role / Duty','Employment Type','Starting Date','Monthly Salary','Working Days','Achievements','Progress','Working Hours','Suggestions from Workers','Notes']},
- fmMachinery:{title:'Farm Machinery Management',group:'Farm Management',icon:'🚜',fmOnly:true,fields:['Equipment','Date Acquired','Costs','Current Condition','Regularity of Service','Seller','Responsible Person','Cost of Repairing']},
- fmActivities:{title:'Farm Activities',group:'Farm Management',icon:'🧑‍🌾',fmOnly:true,fields:['Activity Date','Activity Type','Work Description','Workers Involved','Materials Used','Other Costs','Supervisor','Expected Time','Time Taken','Reason for Delay','Total Costs','Notes']},
- fmCustomers:{title:'Farm Buyers & Customers',group:'Farm Management',icon:'🤝',fmOnly:true,fields:['Buyer / Customer','Type of Buyer','Phone Number','Location','Product Purchased','Quantity Bought','Amount Paid','Payment Terms','Frequency of Buying']},
+ fmFarmRegistration:{title:'Farm Registration Details',group:'Farm Management',icon:'🌾',fmOnly:true,fields:['Farm Name','Owner','Location','Farm Size','Main Activities','Farm Manager','Main Phone Number','Water Source','Permanent Workers','All Assets','Cost of All Structures','Land Ownership','Farm Photograph(s)','Notes']},
+ fmCropsFields:{title:'Crop Farming & Fields',group:'Farm Management',icon:'🌱',fmOnly:true,fieldGroups:[{title:'Crop Details',fields:['Crop Name','Crop Variety','Size of Land Planted','Expected Harvest','Amount of Harvest']},{title:'Total Costs',fields:['Cost of Ploughing','Cost of Seeds','Chemicals (e.g. Herbicides)','Fertilizers','Labour Costs','Transportation Costs']},{title:'Harvest Details',fields:['Materials Used','Remains','Quantity of Harvest','Reason for Deferment in Harvest','Crop / Field Photograph(s)']}],fields:['Crop Name','Crop Variety','Size of Land Planted','Expected Harvest','Amount of Harvest','Cost of Ploughing','Cost of Seeds','Chemicals (e.g. Herbicides)','Fertilizers','Labour Costs','Transportation Costs','Materials Used','Remains','Quantity of Harvest','Reason for Deferment in Harvest','Crop / Field Photograph(s)']},
+ fmLivestock:{title:'Livestock & Animal Records',group:'Farm Management',icon:'🐄',fmOnly:true,fieldGroups:[{title:'Food',fields:['Seller','Type','Transportation Costs','Buyer','Days Expected to Last','Days It Lasted','Cost of Buying','Reason for Difference in Days Lasted','Supplements in Food']},{title:'Water',fields:['Frequency in a Day','Source','Any Medication Through Water','Animal Photograph(s)']}],fields:['Seller','Type','Transportation Costs','Buyer','Days Expected to Last','Days It Lasted','Cost of Buying','Reason for Difference in Days Lasted','Supplements in Food','Frequency in a Day','Source','Any Medication Through Water','Animal Photograph(s)']},
+ fmWorkersPayroll:{title:'Farm Workers & Payroll',group:'Farm Management',icon:'👩‍🌾',fmOnly:true,fields:["Workers' Full Names",'Phone Number','Role / Duty','Employment Type','Starting Date','Monthly Salary','Working Days','Achievements','Progress','Working Hours','Suggestions from Workers','Worker Photograph','Notes']},
+ fmMachinery:{title:'Farm Machinery Management',group:'Farm Management',icon:'🚜',fmOnly:true,fields:['Equipment','Date Acquired','Costs','Current Condition','Regularity of Service','Seller','Responsible Person','Cost of Repairing','Equipment Photograph','Service / Repair Documents']},
+ fmActivities:{title:'Farm Activities',group:'Farm Management',icon:'🧑‍🌾',fmOnly:true,fields:['Activity Date','Activity Type','Work Description','Workers Involved','Materials Used','Other Costs','Supervisor','Expected Time','Time Taken','Reason for Delay','Total Costs','Activity Photograph(s)','Notes']},
+ fmCustomers:{title:'Farm Buyers & Customers',group:'Farm Management',icon:'🤝',fmOnly:true,fields:['Buyer / Customer','Type of Buyer','Phone Number','Location','Product Purchased','Quantity Bought','Amount Paid','Payment Terms','Frequency of Buying','Buyer / Customer Photograph or Document']},
  fmFinance:{title:'Farm Profit & Loss',group:'Farm Management',icon:'📊',fmOnly:true,fields:['Period Start Date','Period End Date','Income from Crops','Income from Livestock','Other Incomes','Seeds and Fertilizer','Chemicals and Animal Health','Labour and Wages','Machinery and Repairs','Transport and Marketing','Other Expenses','Total Income','Profit/Loss','Notes','Prepared By']},
- fmSales:{title:'Farm Products Sales',group:'Farm Management',icon:'🛒',fmOnly:true,fields:['Sale Date','Product','Crop and Livestock Unit','Quantity Sold','Unit of Measure','Selling Price per Unit','Total Sales','Buyer Phone Number','Transport Costs','Amount Received','Payment Method','Receipt','Time Sold']}
+ fmSales:{title:'Farm Products Sales',group:'Farm Management',icon:'🛒',fmOnly:true,fields:['Sale Date','Product','Crop and Livestock Unit','Quantity Sold','Unit of Measure','Selling Price per Unit','Total Sales','Buyer Phone Number','Transport Costs','Amount Received','Payment Method','Receipt','Product Photograph','Time Sold']}
 });
 
 let agriCurrentModule='';
@@ -3074,7 +3073,7 @@ function agriMakeField(field,value=''){
   input=document.createElement('input');input.type=agriInputType(field);input.value=value||'';
   if(input.type==='number'){input.step='any';}
  }
- input.name='agri_'+field;input.dataset.field=field;input.placeholder='Optional';if(agriIsCalculatedField(field)){input.readOnly=true;input.title='Calculated automatically from the related entries.';}wrap.appendChild(input);return wrap;
+ input.name='agri_'+field;input.dataset.field=field;input.required=false;input.placeholder='Optional';if(agriIsCalculatedField(field)){input.readOnly=true;input.title='Calculated automatically from the related entries.';}wrap.appendChild(input);return wrap;
 }
 async function agriGetRecords(moduleId=null,includeArchived=false){
  const snap=await getAllRecords();const out=[];const farmMode=moduleId?String(moduleId).startsWith('agri_fm'):agriIsFarmManagement();
@@ -3085,7 +3084,7 @@ async function agriLoadFarms(){
  const rows=await agriGetRecords('agri_farms');agriFarmOptions=rows;
  const sel=document.getElementById('agriFarmFilter');if(!sel)return;
  const old=agriSelectedFarm;sel.innerHTML='<option value="all">All farms / consolidated view</option>';
- rows.forEach(f=>{const o=document.createElement('option');o.value=f.id;o.textContent=f.values?.['Farm name']||'Unnamed farm';sel.appendChild(o);});
+ rows.forEach(f=>{const o=document.createElement('option');o.value=f.id;o.textContent=f.values?.['Farm name']||f.values?.['Farm Name']||'Unnamed farm';sel.appendChild(o);});
  sel.value=[...sel.options].some(o=>o.value===old)?old:'all';agriSelectedFarm=sel.value;
 }
 function agriSetMessage(message){const el=document.getElementById('agriMessage');if(el)el.textContent=message;}
@@ -3143,7 +3142,7 @@ async function agriRenderDashboard(){
  await agriLoadFarms();
  const all=await agriGetRecords();const farmRecords=await agriGetRecords('agri_farms');
  const selected=agriVisibleRecords(all);const total=(m)=>selected.filter(x=>x.module==='agri_'+m).length;
- const farmName=agriSelectedFarm==='all'?'All farms':(farmRecords.find(f=>f.id===agriSelectedFarm)?.values?.['Farm name']||'Selected farm');
+ const farmName=agriSelectedFarm==='all'?'All farms':(farmRecords.find(f=>f.id===agriSelectedFarm)?.values?.['Farm name']||farmRecords.find(f=>f.id===agriSelectedFarm)?.values?.['Farm Name']||'Selected farm');
  document.getElementById('agriCurrentFarmLabel').textContent=farmName;
  document.getElementById('agriStats').innerHTML='';
  const stats=[['Registered farms',farmRecords.length],['Crop records',total('crops')],['Livestock records',total('livestock')],['Worker records',total('workers')],['Sales records',total('sales')],['Expense records',total('expenses')]];
@@ -3183,7 +3182,7 @@ async function agriUploadFiles(recordId,values){
  for(const [field,files] of Object.entries(agriSelectedFiles)){
   if(!files||!files.length)continue;const urls=[];
   for(const file of files){if(file.size>12*1024*1024)throw new Error(file.name+' is larger than 12 MB.');const path='users/'+currentUser.uid+'/agriculture/'+recordId+'/'+Date.now()+'_'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const ref=storageRef(storage,path);await uploadBytes(ref,file);urls.push(await getDownloadURL(ref));}
-  values[field]=files.length>1?JSON.stringify([...(Array.isArray(values[field])?values[field]:[]),...urls]):urls[0];
+  if(files.length>1){let previous=[];try{const parsed=JSON.parse(values[field]||'[]');previous=Array.isArray(parsed)?parsed:(values[field]?[values[field]]:[]);}catch(e){if(values[field])previous=[values[field]];}values[field]=JSON.stringify([...previous,...urls]);}else{values[field]=urls[0];}
  }
  return values;
 }
@@ -3218,7 +3217,7 @@ function agriPreviewFiles(input){
  const field=input.dataset.field;const host=document.querySelector('#agriForm [data-preview-for="'+CSS.escape(field)+'"]');if(!host)return;host.innerHTML='';
  [...(input.files||[])].forEach(file=>{if(file.type.startsWith('image/')){const img=document.createElement('img');img.alt='Selected '+field;img.src=URL.createObjectURL(file);host.appendChild(img);}else{const span=document.createElement('small');span.textContent=file.name;host.appendChild(span);}});
 }
-function agriFarmName(id){return agriFarmOptions.find(f=>f.id===id)?.values?.['Farm name']||'';}
+function agriFarmName(id){const values=agriFarmOptions.find(f=>f.id===id)?.values||{};return values['Farm name']||values['Farm Name']||'';}
 async function agriSaveRecord(e){
  e.preventDefault();if(!currentUser||!agriCurrentModule)return;if(['archive','audit'].includes(agriCurrentModule)){agriSetMessage('This is a protected history view. Use the recovery controls instead of adding records here.');return;}
  const permissionModule='agri_'+agriCurrentModule;
@@ -3228,11 +3227,11 @@ async function agriSaveRecord(e){
  agriCalculate('agri_'+agriCurrentModule,values);
  try{
   if(currentRole==='superAdmin' && !getInstitutionId()) throw new Error('Choose one institution from the institution selector before saving.');
-  if(agriEditingId){const previous=agriCurrentRows.find(r=>r.id===agriEditingId)?.values||{};agriModules[agriCurrentModule].fields.filter(agriIsPhoto).forEach(f=>{if(!agriSelectedFiles[f]?.length&&previous[f])values[f]=previous[f];});}
+  if(agriEditingId){const previous=agriCurrentRows.find(r=>r.id===agriEditingId)?.values||{};agriModules[agriCurrentModule].fields.filter(agriIsPhoto).forEach(f=>{const selected=agriSelectedFiles[f]||[];if(!selected.length&&previous[f])values[f]=previous[f];else if(selected.length>0&&/photographs|documents/i.test(f)&&previous[f])values[f]=previous[f];});}
   const col=agriRef();let id=agriEditingId;
   if(!id){const newRef=doc(col);id=newRef.id;}
   await agriUploadFiles(id,values);
-  const payload={module:'agri_'+agriCurrentModule,category:agriRecordCategory(),ownerUid:currentUser.uid,institutionId:getInstitutionId(),createdBy:currentUser.uid,farmId:agriCurrentModule==='farms'?id:(agriCurrentModule==='fmFarmRegistration'?'':(agriSelectedFarm==='all'?'':agriSelectedFarm)),farmName:agriCurrentModule==='farms'?(values['Farm name']||''):(agriCurrentModule==='fmFarmRegistration'||agriSelectedFarm==='all'?'':agriFarmName(agriSelectedFarm)),values,archived:false,updatedAt:serverTimestamp()};
+  const payload={module:'agri_'+agriCurrentModule,category:agriRecordCategory(),ownerUid:currentUser.uid,institutionId:getInstitutionId(),createdBy:currentUser.uid,farmId:agriCurrentModule==='farms'?id:(agriCurrentModule==='fmFarmRegistration'?'':(agriSelectedFarm==='all'?'':agriSelectedFarm)),farmName:agriCurrentModule==='farms'?(values['Farm name']||values['Farm Name']||''):(agriCurrentModule==='fmFarmRegistration'?(values['Farm Name']||values['Farm name']||''):(agriSelectedFarm==='all'?'':agriFarmName(agriSelectedFarm))),values,archived:false,updatedAt:serverTimestamp()};
   if(agriEditingId){const old=agriCurrentRows.find(r=>r.id===agriEditingId);await addDoc(col,{module:agriIsFarmManagement()?'agri_fm_audit':'agri_audit',category:agriRecordCategory(),ownerUid:currentUser.uid,institutionId:getInstitutionId(),createdBy:currentUser.uid,farmId:old?.farmId||agriSelectedFarm,values:{Action:'Edited',Module:meta.title,'Record reference':agriEditingId,'Change date':new Date().toISOString(),'Previous values':JSON.stringify(old?.values||{}),'Updated values':JSON.stringify(values)},createdAt:serverTimestamp()});await updateDoc(recordDoc(agriEditingId),payload);}
   else{payload.createdAt=serverTimestamp();await setDoc(doc(col,id),payload);}
   agriEditingId=null;agriSelectedFiles={};document.getElementById('agriForm').reset();document.getElementById('agriCancelEdit').classList.add('hidden');document.getElementById('agriSaveButton').textContent='Save record';
@@ -3271,7 +3270,7 @@ window.agriImportExcel=async()=>{
   const preview=document.getElementById('agriExcelPreview');const table=document.createElement('table');const head=document.createElement('tr');fields.slice(0,6).forEach(f=>{const th=document.createElement('th');th.textContent=f;head.appendChild(th);});table.appendChild(head);prepared.slice(0,8).forEach(values=>{const tr=document.createElement('tr');fields.slice(0,6).forEach(f=>{const td=document.createElement('td');td.textContent=values[f]||'';tr.appendChild(td);});table.appendChild(tr);});preview.innerHTML='';const note=document.createElement('p');note.className='small';note.textContent='Preview: '+prepared.length+' non-empty row(s). Showing up to 8 rows and 6 columns. Empty rows are ignored; exact duplicate records will be skipped.';preview.append(note,table);
   if(!confirm('Review the preview above. Import '+prepared.length+' record(s) into '+agriModules[agriCurrentModule].title+'?'))return;
   const existing=await agriGetRecords('agri_'+agriCurrentModule);const signatures=new Set(existing.map(r=>JSON.stringify(fields.map(f=>r.values?.[f]??''))));let saved=0,duplicates=0;
-  for(const values of prepared){const signature=JSON.stringify(fields.map(f=>values[f]??''));if(signatures.has(signature)){duplicates++;continue;}const ref=doc(agriRef());const farmId=agriCurrentModule==='farms'?ref.id:(agriCurrentModule==='fmFarmRegistration'?'':(agriSelectedFarm==='all'?'':agriSelectedFarm));await setDoc(ref,{module:'agri_'+agriCurrentModule,category:agriRecordCategory(),ownerUid:currentUser.uid,institutionId:getInstitutionId(),createdBy:currentUser.uid,farmId,farmName:agriCurrentModule==='farms'?(values['Farm name']||''):(agriCurrentModule==='fmFarmRegistration'||agriSelectedFarm==='all'?'':agriFarmName(agriSelectedFarm)),values,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),archived:false,importedFromExcel:true});signatures.add(signature);saved++;}
+  for(const values of prepared){const signature=JSON.stringify(fields.map(f=>values[f]??''));if(signatures.has(signature)){duplicates++;continue;}const ref=doc(agriRef());const farmId=agriCurrentModule==='farms'?ref.id:(agriCurrentModule==='fmFarmRegistration'?'':(agriSelectedFarm==='all'?'':agriSelectedFarm));await setDoc(ref,{module:'agri_'+agriCurrentModule,category:agriRecordCategory(),ownerUid:currentUser.uid,institutionId:getInstitutionId(),createdBy:currentUser.uid,farmId,farmName:agriCurrentModule==='farms'?(values['Farm name']||values['Farm Name']||''):(agriCurrentModule==='fmFarmRegistration'?(values['Farm Name']||values['Farm name']||''):(agriSelectedFarm==='all'?'':agriFarmName(agriSelectedFarm))),values,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),archived:false,importedFromExcel:true});signatures.add(signature);saved++;}
   await agriLoadFarms();await agriLoadModuleRecords();agriSetMessage('Excel import completed: '+saved+' record(s) saved; '+duplicates+' duplicate(s) skipped.');
  }catch(e){agriSetMessage('Excel import failed: '+e.message);}
 };
