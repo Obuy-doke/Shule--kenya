@@ -138,7 +138,24 @@ footer{text-align:center;color:var(--muted);padding:24px}
 @media(max-width:600px){.fm-module-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.fm-module-card{min-height:96px;padding:6px}.fm-module-card img{width:48px;height:44px}.fm-module-card strong{font-size:11px}.agri-entry-table td{min-width:150px}}
 @media(max-width:360px){.fm-module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+
+/* Simple, self-explanatory forms */
+.form-help,.small{line-height:1.5}
+#moduleView label,.agri-field label{display:block;font-weight:600;margin:0 0 5px;color:#243247}
+#moduleView input,#moduleView select,#moduleView textarea,.agri-field input,.agri-field select,.agri-field textarea{min-height:42px;border-radius:8px;padding:9px;font-size:15px;max-width:100%}
+#moduleView .actions button,.agri-panel .actions button{min-height:42px}
+#moduleAdvicePanel summary{padding:4px 0}
+#moduleAdvicePanel[open]{padding:12px}
 </style>
+
+<style id="strict-role-dashboard-visibility">
+/* Each signed-in role can see only its own management dashboard. */
+body[data-account-role="institutionAdmin"] #superAdminDashboard,
+body[data-account-role="employee"] #superAdminDashboard,
+body[data-account-role="employee"] #adminDashboard,
+body[data-account-role="superAdmin"] #adminDashboard { display:none !important; }
+</style>
+
 </head>
 
 <body>
@@ -150,6 +167,7 @@ footer{text-align:center;color:var(--muted);padding:24px}
 
 <nav id="mainNav" class="hidden">
  <button onclick="showDashboard()">Main Dashboard</button>
+ <button onclick="openNotifications()">🔔 Notifications <span id="notificationBadge"></span></button>
  <button onclick="signOutUser()">Sign out</button>
 </nav>
 
@@ -158,7 +176,7 @@ footer{text-align:center;color:var(--muted);padding:24px}
 <!-- LOGIN -->
 <section id="authView" class="authbox">
  <h2>Sign in to Kenya Management Hub</h2>
- <p class="small">Create an account or sign in to access your management system.</p>
+ <p class="small">One secure sign-in for Super Admins, Institution Admins and Employees. Your dashboard is selected automatically from your approved account role.</p>
  <label>Email address</label>
  <input id="email" type="email" placeholder="you@example.com">
  <label>Password</label>
@@ -184,7 +202,7 @@ footer{text-align:center;color:var(--muted);padding:24px}
   </div>
   <div id="institutionFilterPanel" class="panel hidden" style="margin:12px 0;padding:12px">
    <strong>Institution Selector</strong>
-   <p class="small">Super Admin view. Select an institution to scope sector records and reports. The institution list and filter will be connected to the secured Firebase institution collection when rules are updated.</p>
+   <p class="small">Super Admin view. Select one institution to add or change records, or choose All institutions to view records across institutions.</p>
    <label for="institutionSelector">Institution</label>
    <select id="institutionSelector" onchange="setSelectedInstitution(this.value)"><option value="all">All institutions</option></select>
    <label for="institutionTypeFilter">Institution type</label>
@@ -224,12 +242,28 @@ footer{text-align:center;color:var(--muted);padding:24px}
   <button class="main-card" onclick="openFarmManagementDashboard()">
    <span class="main-icon">🚜</span><strong>Farm Management</strong>
   </button>
+  <button class="main-card" onclick="openCategory('cctv')">
+   <span class="main-icon">📹</span><strong>CCTV & Security</strong>
+  </button>
+  <button class="main-card" onclick="openCategory('trackers')">
+   <span class="main-icon">📍</span><strong>Trackers & Asset Tracking</strong>
+  </button>
+  <button class="main-card" onclick="openCategory('moneyTransfer')">
+   <span class="main-icon">💸</span><strong>Money Transfer</strong>
+  </button>
  </div>
 </section>
 
-<!-- ROLE-SPECIFIC MANAGEMENT DASHBOARDS. Visibility is based on Firebase custom claims. -->
+<section id="accountPendingView" class="panel hidden">
+ <h2>Account awaiting role assignment</h2>
+ <p>Your sign-in is recognised, but this account has not yet been assigned one of the approved roles: Super Admin, Institution Admin or Employee.</p>
+ <p class="small">Contact the platform Super Admin or your Institution Admin. Your account will not receive management access until an authorised administrator assigns your role.</p>
+ <button type="button" onclick="signOutUser()">Sign out</button>
+</section>
+
+<!-- ROLE-SPECIFIC MANAGEMENT DASHBOARDS. Visibility is based on the verified Firebase UID and trusted Firestore profile. -->
 <section id="adminDashboard" class="panel hidden">
- <div class="topline"><div><h2>Institution Admin Dashboard</h2><p class="small">Manage your own institution and its eight sectors.</p></div><button class="secondary" onclick="showDashboard()">Open Hub dashboard</button></div>
+ <div class="topline"><div><h2>Institution Admin Dashboard</h2><p class="small">Manage your own institution and its management modules.</p></div><button class="secondary" onclick="showDashboard()">Open Hub dashboard</button></div>
  <div class="grid">
   <button class="module" onclick="adminAction('employees')"><strong>👥 Employee Accounts</strong><span>Manage staff accounts and access.</span></button>
   <button class="module" onclick="adminAction('permissions')"><strong>🔐 Roles & Permissions</strong><span>Assign approved roles and sector permissions.</span></button>
@@ -241,7 +275,21 @@ footer{text-align:center;color:var(--muted);padding:24px}
   <button class="module" onclick="adminAction('reports')"><strong>📊 Reports</strong><span>View reports across the eight sectors.</span></button>
   <button class="module" onclick="adminAction('summary')"><strong>📈 Institution Activity Summary</strong><span>Review records and staff activity across sectors.</span></button>
  </div>
- <div id="adminActionMessage" class="status" aria-live="polite">Management tools will connect to the institution-scoped Firebase records after the security rules and backend are updated.</div>
+ <section class="panel" style="margin-top:16px">
+  <h3>Employee Module Permissions</h3>
+  <p class="small">Enter the Firebase Auth UID of an employee whose role has already been assigned by the Super Admin. Use module IDs as keys and set view, add, edit and delete to true or false.</p>
+  <label>Employee Firebase Auth UID<input id="adminEmployeeUid" type="text" placeholder="Paste employee UID"></label>
+  <label>Permissions JSON<textarea id="adminEmployeePermissions" rows="6" placeholder='{"students":{"view":true,"add":true,"edit":false,"delete":false}}'></textarea></label>
+  <button type="button" onclick="saveEmployeePermissions()">Save employee permissions</button>
+  <div id="adminPermissionsMessage" class="status" aria-live="polite"></div>
+ </section>
+ <div id="adminActionMessage" class="status" aria-live="polite">Institution-scoped employee permissions are managed above. Other workflows may require additional backend setup.</div>
+</section>
+<section id="employeeDashboard" class="panel hidden">
+ <div class="topline"><div><h2>Employee Dashboard</h2><p class="small">Open only the work sections assigned to your account by your Institution Admin.</p></div><button class="secondary" onclick="signOutUser()">Sign out</button></div>
+ <div class="status small" id="employeeWelcome">Your assigned workspaces are shown below.</div>
+ <div class="grid" id="employeeAssignedModules"></div>
+ <p class="small" id="employeeNoAssignments">If no workspaces appear, contact your Institution Admin to assign your access.</p>
 </section>
 <section id="superAdminDashboard" class="panel hidden">
  <div class="topline"><div><h2>Super Admin Dashboard</h2><p class="small">Platform-wide institution and security management.</p></div><button class="secondary" onclick="showDashboard()">Open Hub dashboard</button></div>
@@ -253,7 +301,38 @@ footer{text-align:center;color:var(--muted);padding:24px}
   <button class="module" onclick="superAdminAction('backups')"><strong>💾 Backups & Recovery</strong><span>Manage platform recovery processes.</span></button>
   <button class="module" onclick="superAdminAction('settings')"><strong>⚙️ Platform Settings</strong><span>Manage platform configuration.</span></button>
  </div>
- <div id="superAdminActionMessage" class="status" aria-live="polite">Platform tools will connect to secured Firebase institution records and trusted backend functions.</div>
+ <section class="panel" id="superAdminInstitutionManager" style="margin-top:16px">
+  <h3>Institution Management</h3>
+  <p class="small">Create institutions and activate or suspend them. Select one institution before adding or changing its records.</p>
+  <div class="form-grid">
+   <label>Institution name<input id="newInstitutionName" type="text" placeholder="e.g. Kenya Management Hub"></label>
+   <label>Institution ID<input id="newInstitutionId" type="text" placeholder="e.g. kenya_management_hub"></label>
+   <label>Institution type<input id="newInstitutionType" type="text" placeholder="School, business, hospital, farm..."></label>
+   <label>Location<input id="newInstitutionLocation" type="text" placeholder="County / town"></label>
+  </div>
+  <div class="actions"><button type="button" onclick="createInstitution()">Create institution</button><button type="button" class="secondary" onclick="renderInstitutionManager()">Refresh institutions</button></div>
+  <div id="institutionManagerMessage" class="status" aria-live="polite">Institution list will appear here.</div>
+  <div id="institutionManagerList" class="table-wrap"></div>
+  <p class="small">Permanent deletion is not offered here because deleting a Firestore institution document does not automatically delete its records and employee subcollections. A secure recursive-delete process is needed to prevent orphaned data.</p>
+  <hr>
+  <h3>Account Role Assignment</h3>
+  <p class="small">The Firebase Authentication account must already exist. Enter its exact UID and email, then assign an Institution Admin or Employee profile. This does not create an Authentication account or set its password.</p>
+  <div class="form-grid">
+   <label>Firebase Auth UID<input id="accountRoleUid" type="text" placeholder="Paste the user's Firebase UID"></label>
+   <label>Account email<input id="accountRoleEmail" type="email" placeholder="user@example.com"></label>
+   <label>Role<select id="accountRoleName"><option value="institutionAdmin">Institution Admin</option><option value="employee">Employee</option></select></label>
+   <label>Institution<select id="accountInstitutionId"><option value="">Choose an institution</option></select></label>
+  </div>
+  <button type="button" onclick="assignAccountRole()">Save account role</button>
+  <div id="accountRoleMessage" class="status" aria-live="polite"></div>
+  <hr>
+  <h3>Account Password Recovery</h3>
+  <p class="small">Send a Firebase password-reset email. Passwords cannot be viewed or set from this dashboard.</p>
+  <label>Account email<input id="accountResetEmail" type="email" placeholder="Enter the account email"></label>
+  <button type="button" onclick="sendAccountReset()">Send password-reset email</button>
+  <div id="accountResetMessage" class="status" aria-live="polite"></div>
+ </section>
+ <div id="superAdminActionMessage" class="status" aria-live="polite">Super Admin institution management and password-reset tools are available above. Other platform tools require their dedicated backend workflows.</div>
 </section>
 
 <!-- CATEGORY SECTIONS -->
@@ -276,22 +355,24 @@ footer{text-align:center;color:var(--muted);padding:24px}
   </div>
  </section>
  <div class="grid" id="categoryGrid"></div>
+ <details class="form-help"><summary><strong>Practical advice (optional)</strong></summary><ul id="sectorAdviceList"></ul></details>
 </section>
 
 <!-- FRESH AGRICULTURE MANAGEMENT -->
 <section id="agricultureView" class="panel hidden">
  <div id="agriDashboardPanel">
-  <div class="topline"><div><h2>🌾 Agriculture Management</h2><p class="small">One owner · Multiple farms · One central management dashboard</p></div><button class="secondary" onclick="agriBackToHub()">Back to main dashboard</button></div>
+  <div class="topline"><div><h2>🌾 Agriculture Management</h2><p class="small">Broader agricultural operations, production, inputs, traceability, safety and sector-wide reporting.</p></div><button class="secondary" onclick="agriBackToHub()">Back to main dashboard</button></div>
   <div class="agri-farm-toolbar"><label for="agriFarmFilter">Choose farm / reporting scope</label><select id="agriFarmFilter" onchange="agriFarmChanged(this.value)"><option value="all">All farms / consolidated view</option></select><p class="small">Farm registration and farm selection are optional. You can add records directly and link a farm later.</p><strong id="agriCurrentFarmLabel">All farms</strong></div>
   <div id="agriStats" class="agri-stats"></div>
   <div class="agri-shortcuts"><button type="button" onclick="agriOpenModule('farms')">+ Register a farm</button><button type="button" class="secondary" onclick="agriOpenReports()">Consolidated reports</button><button type="button" class="secondary" onclick="agriBackupJSON()">Download backup</button><button type="button" class="secondary" onclick="agriOpenArchive()">Archived records</button></div>
   <div class="agri-farm-toolbar"><label for="agriModuleSearch">Find a module</label><input id="agriModuleSearch" type="search" placeholder="Search crops, livestock, finance, workers..." oninput="agriSearchModules()"></div>
   <div id="agriModuleGroups"></div>
+  <details class="form-help"><summary><strong>Practical advice (optional)</strong></summary><ul id="agricultureAdviceList"></ul></details>
   <div class="agri-panel"><h3>Upcoming activities and reminders</h3><div id="agriUpcoming">No upcoming reminders recorded.</div></div>
   <div id="agriReportOutput" class="agri-panel"></div>
  </div>
  <div id="agriModulePanel" class="hidden">
-  <div class="topline"><div><h2 id="agriModuleTitle"></h2><p id="agriModuleDescription" class="small"></p></div><button type="button" class="secondary" onclick="agriBackToDashboard()">Back to Agriculture</button></div>
+  <div class="topline"><div><h2 id="agriModuleTitle"></h2><p id="agriModuleDescription" class="small"></p></div><button id="agriBackButtonLabel" type="button" class="secondary" onclick="agriBackToDashboard()">Back to Agriculture</button></div>
   <form id="agriForm"><div id="agriFormGrid" class="agri-form-grid"></div><div class="actions"><button id="agriSaveButton" type="submit">Save record</button><button type="reset" class="secondary">Clear form</button><button type="button" id="agriCancelEdit" class="secondary hidden" onclick="agriCancelEdit()">Cancel edit</button></div></form>
   <div class="agri-panel"><h3>Excel and records</h3><div class="actions"><button type="button" class="secondary" onclick="agriDownloadTemplate()">Download Excel template</button><button type="button" class="secondary" onclick="document.getElementById('agriExcelFile').click()">Choose Excel file</button><button type="button" class="secondary" onclick="agriImportExcel()">Import Excel</button><button type="button" class="secondary" onclick="agriExportExcel()">Export Excel</button><button type="button" class="secondary" onclick="agriPrint()">Print</button><button type="button" class="secondary" onclick="agriDownloadPDF()">Download PDF</button><button type="button" class="danger" onclick="agriDeleteSelected()">Archive selected</button></div><input id="agriExcelFile" class="hidden" type="file" accept=".xlsx,.xls,.xlsm"><div id="agriExcelPreview" class="agri-table-host"></div></div>
   <div class="topline"><h3>Saved records</h3><span id="agriRecordCount" class="small"></span></div><input id="agriSearchRecords" type="search" placeholder="Search saved records..." oninput="agriSearchRecords()"><div id="agriRecordsTable" class="agri-table-host"></div><div id="agriMessage" class="status" aria-live="polite"></div>
@@ -301,11 +382,12 @@ footer{text-align:center;color:var(--muted);padding:24px}
 <!-- 8TH MAIN ICON: FARM MANAGEMENT (separate from the Agriculture sector) -->
 <section id="farmManagementView" class="panel hidden">
  <div class="topline">
-  <div><h2>🚜 Farm Management</h2><p class="small">Nine farm management modules</p></div>
+  <div><h2>🚜 Farm Management</h2><p class="small">Independent day-to-day management of an individual farm: crops, livestock, workers, machinery, activities, customers, sales and finances.</p></div>
   <button type="button" class="secondary" onclick="showDashboard()">Back to main dashboard</button>
  </div>
  <div class="fm-module-grid" id="fmModuleGrid"></div>
- <div class="small">All fields are optional. Every module opens directly; farm registration is not required before entering records.</div>
+ <details class="form-help"><summary><strong>Practical advice (optional)</strong></summary><ul id="farmManagementAdviceList"></ul></details>
+ <div class="small">Choose a section and enter information. You can save without completing every field.</div>
 </section>
 
 <!-- GENERAL RECORDS -->
@@ -314,7 +396,7 @@ footer{text-align:center;color:var(--muted);padding:24px}
   <div>
    <h2 id="moduleTitle"></h2>
    <p id="moduleDescription" class="small"></p>
-   <p class="form-help">Fill in the information below, then press <b>Save</b>. You can find saved information underneath to view, edit or remove it.</p>
+   <p class="form-help">Enter what you know and tap <b>Save</b>. Leave any field blank if it does not apply.</p>
   </div>
   <button class="secondary" onclick="backToCategory()">Back to sections</button>
  </div>
@@ -357,6 +439,11 @@ footer{text-align:center;color:var(--muted);padding:24px}
   <p id="moduleExcelMessage" class="status">Choose a workbook to import records into this section.</p>
  </section>
 
+ <details id="moduleAdvicePanel" class="panel" style="margin:14px 0;background:#f7faf8">
+  <summary style="cursor:pointer;font-weight:700;color:#075b43">Helpful checks (optional)</summary>
+  <ul id="moduleAdviceList" class="small" style="line-height:1.55;margin-bottom:0"></ul>
+  <p class="small">For secure access, audit history, scheduled alerts and recovery, the Firebase backend must also be configured.</p>
+ </details>
  <div class="topline">
   <h3>Saved information</h3>
   <span id="recordCount" class="small"></span>
@@ -671,6 +758,30 @@ footer{text-align:center;color:var(--muted);padding:24px}
  <div id="excelMessage" class="status">Your original Excel file will not be changed.</div>
 </section>
 
+<!-- NOTIFICATION CENTRE -->
+<section id="notificationsView" class="panel hidden">
+ <div class="topline"><div><h2>🔔 Notifications Centre</h2><p class="small">View alerts and reminders saved in this account. Automatic push, email and SMS delivery requires backend/provider setup.</p></div><button class="secondary" onclick="showDashboard()">Back to dashboard</button></div>
+ <div class="agri-panel">
+  <h3>Create a notification</h3>
+  <label>Notification title</label><input id="quickNoticeTitle" placeholder="For example: Fee payment reminder">
+  <label>Message</label><textarea id="quickNoticeMessage" rows="3" placeholder="Write the alert or reminder..."></textarea>
+  <div class="form-grid">
+   <div><label>Recipient / group</label><input id="quickNoticeRecipient" placeholder="Name, group or All staff"></div>
+   <div><label>Recipient email (optional)</label><input id="quickNoticeEmail" type="email" placeholder="recipient@example.com"></div>
+   <div><label>Recipient phone (optional)</label><input id="quickNoticePhone" type="tel" placeholder="07... or +254..."></div>
+   <div><label>Notification channel</label><select id="quickNoticeChannel"><option>In-app</option><option>Email</option><option>SMS</option><option>Push</option></select></div>
+   <div><label>Priority</label><select id="quickNoticePriority"><option>Normal</option><option>Important</option><option>Urgent</option></select></div>
+   <div><label>Schedule date (optional)</label><input id="quickNoticeDate" type="date"></div>
+   <div><label>Schedule time (optional)</label><input id="quickNoticeTime" type="time"></div>
+  </div>
+  <div class="actions"><button type="button" onclick="saveQuickNotification()">Save notification</button></div>
+  <p class="small">Scheduled delivery and email/SMS/push sending require a trusted backend and configured provider. This screen saves the requested delivery details.</p>
+ </div>
+ <div class="topline"><h3>Saved notifications</h3><div class="actions"><button class="secondary" onclick="loadNotifications()">Refresh</button><button class="secondary" onclick="markAllNotificationsRead()">Mark all as read</button></div></div>
+ <div id="notificationList" class="tablewrap">Sign in to view notifications.</div>
+ <div id="notificationMessage" class="status" aria-live="polite"></div>
+</section>
+
 <!-- CALCULATORS -->
 <section id="calculatorsView" class="panel hidden">
  <div class="topline">
@@ -714,11 +825,18 @@ footer{text-align:center;color:var(--muted);padding:24px}
   <button onclick="shareCalculator()">Share calculator report</button>
   <button class="secondary" onclick="downloadCalculatorExcel()">Download Excel report</button>
  </div>
+ <hr>
+ <h3>🤖 AI Calculator Assistant</h3><p class="small">The current assistant performs local rule-based calculations. Connected generative AI, external data and institution-aware analysis will be enabled during backend integration.</p>
+ <p class="small">Describe a calculation in plain language. This HTML version handles common arithmetic, fee balance and profit/loss requests locally. A connected AI service will be added during the Firebase/backend phase; no external AI is connected yet.</p>
+ <label>What would you like to calculate?</label>
+ <textarea id="aiCalcPrompt" rows="3" placeholder="Example: Calculate profit if sales are 85000 and expenses are 42000"></textarea>
+ <div class="actions"><button type="button" onclick="runAICalculator()">Calculate</button><button type="button" class="secondary" onclick="document.getElementById('aiCalcPrompt').value='';document.getElementById('aiCalcResult').textContent='Your calculation will appear here.'">Clear</button></div>
+ <div id="aiCalcResult" class="status" aria-live="polite">Your calculation will appear here.</div>
 </section>
 
 </main>
 
-<footer>Kenya Management Hub © 2026<br><span class="small">Administrator dashboard visibility reads Firebase custom claims. Institution-scoped records, institution selector data, staff permissions, audit logs, backups and sensitive-data protection require the matching Firebase security rules and trusted backend before production use.</span></footer>
+<footer>Kenya Management Hub © 2026<br><span class="small">Role access is read from trusted Firestore user profiles. New records are stored under the selected institution; older personal records remain readable in their original location.</span></footer>
 
 <script type="module">
 import{initializeApp}from'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
@@ -727,7 +845,7 @@ import{
  signInWithEmailAndPassword,signOut,sendPasswordResetEmail
 }from'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import{
- getFirestore,collection,addDoc,getDocs,query,orderBy,
+ getFirestore,collection,addDoc,getDocs,getDoc,query,where,orderBy,
  serverTimestamp,doc,updateDoc,deleteDoc,writeBatch,setDoc
 }from'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 import{getStorage,ref as storageRef,uploadBytes,getDownloadURL}from'https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js';
@@ -747,7 +865,24 @@ const auth=getAuth(app);
 const db=getFirestore(app);
 const storage=getStorage(app);
 const $=id=>document.getElementById(id);
-const recordsRef=()=>collection(db,'users',currentUser.uid,'records');
+// New records are stored under the selected institution, as required by Firestore rules.
+function getInstitutionId(){
+ if(currentRole==='superAdmin') return selectedInstitutionId && selectedInstitutionId!=='all' ? selectedInstitutionId : '';
+ return currentProfile?.institutionId || currentProfile?.InstitutionId || '';
+}
+const recordsRef=()=>{
+ const institutionId=getInstitutionId();
+ if(!institutionId) throw new Error('Select one institution before adding or changing records. The All institutions view is for viewing and reporting.');
+ return collection(db,'institutions',institutionId,'records');
+};
+const legacyRecordsRef=()=>collection(db,'users',currentUser.uid,'records');
+const legacyRecordIds=new Set();
+const recordRefsById=new Map();
+function recordDoc(id){
+ if(recordRefsById.has(id)) return recordRefsById.get(id);
+ return legacyRecordIds.has(id)?doc(db,'users',currentUser.uid,'records',id):doc(recordsRef(),id);
+}
+let currentProfile=null,currentEmployeePermissions={};
 const money=n=>'KSh '+Number(n||0).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2});
 const today=()=>new Date().toISOString().slice(0,10);
 
@@ -755,7 +890,7 @@ const categories={
  schools:{
   title:'School Management',
   desc:'School administration, academics, learners and finances.',
-  modules:['schoolDetails','students','teachers','schoolEmployees','attendance','leave','pupilLeaveOut','parentPortal','contacts','finance','expenses','timetables','academics','reportsCertificates','library','transport','inventoryAssets','documents','notifications','branches','managementDashboard','securityBackups','excel','calculators','myActivity']
+  modules:['schoolDetails','students','teachers','schoolEmployees','attendance','leave','pupilLeaveOut','parentPortal','contacts','finance','expenses','timetables','academics','reportsCertificates','library','kicdBooks','learningNotes','examMaterials','holidayBooks','revisionQuestionBank','transport','inventoryAssets','documents','notifications','branches','managementDashboard','securityBackups','excel','calculators','myActivity']
  },
  businesses:{
   title:'Business Management',
@@ -782,6 +917,9 @@ const categories={
   desc:'Manage seaports and inland container depots, cargo, vessels, staff and payments.',
   modules:['portDetails','portDepartments','portStaff','vessels','shipments','cargoTracking','portPayments','attendance','leave','contacts','expenses','myActivity']
  },
+ cctv:{title:'CCTV & Security Management',desc:'Register cameras, monitor authorised camera access, record incidents and maintain security activity logs.',modules:['cctvCameras','cctvIncidents','cctvAccessLogs']},
+ trackers:{title:'Trackers & Asset Tracking',desc:'Register GPS devices and track authorised vehicles, staff work assignments, equipment, deliveries and assets.',modules:['trackerDevices','trackerAssignments','trackerAlerts']},
+ moneyTransfer:{title:'Money Transfer Management',desc:'Record and reconcile money sent and received. This is a record-keeping module, not a payment processor.',modules:['moneyTransfers','transferContacts','transferReconciliation']},
  agriculture:{
   title:'Agriculture & Farm Management',
   desc:'Fresh owner-controlled, multiple-farm management system.',
@@ -863,10 +1001,24 @@ const modules={
  parentPortal:{title:'Parent & Guardian Portal Access',desc:'Register parent contacts and manage which learner records each guardian may view. Individual logins and access controls require Firebase role setup.',fields:['Parent / guardian full name','Phone number','Email address','Relationship to learner','Learner name','Learner admission number','Class / grade','Portal access status (Pending / Active / Suspended)','Consent / verification date','Notes']},
  reportsCertificates:{title:'Reports & Certificates',desc:'Keep a register of generated report cards, progress reports, receipts and certificates. Printing and PDF tools are available for saved module records.',fields:['Document type','Learner / staff / organisation name','Admission / staff / reference number','Class / department','Term / reporting period','Academic year','Date generated','Prepared by','Approval status','Notes']},
  library:{title:'Library Management',desc:'Register books, track borrowing, returns, overdue books and borrower history.',fields:['Book title','ISBN / book code','Author','Category / subject','Copies available','Borrower name','Admission / staff number','Date borrowed','Due date','Date returned','Book condition','Fine (KSh)','Status (Available / Borrowed / Overdue)']},
+ kicdBooks:{title:'KICD-Approved Books Portal',desc:'Catalogue KICD-approved curriculum books across the full Kenyan CBC pathway: PP1, PP2, Grades 1–6 (Primary), Grades 7–9 (Junior School) and Grades 10–12 (Senior School). Record the approval reference and verify approval against current KICD information before publishing. Add a secure file or resource link for authorised users.',fields:['Book / resource title','Learning area / subject','CBC stage (Pre-primary / Primary / Junior School / Senior School)','Grade / level (PP1 / PP2 / Grade 1–Grade 12)','Curriculum (CBC / other)','Strand / topic','Author(s)','Publisher','Edition / year','ISBN','KICD approval status (Verified approved / Pending verification / Not approved)','KICD approval reference / evidence','Verification date','Verified by','Language','Resource format (Print / PDF / eBook / Audio / Other)','Book cover image link','Digital book file / secure resource link','Physical copies available','Library shelf / location','Access group (Teachers / Learners / Scholars / All authorised users)','Access status (Draft / Published / Archived)','Notes']},
+ learningNotes:{title:'Learning Notes & Revision Materials',desc:'Organise notes, summaries, worksheets, revision questions and study resources for every level of the Kenyan CBC pathway: PP1, PP2 and Grades 1–12, covering Pre-primary, Primary, Junior School and Senior School. Organise by grade, learning area, term and topic. Access to uploaded files must be restricted to authorised school users.',fields:['Resource title','Resource type (Class notes / Summary / Worksheet / Revision questions / Marking scheme / Lesson handout / Other)','CBC stage (Pre-primary / Primary / Junior School / Senior School)','Grade / level (PP1 / PP2 / Grade 1–Grade 12)','Learning area / subject','Strand','Sub-strand / topic','Specific learning outcome','Term','Week','Academic year','Teacher / author name','Teacher staff number','Language','Description / instructions','Notes text / content','Attachment file name','Secure file / resource link','Related KICD-approved book / ISBN','Visibility (Teacher only / Learners / Scholars / Teachers and learners / All authorised users)','Publication status (Draft / Submitted for review / Approved / Published / Archived)','Reviewed / approved by','Date uploaded','Last updated','Version','Notes']},
+ examMaterials:{title:'Examinations & Assessment Materials',desc:'Manage examination resources for the complete Kenyan CBC pathway from PP1 and PP2 through Grades 1–12, including Primary, Junior School and Senior School. Organise past papers, school exams, mock exams, assessment tasks, question banks, answer keys, marking schemes and examiner reports by grade, subject, term and year. Publish only materials the school is authorised to share.',fields:['Material title','Material type (Past paper / End-term exam / Mid-term exam / Mock exam / Continuous assessment task / Question bank / Practical assessment / Oral assessment / Answer key / Marking scheme / Examiner report / Other)','CBC stage (Pre-primary / Primary / Junior School / Senior School)','Grade / level (PP1 / PP2 / Grade 1–Grade 12)','Learning area / subject','Strand / topic covered','Term','Week / assessment period','Academic year','Exam / assessment name','Exam series / sitting','Paper number / section','Duration','Total marks','Question count','Difficulty / level','Language','Source (School-created / KNEC / Other publisher / Teacher-created / Other)','Examiner / teacher name','Prepared by','Reviewed by','Approval status (Draft / Under review / Approved / Published / Archived)','Answer key available (Yes / No)','Marking scheme available (Yes / No)','Attachment file name','Question paper file / secure resource link','Answer key file / secure resource link','Marking scheme file / secure resource link','Examiner report / feedback link','Copyright / permission status','Access group (Teachers only / Learners / Teachers and learners / Scholars / Authorised users)','Publication date','Last updated','Notes']},
+ holidayBooks:{title:'Holiday Books & Learner Work Packs',desc:'Prepare holiday learning booklets and take-home work packs for PP1, PP2 and every grade through Grade 12. Teachers can assign packs to an individual learner, class, stream or grade, set issue and return dates, track completion and provide parent/guardian instructions. Include approved book references and printable or downloadable materials where sharing is permitted.',fields:['Holiday pack title','Pack type (Holiday book / Activity booklet / Homework pack / Reading pack / Project pack / Revision pack / Other)','CBC stage (Pre-primary / Primary / Junior School / Senior School)','Grade / level (PP1 / PP2 / Grade 1–Grade 12)','Learning area / subject','Strand / topic','Term / holiday period','Academic year','Pack description / learner instructions','Activities / tasks included','Number of pages / activities','Related KICD-approved book / ISBN','Prepared by teacher','Reviewed / approved by','Assigned to (Individual learner / Class / Stream / Grade)','Learner name','Admission number','Class / stream','Issue date','Due / return date','Parent / guardian instructions','Printable file / secure download link','Materials issued (Booklet / Printed copy / Digital copy)','Completion status (Not started / In progress / Completed / Submitted / Reviewed)','Date submitted','Teacher feedback','Marks / score','Parent acknowledgement','Publication status (Draft / Approved / Published / Archived)','Copyright / permission status','Notes']},
+ revisionQuestionBank:{title:'Revision Questions & Practice Bank',desc:'Create and organise practice and revision questions for every level from PP1 to Grade 12. Build topic-based exercises, quizzes, homework and holiday revision sets; include model answers and marking guides for teachers. Questions can be assembled into printable learner worksheets or assigned digitally to a class or individual learner.',fields:['Question set title','CBC stage (Pre-primary / Primary / Junior School / Senior School)','Grade / level (PP1 / PP2 / Grade 1–Grade 12)','Learning area / subject','Strand','Sub-strand / topic','Specific learning outcome','Term','Academic year','Question number','Question type (Multiple choice / Short answer / Structured / Essay / Practical / Oral / Matching / Fill in the blank / Other)','Question text / prompt','Option A','Option B','Option C','Option D','Correct answer / model response','Explanation / worked solution','Marks allocated','Difficulty (Easy / Moderate / Challenging)','Time allowed','Source (Teacher-created / School resource / Licensed source / Other)','Related KICD-approved book / ISBN','Marking guide / rubric','Prepared by','Reviewed / approved by','Visibility (Teacher only / Learners / Teachers and learners)','Assignment type (Class practice / Homework / Holiday revision / Quiz / Self-study)','Assigned class / stream / learner','Issue date','Due date','Attachment / worksheet file link','Publication status (Draft / Submitted for review / Approved / Published / Archived)','Copyright / permission status','Notes']},
  transport:{title:'Transport Management',desc:'Manage school vehicles, drivers, routes, assigned learners and transport payments.',fields:['Vehicle registration number','Vehicle type','Capacity','Driver name','Driver phone','Route name','Pickup point','Learner name','Admission number','Parent / guardian phone','Transport fee (KSh)','Vehicle status','Notes']},
- inventoryAssets:{title:'Inventory & Asset Management',desc:'Track stock, furniture, computers, equipment, purchases, assignment and maintenance.',fields:['Item / asset name','Asset code','Category','Description','Quantity','Unit','Purchase date','Purchase cost (KSh)','Supplier','Assigned to / location','Condition','Reorder level','Last maintenance date','Status']},
- documents:{title:'Document Management',desc:'Keep a register of important school, staff, business and company documents. Secure file storage requires Firebase Storage configuration.',fields:['Document title','Document category','Related person / department','Reference number','Issue date','Expiry date','Uploaded by','File name / link','Access level','Notes']},
- notifications:{title:'Notifications & Reminders',desc:'Prepare reminders for fees, absences, leave approvals and deadlines. Automatic email/SMS delivery requires configured providers.',fields:['Notification title','Recipient name','Recipient email','Recipient phone','Channel (Email / SMS)','Message','Related module','Scheduled date','Delivery status','Notes']},
+ inventoryAssets:{title:'Inventory & Asset Management',desc:'Track stock and assets from registration and purchase through assignment, stocktaking, maintenance, transfer and authorised disposal.',fields:['Item / asset name','Unique asset / stock ID','QR / barcode value','Category','Subcategory','Description / specifications','Quantity on hand','Unit of measure','Minimum / reorder level','Maximum stock level','Purchase date','Purchase order / invoice number','Purchase cost per unit (KSh)','Total purchase cost (KSh)','Supplier name','Supplier contact','Warranty start date','Warranty end date','Current institution / branch','Building / room / exact location','Assigned to / responsible person','Issue date','Expected return date','Actual return date','Quantity issued','Quantity returned','Transfer from location','Transfer to location','Transfer date','Condition at registration','Current condition','Last maintenance date','Next maintenance due','Maintenance frequency','Maintenance provider','Maintenance cost (KSh)','Damage / loss date','Damage / loss details','Reported by','Investigation / action taken','Disposal date','Disposal method','Disposal approval reference','Depreciation method','Useful life (years)','Residual value (KSh)','Current book value (KSh)','Stocktake date','Physical quantity counted','Stock variance','Stocktake officer','Photo / attachment reference','Record status (Active / Archived / Disposed)','Notes']},
+ documents:{title:'School Documents Management',desc:'Register and organise institutional documents with controlled access, version history, approvals, archive and recovery. Expiry dates are informational only: documents are never automatically deleted or expired.',fields:['Document title','Document category (Registration / Legal / Learner / Staff / Finance / Academic / Policy / Meeting / Contract / Asset / Other)','Document type / description','Related person / learner / staff / department','Admission / staff / institution reference number','Folder / department','Document reference number','Issuing organisation / source','Issue date (informational)','Expiry / renewal date (reminder only; no automatic expiry)','Date received / uploaded','Uploaded by','File name','File format (PDF / Word / Excel / Image / Other)','Secure file URL / Firebase Storage path','Related record / module','Access group (Owner / Management / Staff / Teachers / Learners / Parents / Selected users)','Access level (Private / Restricted / Shared)','Responsible document custodian','Approval status (Draft / Pending approval / Approved / Rejected)','Approved by','Approval date','Signature / signed document reference','Version number','Previous version file link / reference','Change summary / reason for new version','Review frequency','Next review date','Document status (Active / Archived)','Archive date','Last reviewed date','Backup / recovery reference','Retention rule / legal hold note','Download / sharing authorisation reference','Notes']},
+ notifications:{title:'Notifications & Reminders',desc:'Prepare reminders for fees, absences, leave approvals and deadlines. Automatic email/SMS delivery requires configured providers.',fields:['Notification title','Notification type','Recipient name / group','Recipient email','Recipient phone','Channel (In-app / Email / SMS / Push)','Message','Related module','Related record reference','Scheduled date','Scheduled time','Priority','Delivery status','Read status','Created by','Notes']},
+ cctvCameras:{title:'CCTV Camera Register',desc:'Register cameras, their locations, device details, assigned institution/department and operating status. Live video requires compatible camera/NVR connectivity and backend configuration.',fields:['Camera name / ID','Camera type (IP / CCTV / PTZ / Other)','Institution / branch','Building / department','Exact camera location','Camera make / model','Serial number','IP address / stream reference (secure reference only)','NVR / DVR reference','Installation date','Responsible officer','Access level','Recording enabled (Yes / No)','Camera status (Online / Offline / Maintenance)','Last inspection date','Notes']},
+ cctvIncidents:{title:'CCTV Security Incidents',desc:'Record security incidents, review references, assigned officers and resolution. Do not enter camera passwords or secret stream keys.',fields:['Incident reference','Incident date','Incident time','Institution / branch','Camera name / ID','Incident type','Incident location','Description','Recording reference / evidence link','Reported by','Assigned security officer','Priority','Action taken','Incident status','Date resolved','Notes']},
+ cctvAccessLogs:{title:'CCTV Access & Security Logs',desc:'Maintain a register of authorised camera access and security reviews. Enforced access logs require backend security controls.',fields:['Staff / user name','User email / account ID','Institution / branch','Role','Camera / camera group','Access granted by','Access start date','Access end date','Access status','Review date','Notes']},
+ trackerDevices:{title:'GPS Tracker & Device Register',desc:'Register GPS devices and assign them to vehicles, equipment or other assets. Live GPS updates require supported devices and a tracking service integration.',fields:['Tracker device name','Device ID / IMEI','SIM phone number','Device provider','Device type','Institution / branch','Assigned asset type','Assigned asset name','Vehicle registration / asset number','Installation date','Responsible officer','Last known location','Last location update','Device status','Notes']},
+ trackerAssignments:{title:'Vehicle, Staff & Asset Tracking Assignments',desc:'Record tracking assignments for vehicles, school buses, authorised staff work duties, farm machinery, deliveries and other assets.',fields:['Assignment reference','Tracking category (Vehicle / Staff duty / School bus / Farm equipment / Delivery / Asset)','Tracker device ID','Assigned person / driver','Phone number','Vehicle / asset name','Registration / asset number','Institution / branch','Route / work area','Assignment start date','Assignment end date','Expected destination','Assignment status','Approved by','Notes']},
+ trackerAlerts:{title:'Tracking Alerts & Movement History',desc:'Record location updates, geofence events, route deviations and suspicious movement alerts. Automatic GPS alerts require a connected tracking provider.',fields:['Alert / event reference','Tracker device ID','Vehicle / asset / staff assignment','Event date and time','Recorded location','Latitude','Longitude','Alert type (Geofence / Route deviation / Movement / SOS / Other)','Description','Assigned officer','Action taken','Alert status','Resolution date','Notes']},
+ moneyTransfers:{title:'Money Transfer Register',desc:'Record money sent and received, transaction references, fees, status and reconciliation. This module does not initiate or execute payments.',fields:['Transaction date','Transaction direction (Money sent / Money received)','Sender full name','Sender phone number','Recipient full name','Recipient phone number','Transfer channel (M-Pesa / Bank / Cash / Other)','Provider / bank','Transaction reference / receipt number','Amount transferred (KSh)','Transfer charges (KSh)','Total amount (KSh)','Currency','Purpose / description','Institution / branch','Recorded by','Verification status (Unverified / Verified / Disputed)','Transfer status (Pending / Completed / Failed / Reversed)','Verified by','Verification date','Notes']},
+ transferContacts:{title:'Money Transfer Contacts',desc:'Maintain sender, recipient, agent and business contact details for transfer record keeping.',fields:['Contact type (Sender / Recipient / Agent / Business)','Full name / organisation','Phone number','Alternative phone','Email address','National / business reference (optional)','County / location','Preferred transfer channel','Notes']},
+ transferReconciliation:{title:'Money Transfer Reconciliation',desc:'Compare recorded transfers against provider statements and resolve differences.',fields:['Reconciliation period start','Reconciliation period end','Provider / bank / channel','Statement reference','Number of transfers in statement','Total statement amount (KSh)','Total Hub recorded amount (KSh)','Difference (KSh)','Unmatched transaction references','Reconciled by','Reconciliation status','Approval date','Notes']},
  branches:{title:'Branches & Multi-Site Management',desc:'Register branches, campuses and offices under one organisation. Data separation and shared access require Firebase role rules.',fields:['Organisation name','Branch / campus name','Branch code','Branch type','County / location','Physical address','Branch manager','Manager phone','Manager email','Branch status']},
  managementDashboard:{title:'Management Dashboard Metrics',desc:'Record and review key performance figures for enrolment, attendance, fees, sales, expenses and staffing. Live summaries depend on connected records.',fields:['Reporting date','Organisation / branch','Total learners / customers','Total staff','Attendance percentage','Fees / revenue collected (KSh)','Outstanding balances (KSh)','Sales (KSh)','Expenses (KSh)','Net profit / loss (KSh)','Notes']},
  securityBackups:{title:'Security, Access & Backup Register',desc:'Document user roles, access reviews and backup checks. Actual account permissions, automated backups and recovery must be configured in Firebase.',fields:['User full name','User email','Organisation / branch','Assigned role','Modules permitted','Access status','Last access review date','Backup date','Backup status','Reviewed by','Notes']},
@@ -932,24 +1084,193 @@ function friendlyError(e){
 }
 
 async function getAllRecords(){
- const snap=await getDocs(recordsRef());
+ let institutionDocs=[];
+ recordRefsById.clear();
+ legacyRecordIds.clear();
+ if(currentRole==='employee'){
+  // Firestore rules do not filter query results. Employees query only modules
+  // for which their trusted institution employee document grants view access.
+  const assigned=Object.entries(currentEmployeePermissions||{})
+   .filter(([moduleName,actions])=>{
+    const regularModule=!!modules[moduleName];
+    const agricultureModule=moduleName.startsWith('agri_')&&!!agriModules[moduleName.slice(5)];
+    return (regularModule||agricultureModule)&&actions?.view===true;
+   })
+   .map(([moduleName])=>moduleName);
+  const snaps=await Promise.all(assigned.map(moduleName=>
+   getDocs(query(recordsRef(),where('module','==',moduleName)))
+  ));
+  snaps.forEach(snap=>snap.forEach(d=>institutionDocs.push({doc:d,institutionId:getInstitutionId()})));
+ }else if(currentRole==='superAdmin' && selectedInstitutionId==='all'){
+  // Super Admin's All institutions view explicitly reads each institution's
+  // records collection. A single collection query cannot span subcollections.
+  const institutionsSnap=await getDocs(collection(db,'institutions'));
+  const institutionRows=institutionsSnap.docs;
+  const recordSnaps=await Promise.all(institutionRows.map(inst=>
+   getDocs(collection(db,'institutions',inst.id,'records')).then(snap=>({snap,institutionId:inst.id}))
+  ));
+  recordSnaps.forEach(({snap,institutionId})=>snap.forEach(d=>institutionDocs.push({doc:d,institutionId})));
+ }else{
+  const snap=await getDocs(recordsRef());
+  snap.forEach(d=>institutionDocs.push({doc:d,institutionId:getInstitutionId()}));
+ }
+ const legacySnap=await getDocs(legacyRecordsRef()).catch(()=>null);
  allRecords=[];
- snap.forEach(d=>allRecords.push({id:d.id,...d.data()}));
+ institutionDocs.forEach(({doc:d,institutionId})=>{
+  // Include the institution in the in-memory key: Firestore document IDs are
+  // only unique inside their collection, so two institutions may share one.
+  const recordKey='institution:'+encodeURIComponent(institutionId)+':'+encodeURIComponent(d.id);
+  recordRefsById.set(recordKey,doc(db,'institutions',institutionId,'records',d.id));
+  allRecords.push({id:recordKey,_documentId:d.id,...d.data(),_legacy:false,_institutionId:institutionId});
+ });
+ if(legacySnap) legacySnap.forEach(d=>{
+  const recordKey='user:'+encodeURIComponent(currentUser.uid)+':'+encodeURIComponent(d.id);
+  legacyRecordIds.add(d.id);
+  recordRefsById.set(recordKey,doc(db,'users',currentUser.uid,'records',d.id));
+  allRecords.push({id:recordKey,_documentId:d.id,...d.data(),_legacy:true});
+ });
  return allRecords;
 }
 
 async function logActivity(action,details){
  if(!currentUser)return;
+ // Do not silently write platform activity into an arbitrary institution
+ // while the Super Admin is viewing all institutions.
+ if(!getInstitutionId())return;
  await addDoc(recordsRef(),{
   module:'myActivity',category:currentCategory||'platform',
+  institutionId:getInstitutionId(),ownerUid:currentUser.uid,createdBy:currentUser.uid,
   values:[action,details,currentUser.email||'',new Date().toLocaleString()],
   createdAt:serverTimestamp()
  });
 }
 
+async function loadTrustedAccount(){
+ const profileSnap=await getDoc(doc(db,'users',currentUser.uid));
+ currentProfile=profileSnap.exists()?profileSnap.data():null;
+ currentEmployeePermissions={};
+ if(currentUser.uid==='hrqnLeSmi4UaFmiDYSMbfSiMYSv1'){
+  currentRole='superAdmin';
+  selectedInstitutionId='all';
+  return;
+ }
+ if(!currentProfile)return;
+ const active=currentProfile.active ?? currentProfile.Active ?? false;
+ const role=String(currentProfile.role ?? currentProfile.Role ?? '').trim().toLowerCase();
+ if(active!==true)return;
+ if(['institutionadmin','institution admin','admin'].includes(role)) currentRole='institutionAdmin';
+ else if(role==='employee') currentRole='employee';
+ if(currentRole==='institutionAdmin' && !(currentProfile.institutionId || currentProfile.InstitutionId)) currentRole=null;
+ if(currentRole==='employee'){
+  const institutionId=currentProfile.institutionId || currentProfile.InstitutionId || '';
+  if(!institutionId)return;
+  const employeeSnap=await getDoc(doc(db,'institutions',institutionId,'employees',currentUser.uid));
+  if(employeeSnap.exists()){
+   const data=employeeSnap.data();
+   if((data.active ?? data.Active)===true){
+    currentEmployeePermissions=data.permissions || data.Permissions || {};
+   }
+  }
+ }
+}
+
+async function loadInstitutionOptions(){
+ if(currentRole!=='superAdmin')return;
+ const selector=$('institutionSelector');
+ const snap=await getDocs(collection(db,'institutions'));
+ selector.innerHTML='';
+ const allOption=document.createElement('option');
+ allOption.value='all';allOption.textContent='All institutions (view only)';
+ selector.appendChild(allOption);
+ const accountSelect=$('accountInstitutionId');if(accountSelect)accountSelect.innerHTML='<option value="">Choose an institution</option>';
+ snap.forEach(d=>{
+  const option=document.createElement('option');
+  option.value=d.id;option.textContent=d.data().name || d.id;
+  selector.appendChild(option);
+  if(accountSelect){const accountOption=document.createElement('option');accountOption.value=d.id;accountOption.textContent=d.data().name||d.id;accountSelect.appendChild(accountOption);}
+ });
+ selector.value=[...selector.options].some(o=>o.value===selectedInstitutionId)?selectedInstitutionId:'all';
+ selectedInstitutionId=selector.value;
+}
+
+async function renderInstitutionManager(){
+ if(currentRole!=='superAdmin'){alert('Only the Super Admin can manage institutions.');return;}
+ const host=$('institutionManagerList');if(!host)return;
+ try{
+  const snap=await getDocs(collection(db,'institutions'));
+  const table=document.createElement('table');const head=document.createElement('tr');
+  ['Institution','Institution ID','Type','Location','Status','Actions'].forEach(label=>{const th=document.createElement('th');th.textContent=label;head.appendChild(th);});
+  const thead=document.createElement('thead');thead.appendChild(head);table.appendChild(thead);const body=document.createElement('tbody');
+  if(snap.empty){const row=document.createElement('tr');const cell=document.createElement('td');cell.colSpan=6;cell.textContent='No institutions have been created yet.';row.appendChild(cell);body.appendChild(row);}
+  snap.forEach(d=>{
+   const data=d.data();const row=document.createElement('tr');
+   [data.name||d.id,d.id,data.institutionType||'',data.location||'',(data.active??data.Active)===false?'Suspended':'Active'].forEach(value=>{const td=document.createElement('td');td.textContent=String(value);row.appendChild(td);});
+   const actions=document.createElement('td');const choose=document.createElement('button');choose.type='button';choose.textContent='Select';choose.onclick=()=>{const selector=$('institutionSelector');selector.value=d.id;setSelectedInstitution(d.id);};actions.appendChild(choose);
+   const active=(data.active??data.Active)!==false;const toggle=document.createElement('button');toggle.type='button';toggle.className='secondary';toggle.textContent=active?'Suspend':'Reactivate';toggle.onclick=()=>changeInstitutionStatus(d.id,!active);actions.appendChild(toggle);row.appendChild(actions);body.appendChild(row);
+  });
+  table.appendChild(body);host.replaceChildren(table);
+  $('institutionManagerMessage').textContent=snap.size+' institution(s) found.';
+ }catch(e){$('institutionManagerMessage').textContent='Could not load institutions: '+friendlyError(e);}
+}
+window.renderInstitutionManager=renderInstitutionManager;
+window.createInstitution=async()=>{
+ if(currentRole!=='superAdmin'){alert('Only the Super Admin can create institutions.');return;}
+ const name=$('newInstitutionName').value.trim();
+ const rawId=$('newInstitutionId').value.trim()||name.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
+ const id=rawId.toLowerCase().replace(/[^a-z0-9_-]/g,'_');
+ if(!name||!id){$('institutionManagerMessage').textContent='Enter an institution name.';return;}
+ try{
+  const ref=doc(db,'institutions',id);const existing=await getDoc(ref);
+  if(existing.exists()){$('institutionManagerMessage').textContent='That institution ID already exists. Choose another ID.';return;}
+  await setDoc(ref,{name,active:true,institutionType:$('newInstitutionType').value.trim(),location:$('newInstitutionLocation').value.trim(),createdBy:currentUser.uid,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+  $('newInstitutionName').value='';$('newInstitutionId').value='';$('newInstitutionType').value='';$('newInstitutionLocation').value='';
+  selectedInstitutionId=id;await loadInstitutionOptions();$('institutionSelector').value=id;selectedInstitutionId=id;
+  $('institutionManagerMessage').textContent='Institution created successfully: '+name+' ('+id+').';
+  await renderInstitutionManager();
+ }catch(e){$('institutionManagerMessage').textContent='Could not create institution: '+friendlyError(e);}
+};
+window.changeInstitutionStatus=async(id,active)=>{
+ if(currentRole!=='superAdmin'){alert('Only the Super Admin can change institution status.');return;}
+ try{await updateDoc(doc(db,'institutions',id),{active,updatedAt:serverTimestamp(),statusChangedBy:currentUser.uid});await loadInstitutionOptions();await renderInstitutionManager();$('institutionManagerMessage').textContent='Institution '+id+' is now '+(active?'active.':'suspended.');}
+ catch(e){$('institutionManagerMessage').textContent='Could not change institution status: '+friendlyError(e);}
+};
+window.sendAccountReset=async()=>{
+ if(currentRole!=='superAdmin'){alert('Only the Super Admin can request an account reset email from this panel.');return;}
+ const email=$('accountResetEmail').value.trim();if(!email){$('accountResetMessage').textContent='Enter the account email first.';return;}
+ try{await sendPasswordResetEmail(auth,email);$('accountResetMessage').textContent='Password-reset email sent to '+email+'. The account owner must follow the email instructions.';}
+ catch(e){$('accountResetMessage').textContent='Could not send reset email: '+friendlyError(e);}
+};
+window.assignAccountRole=async()=>{
+ if(currentRole!=='superAdmin'){alert('Only the Super Admin can assign account roles.');return;}
+ const uid=$('accountRoleUid').value.trim(),email=$('accountRoleEmail').value.trim(),role=$('accountRoleName').value,institutionId=$('accountInstitutionId').value;
+ if(!uid||!email||!institutionId){$('accountRoleMessage').textContent='Enter the Firebase UID, email and institution.';return;}
+ try{
+  const profileRef=doc(db,'users',uid);const existing=await getDoc(profileRef);
+  const profile={email,role,active:true,institutionId,updatedAt:serverTimestamp()};if(!existing.exists())profile.createdAt=serverTimestamp();
+  await setDoc(profileRef,profile,{merge:true});
+  if(role==='employee')await setDoc(doc(db,'institutions',institutionId,'employees',uid),{employeeUid:uid,institutionId,active:true,permissions:{},updatedAt:serverTimestamp()},{merge:true});
+  $('accountRoleMessage').textContent='Role profile saved. The user must sign in with the matching Firebase Authentication account. Employee permissions can then be assigned by the Institution Admin.';
+ }catch(e){$('accountRoleMessage').textContent='Could not assign account role: '+friendlyError(e);}
+};
+window.saveEmployeePermissions=async()=>{
+ if(currentRole!=='institutionAdmin'){alert('Only the Institution Admin can assign employee module permissions.');return;}
+ const uid=$('adminEmployeeUid').value.trim(),raw=$('adminEmployeePermissions').value.trim(),institutionId=getInstitutionId();
+ if(!uid||!raw){$('adminPermissionsMessage').textContent='Enter the employee UID and permissions JSON.';return;}
+ if(!institutionId){$('adminPermissionsMessage').textContent='This admin account has no institution assignment.';return;}
+ try{
+  const permissions=JSON.parse(raw);if(!permissions||typeof permissions!=='object'||Array.isArray(permissions))throw new Error('Permissions must be a JSON object.');
+  for(const [moduleName,actions] of Object.entries(permissions)){
+   if(!actions||typeof actions!=='object'||Array.isArray(actions))throw new Error('Each module must contain an action object.');
+   for(const action of ['view','add','edit','delete'])if(actions[action]!==undefined&&typeof actions[action]!=='boolean')throw new Error('Permission '+moduleName+'.'+action+' must be true or false.');
+  }
+  await setDoc(doc(db,'institutions',institutionId,'employees',uid),{employeeUid:uid,institutionId,active:true,permissions,updatedAt:serverTimestamp()},{merge:true});
+  $('adminPermissionsMessage').textContent='Employee permissions saved for '+uid+'. They take effect the next time the employee signs in.';
+ }catch(e){$('adminPermissionsMessage').textContent='Could not save permissions: '+(e.message||friendlyError(e));}
+};
+
 function hideAllViews(){
  ['dashboard','categoryView','moduleView','financeView','expensesView',
-  'salesView','excelView','calculatorsView','agricultureView','farmManagementView','adminDashboard','superAdminDashboard'].forEach(id=>$(id).classList.add('hidden'));
+  'salesView','excelView','calculatorsView','notificationsView','agricultureView','farmManagementView','adminDashboard','superAdminDashboard','employeeDashboard','accountPendingView'].forEach(id=>$(id).classList.add('hidden'));
 }
 
 window.signIn=async()=>{
@@ -981,52 +1302,158 @@ window.signOutUser=async()=>{
 };
 
 onAuthStateChanged(auth,async user=>{
- currentUser=user;currentClaims={};currentRole=null;
+ currentUser=user;currentClaims={};currentRole=null;currentProfile=null;currentEmployeePermissions={};
+ document.body.dataset.accountRole='signedOut';
  $('authView').classList.toggle('hidden',!!user);
  $('mainNav').classList.toggle('hidden',!user);
  hideAllViews();
  if(user){
-  try{const token=await user.getIdTokenResult(true);currentClaims=token.claims||{};}catch(e){console.warn('Could not read Firebase role claims',e);}
-  currentRole=currentClaims.superAdmin===true?'superAdmin':(currentClaims.institutionAdmin===true?'institutionAdmin':(currentClaims.employee===true?'employee':'user'));
-  $('dashboard').classList.remove('hidden');
+  try{
+   await loadTrustedAccount();
+   if(currentRole==='superAdmin'){await loadInstitutionOptions();await renderInstitutionManager();}
+  }catch(e){console.error('Could not load trusted account profile',e);}
+  document.body.dataset.accountRole=currentRole||'user';
   const lastLogin=user.metadata?.lastSignInTime||'Not available';
-  $('userLabel').textContent='Signed in as '+user.email+' | Role: '+currentRole+' | Last login: '+lastLogin;
-  $('roleStatus').textContent=currentRole==='superAdmin'?'Super Admin access claim detected. You can use the platform dashboard and all eight sectors.':currentRole==='institutionAdmin'?'Institution Admin access claim detected. You can manage your institution and access its eight sectors.':currentRole==='employee'?'Employee access detected. Available sectors and actions will be limited by Firebase permissions.':'Signed in. No administrator claim detected; administrator dashboards remain hidden until an authorized role is assigned through the trusted Firebase backend.';
+  $('userLabel').textContent='Signed in as '+user.email+' | Role: '+(currentRole||'pending')+' | Last login: '+lastLogin;
+  $('roleStatus').textContent=currentRole==='superAdmin'?'Super Admin access verified using the trusted Firebase UID.':currentRole==='institutionAdmin'?'Institution Admin access verified using your trusted Firestore profile.':currentRole==='employee'?'Employee access verified. Your assigned module permissions are loaded from your institution profile.':'Your account has no active approved role or institution assignment. Contact the Super Admin.';
   const canAdmin=currentRole==='institutionAdmin'||currentRole==='superAdmin';
   $('roleSwitchBar').classList.toggle('hidden',!canAdmin);
   $('openRoleDashboard').textContent=currentRole==='superAdmin'?'Open Super Admin dashboard':'Open Institution Admin dashboard';
   $('institutionFilterPanel').classList.toggle('hidden',currentRole!=='superAdmin');
   $('globalSearch').value='';
-  logActivity('Signed in','Successful sign-in. Last login: '+lastLogin).catch(()=>{});
+  if(currentRole==='superAdmin'||currentRole==='institutionAdmin') $('dashboard').classList.remove('hidden');
+  else if(currentRole==='employee') renderEmployeeDashboard();
+  else $('accountPendingView').classList.remove('hidden');
+  if(currentRole) logActivity('Signed in','Successful sign-in. Last login: '+lastLogin).catch(e=>console.warn('Activity log not saved',e));
+  if(currentRole) loadNotifications().catch(()=>{});
  }
 });
+
+function renderEmployeeDashboard(){
+ hideAllViews();
+ $('employeeDashboard').classList.remove('hidden');
+ const host=$('employeeAssignedModules');host.replaceChildren();
+ const assigned=Object.entries(currentEmployeePermissions||{}).filter(([,actions])=>actions&&actions.view===true).map(([id])=>id);
+ $('employeeNoAssignments').classList.toggle('hidden',assigned.length>0);
+ assigned.forEach(id=>{
+  const isAgri=id.startsWith('agri_');const agriId=isAgri?id.slice(5):'';
+  const titleText=isAgri?(agriModules[agriId]?.title||agriId):(modules[id]?.title||id);
+  const b=document.createElement('button');b.type='button';b.className='module';
+  const title=document.createElement('strong');title.textContent=titleText;
+  const desc=document.createElement('span');desc.textContent='Open assigned workspace';
+  b.append(title,desc);b.addEventListener('click',async()=>{
+   if(!isAgri){await openModule(id);return;}
+   if(agriId.startsWith('fm'))await fmOpenModule(agriId);
+   else{await openAgricultureDashboard();await agriOpenModule(agriId);}
+  });host.appendChild(b);
+ });
+ window.scrollTo(0,0);
+}
 
 window.openRoleDashboard=()=>{
  if(currentRole==='superAdmin'){
   hideAllViews();$('superAdminDashboard').classList.remove('hidden');
  }else if(currentRole==='institutionAdmin'){
   hideAllViews();$('adminDashboard').classList.remove('hidden');
- }else{$('roleStatus').textContent='This account does not have an administrator role.';}
+ }else if(currentRole==='employee'){renderEmployeeDashboard();}else{$('roleStatus').textContent='This account has no approved management role.';}
  window.scrollTo(0,0);
 };
-window.adminAction=key=>{const labels={employees:'Employee Accounts',permissions:'Roles & Permissions',activity:'Employee Activity',recycle:'Recycle Bin',approvals:'Approval Centre',backup:'Backup & Recovery',profile:'Institution Profile',reports:'Reports',summary:'Institution Activity Summary'};$('adminActionMessage').textContent=labels[key]+' is shown in the dashboard plan. Its live data actions will be enabled after institution-scoped Firebase rules and backend functions are installed.';};
-window.superAdminAction=key=>{const labels={institutions:'Institution Management',accounts:'Institution Accounts',security:'Security & Permissions',activity:'Platform Activity Logs',backups:'Backups & Recovery',settings:'Platform Settings'};$('superAdminActionMessage').textContent=labels[key]+' will be connected to trusted platform backend functions and protected Firestore collections.';};
-window.setSelectedInstitution=value=>{selectedInstitutionId=value;const note=document.getElementById('roleStatus');if(note)note.textContent='Super Admin institution filter selected: '+(value==='all'?'All institutions':value)+'. Sector data filtering becomes active after the institution-scoped Firebase migration.';};
+window.adminAction=async key=>{if(currentRole!=='institutionAdmin'){alert('This dashboard is available only to Institution Admin accounts.');return;}if(key==='permissions'){$('adminEmployeeUid').scrollIntoView({behavior:'smooth',block:'center'});return;}const map={employees:'employees',permissions:'securityBackups',activity:'myActivity',recycle:'recycleBin',approvals:'approvals',backup:'backupRecovery',profile:'schoolDetails',reports:'managementDashboard',summary:'managementDashboard'};const id=map[key];if(!id||!modules[id]){$('adminActionMessage').textContent='This management workspace is being prepared.';return;}currentCategory='schools';await openModule(id);$('moduleDescription').textContent+=' Institution records are stored under your assigned institution and protected by Firestore rules.';};
+window.superAdminAction=async key=>{if(currentRole!=='superAdmin'){alert('This dashboard is available only to the Super Admin account.');return;}if(key==='institutions'){await renderInstitutionManager();$('superAdminInstitutionManager').scrollIntoView({behavior:'smooth',block:'start'});return;}if(key==='accounts'){$('accountRoleUid').scrollIntoView({behavior:'smooth',block:'center'});return;}const map={institutions:'branches',accounts:'employees',security:'securityBackups',activity:'auditTrail',backups:'backupRecovery',settings:'managementDashboard'};const id=map[key];if(!id||!modules[id]){$('superAdminActionMessage').textContent='This platform workspace is being prepared.';return;}currentCategory='schools';await openModule(id);$('moduleDescription').textContent+=' Super Admin access is verified by the trusted account UID; choose an institution before managing its records.';};
+window.setSelectedInstitution=async value=>{
+ if(currentRole!=='superAdmin')return;
+ selectedInstitutionId=value==='all'?'all':value;
+ const note=document.getElementById('roleStatus');
+ if(note)note.textContent=selectedInstitutionId==='all'
+  ?'Viewing records across all institutions. Select one institution before adding or changing records.'
+  :'Active institution: '+selectedInstitutionId+'. New records will be saved inside this institution.';
+ if(currentRole==='superAdmin'&&currentModule)await loadRecords(currentModule);
+};
 
 window.showDashboard=()=>{
+ if(currentRole==='employee'){renderEmployeeDashboard();return;}
+ if(currentRole==='user'){hideAllViews();$('accountPendingView').classList.remove('hidden');return;}
  hideAllViews();
  $('dashboard').classList.remove('hidden');
  $('searchSuggestions').classList.add('hidden');
  window.scrollTo(0,0);
 };
 
+
+const hubAdviceNotes={
+ schools:[
+  'Use consistent learner names and unique admission numbers across attendance, fees and examinations.',
+  'Review attendance, assessment results and fee balances regularly; correct errors before printing reports.',
+  'Limit access to learner, parent, medical, discipline and welfare information to authorised people.',
+  'Back up records before bulk Excel imports or major changes, and check imported rows for duplicates.'
+ ],
+ businesses:[
+  'Record purchases, sales, returns and expenses promptly, then compare recorded stock with physical stock.',
+  'Set reorder levels for fast-moving goods and check expiry dates, damaged items and supplier invoices.',
+  'Reconcile cash, M-Pesa and bank transactions against receipts; investigate differences early.',
+  'Calculate profit after including the cost of goods, transport, wages and other operating expenses.'
+ ],
+ companies:[
+  'Keep employee, contract, leave and payroll details accurate and visible only to authorised staff.',
+  'Assign responsibility for departments, assets, purchases and approvals so actions can be traced.',
+  'Compare budgets with actual income and expenditure at regular intervals.',
+  'Keep supporting documents and approval records for important company decisions.'
+ ],
+ hospitals:[
+  'Protect patient confidentiality and give each worker access only to information required for their duties.',
+  'Verify patient identity before changing patient, appointment, billing or treatment-related records.',
+  'Monitor medicine and supply quantities, expiry dates, equipment servicing and safety incidents.',
+  'Use approved clinical and emergency procedures; this management system does not replace professional clinical judgement.'
+ ],
+ airports:[
+  'Use unique references for flights, passengers, baggage and cargo, and record handovers accurately.',
+  'Keep staff duty rosters, training records, equipment inspections and maintenance information current.',
+  'Record operational exceptions and safety incidents promptly, including the action taken.',
+  'Restrict passenger and operational information to authorised personnel and follow applicable aviation procedures.'
+ ],
+ ports:[
+  'Use unique shipment, vessel and container references and record each custody handover.',
+  'Match cargo quantities and seal details against manifests and inspection records before release.',
+  'Track storage charges, payments, delays and exceptions with supporting documents.',
+  'Keep restricted-area access, safety inspections and incident records up to date.'
+ ],
+ cctv:[
+  'Give camera access only to named, authorised users and review permissions when staff roles change.',
+  'Use strong, unique passwords on cameras and recorders; never write passwords or stream keys in ordinary notes.',
+  'Set appropriate recording-retention periods and keep a record of who views, exports or shares footage.',
+  'Follow applicable privacy and workplace rules. Test camera views, timestamps, storage and backups regularly.'
+ ],
+ trackers:[
+  'Give every tracker a unique device ID and link it to the correct vehicle, asset or authorised assignment.',
+  'Check battery, signal, time settings and last-reported location before relying on tracking information.',
+  'Use staff-location monitoring only for legitimate work purposes and in accordance with applicable privacy rules.',
+  'Set sensible movement alerts and verify alerts before taking action; record incidents and device maintenance.'
+ ],
+ moneyTransfer:[
+  'Copy the transaction reference exactly from the official receipt and verify the sender, recipient, amount and direction.',
+  'Reconcile entries against official M-Pesa or bank statements and investigate duplicate or unmatched transactions.',
+  'Record the transfer amount, charges and total debited separately, using the correct currency and date.',
+  'Restrict access to financial details. Never store PINs, passwords or one-time verification codes here.',
+  'Use this module for recording and reconciliation only; it does not itself send, receive or execute money.'
+ ]
+};
+function hubRenderAdvice(listId, notes){
+ const list=document.getElementById(listId); if(!list)return;
+ list.replaceChildren();
+ notes.forEach(note=>{const item=document.createElement('li');item.textContent=note;list.appendChild(item);});
+}
+function hubRenderSectorAdvice(category){hubRenderAdvice('sectorAdviceList',hubAdviceNotes[category]||[]);}
+
 window.openCategory=category=>{
+ if(currentRole==='employee'){alert('Employees open only the workspaces assigned to them from the Employee Dashboard.');return;}
+ if(currentRole==='user'){alert('Your account has no approved role yet. Contact the Super Admin or Institution Admin.');return;}
  if(category==='agriculture'){openAgricultureDashboard();return;}
  currentCategory=category;
  hideAllViews();
  const info=categories[category];
  $('categoryTitle').textContent=info.title;
  $('categoryDescription').textContent=info.desc;
+ hubRenderSectorAdvice(category);
  const grid=$('categoryGrid');
  grid.innerHTML='';
 
@@ -1036,10 +1463,11 @@ window.openCategory=category=>{
   academics:'📚',excel:'📊',calculators:'🧮',
   businessDetails:'🏪',products:'📦',sales:'🛒',
   customers:'🤝',companyDetails:'🏢',employees:'👥',
-  departments:'🏬',attendance:'🕒',payroll:'💵',schoolEmployees:'🧑‍💼',leave:'📅',pupilLeaveOut:'🚸',parentPortal:'👨‍👩‍👧',reportsCertificates:'📑',library:'📚',transport:'🚌',inventoryAssets:'🗃️',documents:'📂',notifications:'🔔',branches:'🏢',managementDashboard:'📊',securityBackups:'🔐',contacts:'☎️',myActivity:'📋',
+  departments:'🏬',attendance:'🕒',payroll:'💵',schoolEmployees:'🧑‍💼',leave:'📅',pupilLeaveOut:'🚸',parentPortal:'👨‍👩‍👧',reportsCertificates:'📑',library:'📚',kicdBooks:'📘',learningNotes:'📝',examMaterials:'📝',holidayBooks:'📒',revisionQuestionBank:'❓',transport:'🚌',inventoryAssets:'🗃️',documents:'📂',notifications:'🔔',branches:'🏢',managementDashboard:'📊',securityBackups:'🔐',contacts:'☎️',myActivity:'📋',
   hospitalDetails:'🏥',hospitalDepartments:'🩺',doctors:'👨‍⚕️',nurses:'👩‍⚕️',hospitalStaff:'👥',patients:'🧑',appointments:'🗓️',wards:'🛏️',hospitalBilling:'💳',
   airportDetails:'✈️',airportDepartments:'🛫',airportStaff:'👥',pilots:'🧑‍✈️',groundCrew:'🦺',flights:'🛬',passengers:'🧳',airportCargo:'📦',airportBaggage:'🧳',
   portDetails:'⚓',portDepartments:'🚢',portStaff:'👷',vessels:'🚢',shipments:'📦',cargoTracking:'🚚',portPayments:'💳',
+  cctvCameras:'📹',cctvIncidents:'🚨',cctvAccessLogs:'🔐',trackerDevices:'📍',trackerAssignments:'🚚',trackerAlerts:'⚠️',moneyTransfers:'💸',transferContacts:'👥',transferReconciliation:'🧾',
   farmDetails:'🌾',farmCrops:'🌱',farmLivestock:'🐄',farmWorkers:'👩‍🌾',farmMachinery:'🚜',farmInputs:'🧺',farmActivities:'🧑‍🌾',farmProduction:'🌽',farmSales:'🛒',farmCustomers:'🤝',farmExpenses:'🧾',farmFinance:'💰'
  };
 
@@ -1096,13 +1524,45 @@ window.backToCategory=()=>{
  else showDashboard();
 };
 
+function moduleAdviceFor(id){
+ const title=(modules[id]?.title||id).toLowerCase();
+ const advice=[
+  'Complete only the information available; optional fields may be left blank and records should be checked before saving.',
+  'Use consistent names, dates, units and reference numbers so records can be searched and compared reliably.',
+  'Limit access to staff who need the information. Do not place passwords, PINs or unnecessary sensitive personal details in notes.',
+  'Keep supporting receipts, approvals or attachments where relevant, and record who is responsible for the next action.',
+  'Review records regularly, correct errors promptly and retain an authorised history before archiving or deleting anything.'
+ ];
+ if(/inventory|asset|stock|product/.test(title)) advice.push('Reconcile physical counts with recorded quantities; document every issue, return, transfer, loss, damage and disposal. Set reorder levels and schedule maintenance or warranty checks.');
+ if(/document|file|record register/.test(title)) advice.push('Keep the original file and every approved version; record a clear custodian and access group. Treat expiry dates as reminders only unless an authorised retention policy says otherwise.');
+ if(/finance|fee|payment|expense|payroll|profit|sales|transfer/.test(title)) advice.push('Reconcile cash, M-Pesa and bank references against receipts or statements. Separate amounts charged, amounts received and outstanding balances; verify calculations before issuing reports.');
+ if(/student|learner|parent|patient|passenger/.test(title)) advice.push('Verify identity and guardian/contact details carefully. Restrict personal records to authorised users and avoid exposing private information in exports or shared reports.');
+ if(/attendance|leave|timetable|shift|schedule/.test(title)) advice.push('Record dates and times consistently, document corrections and approvals, and check for overlapping shifts, lessons or leave dates.');
+ if(/worker|employee|staff|teacher|doctor|nurse|crew|pilot/.test(title)) advice.push('Keep role, employment and emergency-contact information current; record approvals for changes to pay, duties, leave and access.');
+ if(/farm|crop|livestock|animal|harvest|machinery|input/.test(title)) advice.push('Record field/unit, quantity and unit of measure consistently. Track animal health or input safety where relevant, and retain supplier, treatment and harvest traceability details.');
+ if(/camera|cctv|security|tracker|gps/.test(title)) advice.push('Restrict live feeds and location histories to specifically authorised users. Record access and incidents, define retention periods, and follow applicable privacy and workplace rules.');
+ if(/hospital|patient|ward|appointment|billing/.test(title)) advice.push('Treat patient information as highly confidential; apply role-based access and follow applicable health-record and patient-safety requirements.');
+ if(/flight|airport|port|vessel|cargo|shipment|baggage/.test(title)) advice.push('Use unique movement or consignment references, timestamp handovers and document exceptions, inspections and release authorisations.');
+ if(/library|book|borrow/.test(title)) advice.push('Use a unique book or copy code, record borrower and due dates, and reconcile returns, damage and overdue items.');
+ if(/notification|reminder/.test(title)) advice.push('Use clear titles, intended recipients and priority levels. Confirm delivery status through the configured provider; a saved notification is not proof that an SMS, email or push message was delivered.');
+ return [...new Set(advice)];
+}
+function renderModuleAdvice(id){
+ const host=document.getElementById('moduleAdviceList');if(!host)return;host.replaceChildren();
+ moduleAdviceFor(id).forEach(line=>{const li=document.createElement('li');li.textContent=line;host.appendChild(li);});
+}
+
+function employeeCan(action,moduleName=currentModule){return currentRole!=='employee'||currentEmployeePermissions?.[moduleName]?.[action]===true;}
 window.openModule=async id=>{
+ if(currentRole==='employee'&&!employeeCan('view',id)){alert('This workspace has not been assigned to your employee account. Contact your Institution Admin.');return;}
+ if(currentRole==='user'){alert('Your account has no approved role yet. Contact the Super Admin or Institution Admin.');return;}
  currentModule=id;
  editingId=null;
  hideAllViews();
  $('moduleView').classList.remove('hidden');
  $('moduleTitle').textContent=modules[id].title;
- $('moduleDescription').textContent=modules[id].desc;
+ $('moduleDescription').textContent='Enter the details below. All fields are optional.';
+ renderModuleAdvice(id);
  $('formFields').innerHTML='<div id="simpleFormGrid" class="form-grid"></div>';
  $('timetableTools').classList.toggle('hidden',id!=='timetables');
  $('moduleExcelPanel').classList.toggle('hidden',id==='timetables'||id==='academics');
@@ -1136,7 +1596,7 @@ window.openModule=async id=>{
   input.name='f'+i;
   if(id==='academics'&&[4,5,6].includes(i)){input.readOnly=true;input.placeholder='Calculated automatically from subject marks';}
   // Keep forms welcoming: only the first identifying field is compulsory.
-  input.required=(i===0);
+  input.required=(i===0 && id!=='documents');
   wrap.append(label,input);
   $('simpleFormGrid').append(wrap);
  });
@@ -1203,6 +1663,7 @@ function compressProfilePhoto(file){
 $('recordForm').addEventListener('submit',async e=>{
  e.preventDefault();
  if(!currentUser||!currentModule)return;
+ if(currentRole==='employee'&&currentEmployeePermissions?.[currentModule]?.[editingId?'edit':'add']!==true){alert('Your employee account does not have permission to '+(editingId?'edit':'add')+' records in this module.');return;}
  const values=[];
  for(let i=0;i<modules[currentModule].fields.length;i++){
   const field=modules[currentModule].fields[i];
@@ -1225,7 +1686,7 @@ $('recordForm').addEventListener('submit',async e=>{
   if(summary.rows.some(x=>!x.subject||!Number.isFinite(x.total)||!Number.isFinite(x.obtained)||x.total<=0||x.obtained<0||x.obtained>x.total)){alert('Check each subject: enter a subject name, a total greater than zero, and marks obtained between zero and the total.');return;}
   values[3]=JSON.stringify(summary.rows);values[4]=String(summary.total);values[5]=String(summary.obtained);values[6]=summary.percentage.toFixed(2);
  }
- if(values.some((v,i)=>!v&&!/photo|notes|room|venue|term|year/i.test(modules[currentModule].fields[i]))){alert('Please complete all required fields.');return;}
+ if(currentModule!=='documents'&&values.some((v,i)=>!v&&!/photo|notes|room|venue|term|year/i.test(modules[currentModule].fields[i]))){alert('Please complete all required fields.');return;}
  if(currentModule==='timetables'&&(values[8]||'Lesson')==='Lesson'){
   const period=Number(values[2]);
   if(!Number.isInteger(period)||period<1||period>12){alert('Enter a lesson number from 1 to 12.');return;}
@@ -1233,13 +1694,15 @@ $('recordForm').addEventListener('submit',async e=>{
   if(clash){alert('Timetable clash: this teacher or this class/stream already has a lesson in that period. Choose another period or review the existing entry.');return;}
  }
  try{
+  if(currentRole==='superAdmin' && !getInstitutionId()) throw new Error('Choose one institution from the institution selector before saving.');
   if(editingId){
-   await updateDoc(doc(db,'users',currentUser.uid,'records',editingId),{
+   await updateDoc(recordDoc(editingId),{
     values,updatedAt:serverTimestamp()
    });
   }else{
    await addDoc(recordsRef(),{
     module:currentModule,category:currentCategory,values,
+    institutionId:getInstitutionId(),ownerUid:currentUser.uid,createdBy:currentUser.uid,
     createdAt:serverTimestamp()
    });
   }
@@ -1377,7 +1840,7 @@ function startInlineTimetableEdit(cell,row,index){
   if(clash){alert('Timetable clash: this teacher or class/stream already has a lesson in that period.');return;}
   save.disabled=true;
   try{
-   await updateDoc(doc(db,'users',currentUser.uid,'records',docId),{values,updatedAt:serverTimestamp()});
+   await updateDoc(recordDoc(docId),{values,updatedAt:serverTimestamp()});
    await logActivity('Updated timetable cell','Updated '+values[7]+' for '+values[5]+' on '+values[1]);
    await loadRecords('timetables');
   }catch(err){save.disabled=false;alert('Could not update timetable: '+friendlyError(err));}
@@ -1459,9 +1922,10 @@ function renderRecords(){
    tr.appendChild(td);
   });
   const action=document.createElement('td');
-  const edit=document.createElement('button');edit.textContent='Edit';edit.onclick=()=>editRecord(index);
-  const del=document.createElement('button');del.textContent='Remove';del.className='danger';del.style.marginLeft='5px';del.onclick=()=>deleteRecord(index);
-  action.append(edit,del);tr.appendChild(action);body.appendChild(tr);
+  if(employeeCan('edit')){const edit=document.createElement('button');edit.textContent='Edit';edit.onclick=()=>editRecord(index);action.appendChild(edit);}
+  if(employeeCan('delete')){const del=document.createElement('button');del.textContent='Remove';del.className='danger';del.style.marginLeft='5px';del.onclick=()=>deleteRecord(index);action.appendChild(del);}
+  if(!action.childElementCount)action.textContent='View only';
+  tr.append(action);body.appendChild(tr);
  });
  table.appendChild(body);$('recordsTable').replaceChildren(table);
 }
@@ -1470,6 +1934,7 @@ $('filterStudentStream').addEventListener('change',renderRecords);
 $('filterStudentName').addEventListener('input',renderRecords);
 
 window.editRecord=index=>{
+ if(!employeeCan('edit')){alert('Your employee account does not have edit permission for this module.');return;}
  const row=currentRows[index];
  if(currentModule==='academics'){
   modules[currentModule].fields.forEach((f,i)=>{if(i===3)return;const input=$('formFields').querySelector('[name="f'+i+'"]');if(input)input.value=row[i]||'';});
@@ -1499,9 +1964,10 @@ window.cancelEdit=()=>{
 };
 
 window.deleteRecord=async index=>{
+ if(!employeeCan('delete')){alert('Your employee account does not have delete permission for this module.');return;}
  if(!confirm('Remove this saved item? This cannot be undone.'))return;
  try{
-  await deleteDoc(doc(db,'users',currentUser.uid,'records',currentDocs[index]));
+  await deleteDoc(recordDoc(currentDocs[index]));
   await loadRecords(currentModule);
   await logActivity('Deleted record',modules[currentModule].title+' record was deleted.');
   alert('Record deleted.');
@@ -1639,6 +2105,9 @@ const searchMap=[
  {name:'Airports',category:'airports'},
  {name:'Ports & Inland Depots',category:'ports'},
  {name:'Agriculture',category:'agriculture'},
+ {name:'CCTV & Security',category:'cctv'},
+ {name:'Trackers & Asset Tracking',category:'trackers'},
+ {name:'Money Transfer',category:'moneyTransfer'},
  ...Object.entries(categories).flatMap(([cat,data])=>data.modules.map(id=>({
   name:id==='excel'?'Excel Results Import':id==='finance'?'Learner Fees':id==='calculators'?'Calculators':modules[id]?.title||id,
   category:cat,module:id
@@ -1722,7 +2191,7 @@ async function loadFeeStructures(){
    const del=document.createElement('button');del.className='danger';del.textContent='Remove';
    del.onclick=async()=>{
     if(!confirm('Delete this fee structure?'))return;
-    await deleteDoc(doc(db,'users',currentUser.uid,'records',f.id));
+    await deleteDoc(recordDoc(f.id));
     loadFeeStructures();
    };
    td.appendChild(del);tr.appendChild(td);body.appendChild(tr);
@@ -1952,7 +2421,7 @@ $('expenseForm').addEventListener('submit',async e=>{
  if(!data.date||!data.description||data.amount<=0){alert('Enter a date, description and valid amount.');return;}
  try{
   if(expenseEditingId){
-   await updateDoc(doc(db,'users',currentUser.uid,'records',expenseEditingId),{
+   await updateDoc(recordDoc(expenseEditingId),{
     date:data.date,description:data.description,amount:data.amount,updatedAt:serverTimestamp()
    });
   }else await addDoc(recordsRef(),data);
@@ -2007,7 +2476,7 @@ function renderExpenseTable(rows){
   const del=document.createElement('button');del.textContent='Remove';del.className='danger';del.style.marginLeft='5px';
   del.onclick=async()=>{
    if(!confirm('Delete this expense?'))return;
-   await deleteDoc(doc(db,'users',currentUser.uid,'records',r.id));await loadExpenses();
+   await deleteDoc(recordDoc(r.id));await loadExpenses();
   };
   td.append(edit,del);tr.appendChild(td);body.appendChild(tr);
  });
@@ -2125,7 +2594,7 @@ $('saleForm').addEventListener('submit',async e=>{
  };
  const button=$('saveSaleButton');button.disabled=true;
  try{
-  await updateDoc(doc(db,'users',currentUser.uid,'records',p.id),{
+  await updateDoc(recordDoc(p.id),{
    values:newValues,updatedAt:serverTimestamp()
   });
   await addDoc(recordsRef(),data);
@@ -2305,7 +2774,7 @@ window.saveExcelResults=async event=>{
    seen.add(key);
    const match=index.get(key);
    if(match){
-    await updateDoc(doc(db,'users',currentUser.uid,'records',match.id),{values,importedFromExcel:true,updatedAt:serverTimestamp()});
+    await updateDoc(recordDoc(match.id),{values,importedFromExcel:true,updatedAt:serverTimestamp()});
     updated++;
    }else{
     const ref=doc(recordsRef());
@@ -2322,6 +2791,30 @@ window.saveExcelResults=async event=>{
 };
 
 window.backToAcademics=()=>openCategory('schools');
+
+/* NOTIFICATION CENTRE */
+window.openNotifications=async()=>{hideAllViews();$('notificationsView').classList.remove('hidden');await loadNotifications();window.scrollTo(0,0);};
+window.saveQuickNotification=async()=>{
+ const title=$('quickNoticeTitle').value.trim(),message=$('quickNoticeMessage').value.trim();
+ if(!title||!message){alert('Enter a notification title and message.');return;}
+ if(!currentUser){$('notificationMessage').textContent='Sign in before saving a notification.';return;}
+ const values=[title,'General',$('quickNoticeRecipient').value.trim(),$('quickNoticeEmail').value.trim(),$('quickNoticePhone').value.trim(),$('quickNoticeChannel').value,message,'General','',$('quickNoticeDate').value,$('quickNoticeTime').value,$('quickNoticePriority').value,'Saved','Unread',currentUser.email||'', ''];
+ try{await addDoc(recordsRef(),{module:'notifications',category:currentCategory||'platform',values,read:false,createdAt:serverTimestamp(),createdBy:currentUser.uid});
+ ['quickNoticeTitle','quickNoticeMessage','quickNoticeRecipient','quickNoticeEmail','quickNoticePhone','quickNoticeDate','quickNoticeTime'].forEach(id=>$(id).value='');$('notificationMessage').textContent='Notification saved with its recipient, channel and schedule details. Delivery still requires the configured backend/provider.';await loadNotifications();}
+ catch(e){$('notificationMessage').textContent='Could not save notification: '+friendlyError(e);}
+};
+window.markAllNotificationsRead=async()=>{
+ if(!currentUser)return;try{const rows=await getAllRecords();const pending=rows.filter(x=>x.module==='notifications'&&!x.read).map(x=>x.id);for(const id of pending)await updateDoc(recordDoc(id),{read:true,readAt:serverTimestamp()});$('notificationMessage').textContent=pending.length+' notification(s) marked as read.';await loadNotifications();}catch(e){$('notificationMessage').textContent='Could not update notifications: '+friendlyError(e);}
+};
+window.loadNotifications=async()=>{
+ const host=$('notificationList');if(!currentUser){host.textContent='Sign in to view notifications.';return;}
+ try{const rows=(await getAllRecords()).filter(x=>x.module==='notifications');rows.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+ const unread=rows.filter(x=>!x.read).length;$('notificationBadge').textContent=unread?'('+unread+')':'';
+ if(!rows.length){host.textContent='No saved notifications yet.';return;}
+ const table=document.createElement('table'),head=document.createElement('tr');['Status','Title','Recipient','Channel','Schedule','Message','Priority','Actions'].forEach(t=>{const th=document.createElement('th');th.textContent=t;head.appendChild(th);});table.appendChild(head);
+ rows.forEach(r=>{const v=r.values||[];const tr=document.createElement('tr');[r.read?'Read':'Unread',v[0]||'',v[2]||'',v[5]||'',(v[9]||'')+' '+(v[10]||''),v[6]||'',v[11]||'Normal'].forEach(t=>{const td=document.createElement('td');td.textContent=t;tr.appendChild(td);});const td=document.createElement('td');const b=document.createElement('button');b.className='secondary';b.textContent=r.read?'Read':'Mark read';b.disabled=!!r.read;b.onclick=async()=>{await updateDoc(recordDoc(r.id),{read:true,readAt:serverTimestamp()});await loadNotifications();};td.appendChild(b);tr.appendChild(td);table.appendChild(tr);});host.innerHTML='';host.appendChild(table);
+ }catch(e){host.textContent='Could not load notifications: '+friendlyError(e);}
+};
 
 /* CALCULATORS */
 window.openCalculators=()=>{
@@ -2355,6 +2848,68 @@ window.printCalculator=()=>printText('Calculator Report',calcReport());
 window.downloadCalculatorPDF=()=>pdfText('kenya-management-hub-calculator-report.pdf',calcReport());
 window.downloadCalculatorExcel=()=>{if(!window.XLSX){alert('Excel library did not load.');return;}const rows=[['Calculation','Result'],['School fees', $('feeResult').textContent],['Profit / Loss',$('profitResult').textContent],['Basic calculation',$('basicResult').textContent],['Generated',new Date().toLocaleString()]];const ws=XLSX.utils.aoa_to_sheet(rows),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Calculator Report');XLSX.writeFile(wb,'kenya-management-hub-calculations.xlsx');};
 window.shareCalculator=()=>location.href='https://wa.me/?text='+encodeURIComponent(calcReport());
+window.runAICalculator=()=>{
+ const prompt=$('aiCalcPrompt').value.trim();if(!prompt){$('aiCalcResult').textContent='Describe the calculation first.';return;}
+ const text=prompt.toLowerCase();const nums=(prompt.match(/-?\d+(?:,\d{3})*(?:\.\d+)?/g)||[]).map(x=>Number(x.replace(/,/g,'')));
+ const out=(label,value,detail)=>$('aiCalcResult').textContent=label+': '+money(value)+'\n'+detail;
+ if(/percentage|percent|%/.test(text)&&nums.length>=2){const value=/of/.test(text)?nums[0]*nums[1]/100:nums[0]/nums[1]*100;out(/of/.test(text)?'Percentage amount':'Percentage',value,/of/.test(text)?nums[1]+'% of '+money(nums[0]):money(nums[0])+' as a percentage of '+money(nums[1]));return;}
+ if(/vat|tax/.test(text)&&nums.length>=1){const rate=nums.length>1?nums[1]:16;const tax=nums[0]*rate/100;out('VAT / tax amount',tax,'Rate: '+rate+'%. Total including tax: '+money(nums[0]+tax));return;}
+ if(/discount/.test(text)&&nums.length>=2){const discount=nums[0]*nums[1]/100;out('Discount amount',discount,'Final price after discount: '+money(nums[0]-discount));return;}
+ if(/simple interest/.test(text)&&nums.length>=3){const interest=nums[0]*nums[1]*nums[2]/100;out('Simple interest',interest,'Total principal plus interest: '+money(nums[0]+interest));return;}
+ if(/average|mean/.test(text)&&nums.length){const value=nums.reduce((a,b)=>a+b,0)/nums.length;out('Average',value,'Based on '+nums.length+' number(s).');return;}
+ if(/profit|loss|sales.*expense|revenue.*cost/.test(text)&&nums.length>=2){const result=nums[0]-nums[1];out(result>=0?'Profit':'Loss',Math.abs(result),'Income / sales less expenses / costs.');return;}
+ if(/balance|fees|fee/.test(text)&&nums.length>=2){out('Outstanding balance',nums[0]-nums[1],'Total amount less amount paid.');return;}
+ if(nums.length>=2){let result,operation;if(/multiply|times|product/.test(text)){result=nums[0]*nums[1];operation='multiplication';}else if(/divide|divided/.test(text)){if(nums[1]===0){$('aiCalcResult').textContent='Cannot divide by zero.';return;}result=nums[0]/nums[1];operation='division';}else if(/subtract|minus|less/.test(text)){result=nums[0]-nums[1];operation='subtraction';}else{result=nums[0]+nums[1];operation='addition';}out('Calculated result',result,'Operation: '+operation+'.');return;}
+ $('aiCalcResult').textContent='I could not identify the calculation. Try: “Calculate 16% VAT on 5000”, “Give me a 10% discount on 2500”, “Calculate simple interest on 10000 at 5% for 2 years”, “Find average of 20, 30 and 40”, or “Calculate profit if sales are 85000 and expenses are 42000”. This is a local rule-based assistant, not a connected generative AI service.';
+};
+
+// ADDITIONAL AGREED MODULES — HTML/data-entry layer. Secure workflows are enforced in Firebase later.
+Object.assign(modules,{
+ suppliers:{title:'Suppliers & Vendor Management',desc:'Register suppliers, contacts, products, payment terms and performance.',fields:['Supplier / vendor name','Supplier code','Contact person','Phone number','Email address','County / location','Products / services supplied','Registration / tax reference','Payment terms','Bank / payment details reference','Supplier status','Performance notes','Documents']},
+ procurement:{title:'Procurement & Purchase Orders',desc:'Manage purchase requests, quotations, approvals, orders and deliveries.',fields:['Request / purchase order number','Request date','Requesting department','Requested by','Item / service description','Quantity','Unit','Estimated unit cost (KSh)','Estimated total (KSh)','Supplier','Quotation reference','Approval status','Approved by','Order date','Expected delivery date','Actual delivery date','Received quantity','Invoice reference','Payment status','Notes']},
+ invoices:{title:'Invoices, Receipts & Credit Notes',desc:'Record customer invoices, receipts, credit notes and outstanding balances.',fields:['Document type (Invoice / Receipt / Credit Note)','Document number','Issue date','Due date','Customer / payer','Phone / email','Description','Subtotal (KSh)','Tax (KSh)','Discount (KSh)','Total amount (KSh)','Amount paid (KSh)','Balance due (KSh)','Payment status','Related transaction reference','Prepared by','Notes']},
+ budgets:{title:'Budgets & Financial Planning',desc:'Prepare budgets and compare planned with actual income and expenditure.',fields:['Budget name','Department / sector','Period start','Period end','Budget category','Planned amount (KSh)','Actual amount (KSh)','Variance (KSh)','Responsible officer','Approval status','Notes']},
+ contracts:{title:'Contracts & Agreements',desc:'Track contracts, parties, obligations, milestones and renewal dates.',fields:['Contract title','Contract reference','Contract type','First party','Second party','Contact person','Start date','End date','Contract value (KSh)','Key obligations','Responsible department','Renewal reminder date','Contract status','Document attachment','Notes']},
+ projects:{title:'Projects & Work Plans',desc:'Plan projects, assign owners, track milestones, budgets and progress.',fields:['Project name','Project code','Project sponsor','Project manager','Department','Start date','Target completion date','Milestone','Milestone due date','Budget (KSh)','Actual cost (KSh)','Progress percentage','Risk / issue','Status','Next action','Notes']},
+ approvals:{title:'Requests & Approval Centre',desc:'Register requests requiring review and record decisions and reasons.',fields:['Request reference','Request type','Related module / record','Requested by','Request date','Description','Priority','Assigned approver','Decision (Pending / Approved / Rejected / Returned)','Decision date','Decision reason','Supporting document','Notes']},
+ recycleBin:{title:'Recycle Bin & Record Recovery',desc:'Register recoverable deleted records and restoration decisions. Actual soft-delete enforcement and restore permissions require backend rules.',fields:['Original record ID','Original module','Record title / summary','Institution / branch','Deleted by','Deletion date','Deletion reason','Recovery status','Restored by','Restoration date','Permanent deletion approval','Notes']},
+ auditTrail:{title:'Audit Trail & Change History',desc:'Record who changed a record, what changed and when. Trusted audit logs require backend enforcement.',fields:['Event date and time','User name / account','User role','Institution / branch','Action (Create / Update / Archive / Restore / Delete / Login)','Module','Record ID','Previous values / summary','New values / summary','Reason','IP / device reference','Review status']},
+ backupRecovery:{title:'Backup & Recovery Register',desc:'Record backup schedules, exports, verification and recovery tests.',fields:['Backup name / reference','Institution / branch','Backup scope','Backup type (Manual / Scheduled)','Backup date and time','Storage location reference','Records included','File size','Created by','Verification status','Last recovery test date','Recovery result','Retention / expiry date','Notes']},
+ securityIncidents:{title:'Security Incidents & Risk Register',desc:'Record safety, security, privacy and operational incidents and corrective actions.',fields:['Incident reference','Date and time','Institution / branch','Incident category','Location','Description','People / assets affected','Severity','Reported by','Assigned officer','Immediate action','Corrective action','Evidence reference','Status','Date closed','Notes']},
+ maintenance:{title:'Facilities & Equipment Maintenance',desc:'Schedule inspections, repairs, servicing and maintenance costs.',fields:['Asset / facility name','Asset code','Location','Maintenance type','Issue / work required','Reported date','Priority','Assigned technician / supplier','Scheduled date','Completion date','Parts / materials','Labour cost (KSh)','Other cost (KSh)','Next service due','Status','Notes']},
+ insuranceClaims:{title:'Insurance Policies & Claims',desc:'Track insurance cover, renewals, incidents and claims.',fields:['Policy holder','Insurer','Policy number','Policy type','Covered asset / person / activity','Cover start date','Expiry date','Premium (KSh)','Renewal reminder date','Claim reference','Claim date','Claim amount (KSh)','Claim status','Document reference','Notes']},
+ communicationLog:{title:'Communication & Correspondence Log',desc:'Record calls, letters, emails, meetings and follow-up actions.',fields:['Date and time','Communication channel','Contact / recipient','Phone / email','Subject','Summary','Related module / reference','Responsible staff','Follow-up date','Follow-up status','Attachment reference','Notes']},
+ assetsRegister:{title:'Assets & Equipment Register',desc:'Track owned assets, assignment, condition, valuation and disposal.',fields:['Asset name','Asset tag / serial number','Asset category','Description','Purchase date','Supplier','Purchase cost (KSh)','Current value (KSh)','Assigned institution / branch','Assigned person','Location','Condition','Warranty expiry','Last verification date','Disposal date','Asset status','Photograph / document','Notes']},
+ offlineQueue:{title:'Offline Work & Sync Register',desc:'Show records prepared offline and their synchronisation status. True offline queue and conflict resolution need service-worker/backend implementation.',fields:['Local record reference','Module','Record summary','Created offline date','Created by','Sync status (Pending / Synced / Conflict / Failed)','Last sync attempt','Conflict details','Resolution action','Resolved by','Notes']},
+ libraryAccess:{title:'Approved Books & Learning Resources Portal',desc:'Catalogue approved learning resources for every Kenyan CBC level from PP1 and PP2 through Grades 1–12, including Primary, Junior School and Senior School. Manage access for teachers, learners and scholars. Rights and secure file delivery must be verified before publication.',fields:['Resource title','Author / publisher','ISBN / resource code','Subject / learning area','CBC stage (Pre-primary / Primary / Junior School / Senior School)','Grade / level (PP1 / PP2 / Grade 1–Grade 12)','Resource type (Book / PDF / Link / Other)','Approval status','Approved by','Approval date','Access group (Teacher / Learner / Scholar / All)','Resource link / file reference','Licence / permission details','Publication date','Review / expiry date','Notes']},
+ libraryLoans:{title:'Library Borrowing & Returns',desc:'Track issue, due dates, renewals, returns, overdue items and fines.',fields:['Book / resource code','Book title','Borrower name','Admission / staff number','Borrower type','Class / department','Date issued','Due date','Renewal count','Date returned','Condition on issue','Condition on return','Fine (KSh)','Loan status','Issued by','Received by','Notes']},
+ pharmacy:{title:'Hospital Pharmacy & Medicines Stock',desc:'Administrative medicine inventory, batch, expiry, dispensing and reorder tracking.',fields:['Medicine name','Medicine code','Strength / form','Batch number','Supplier','Quantity received','Quantity dispensed','Current balance','Unit','Purchase price (KSh)','Expiry date','Storage location','Reorder level','Stock status','Notes']},
+ laboratory:{title:'Laboratory Requests & Results Register',desc:'Track laboratory requests and result status. Protect patient information and apply clinical governance before live use.',fields:['Request number','Patient number','Request date','Department / clinician','Test requested','Specimen reference','Collection date','Result date','Result status','Reviewed by','Result document reference','Notes']},
+ admissions:{title:'Patient Admissions & Discharges',desc:'Administrative admission, ward movement and discharge tracking.',fields:['Patient number','Patient name','Admission number','Admission date','Admission time','Referring department','Ward / bed','Responsible clinician','Expected discharge date','Actual discharge date','Discharge status','Discharge summary reference','Notes']},
+ hospitalSupplies:{title:'Hospital Supplies & Equipment',desc:'Manage medical supplies, consumables, equipment and stock levels.',fields:['Item / equipment name','Item code','Category','Batch / serial number','Supplier','Quantity received','Quantity issued','Balance','Unit','Expiry / service date','Storage location','Reorder level','Responsible department','Notes']},
+ airportSafety:{title:'Airport Safety & Operations Incidents',desc:'Record operational safety events, hazards, inspections and corrective actions.',fields:['Incident reference','Date and time','Terminal / runway / area','Incident type','Description','Flight / operation reference','Severity','Reported by','Assigned officer','Immediate response','Corrective action','Status','Closure date','Evidence reference']},
+ airportFacilities:{title:'Airport Facilities & Ground Equipment',desc:'Track terminals, gates, ground support equipment and maintenance.',fields:['Facility / equipment name','Asset number','Terminal / area','Equipment type','Operator / custodian','Condition','Inspection date','Next inspection date','Maintenance due','Operational status','Notes']},
+ portGate:{title:'Port Gate & Yard Operations',desc:'Track gate entries, exits, vehicle movements and yard allocation.',fields:['Gate transaction reference','Date and time in','Date and time out','Vehicle registration','Driver name','Driver phone','Container / cargo reference','Entry purpose','Gate / yard location','Authorising officer','Security check status','Movement status','Notes']},
+ portEquipment:{title:'Port Equipment & Yard Maintenance',desc:'Manage cranes, forklifts, handling equipment and service schedules.',fields:['Equipment name','Asset / serial number','Equipment type','Terminal / yard','Operator','Operating hours','Condition','Last service date','Next service due','Repair description','Repair cost (KSh)','Availability status','Notes']},
+ agricultureInputs:{title:'Agricultural Inputs & Procurement',desc:'Manage seed, fertiliser, chemicals, feed, suppliers, batch and stock usage.',fields:['Input name','Input category','Brand / batch','Supplier','Purchase date','Quantity purchased','Unit','Unit cost (KSh)','Quantity issued','Remaining stock','Expiry date','Storage location','Responsible officer','Notes']},
+ agricultureTraceability:{title:'Produce Traceability & Quality Control',desc:'Trace produce from field or source through harvest, grading, storage and buyer delivery.',fields:['Traceability / batch code','Product','Farm / field / source','Production date','Harvest date','Quantity','Unit','Quality grade','Inspection result','Storage location','Buyer / destination','Dispatch date','Transport reference','Certification / compliance reference','Notes']},
+ agricultureSafety:{title:'Agricultural Safety & Biosecurity',desc:'Record farm safety inspections, chemical handling, animal health and biosecurity actions.',fields:['Inspection date','Farm / unit','Inspection type','Hazard / disease concern','Risk level','People / animals affected','Preventive action','Treatment / corrective action','Responsible officer','Review date','Status','Notes']},
+ trackerRoutes:{title:'GPS Routes, Geofences & Location History',desc:'Maintain route plans, geofence boundaries and imported location history. Live tracking requires a compatible device/provider.',fields:['Route / geofence name','Tracker device ID','Assigned vehicle / asset','Route start','Route destination','Permitted area / boundary description','Latitude / longitude reference','Alert rule','Route deviation threshold','Date and time','Last known location','Event / alert reference','Officer assigned','Notes']},
+ transferApprovals:{title:'Transfer Verification & Approval',desc:'Review money transfer records, verify evidence and record approval or dispute outcomes.',fields:['Transaction reference','Transfer date','Sender','Recipient','Channel / provider','Amount (KSh)','Charges (KSh)','Evidence / receipt reference','Recorded by','Verified by','Verification result','Approval status','Dispute reason','Resolution date','Notes']}
+});
+
+// Attach the additional modules to the relevant sector menus.
+const addSectorModules=(sector,ids)=>{const list=categories[sector]?.modules;if(list)ids.forEach(id=>{if(!list.includes(id))list.push(id);});};
+['schools','businesses','companies','hospitals','airports','ports'].forEach(k=>addSectorModules(k,['suppliers','procurement','invoices','budgets','contracts','projects','approvals','recycleBin','auditTrail','backupRecovery','securityIncidents','maintenance','insuranceClaims','communicationLog','assetsRegister','offlineQueue']));
+addSectorModules('schools',['libraryAccess','libraryLoans']);
+addSectorModules('businesses',['libraryLoans']);
+addSectorModules('hospitals',['pharmacy','laboratory','admissions','hospitalSupplies']);
+addSectorModules('airports',['airportSafety','airportFacilities']);
+addSectorModules('ports',['portGate','portEquipment']);
+addSectorModules('agriculture',['agricultureInputs','agricultureTraceability','agricultureSafety','suppliers','procurement','invoices','budgets','contracts','projects','approvals','recycleBin','auditTrail','backupRecovery','securityIncidents','maintenance','insuranceClaims','communicationLog','assetsRegister','offlineQueue']);
+addSectorModules('trackers',['trackerRoutes','maintenance','securityIncidents']);
+addSectorModules('cctv',['securityIncidents','maintenance','auditTrail']);
+addSectorModules('moneyTransfer',['transferApprovals','invoices','auditTrail','securityIncidents']);
 
 /* FRESH AGRICULTURE MANAGEMENT MODULE — isolated from the other six sectors */
 const agriModules={
@@ -2412,8 +2967,8 @@ const agriModules={
  backup:{title:'Backup & Recovery',group:'Reports & system',icon:'💾',fields:['Backup name','Backup date','Backup type','Records included','Backup status','Recovery notes']}
 };
 
-// The 8th icon has its own nine-module list. Its records use the same secure
-// per-user Firebase record store, but unique module IDs so it stays separate.
+// The 8th icon has its own nine-module list. Its records use the selected
+// institution's secure records collection and unique module IDs to stay separate.
 Object.assign(agriModules,{
  fmFarmRegistration:{title:'Farm Registration Details',group:'Farm Management',icon:'🌾',fmOnly:true,fields:['Farm Name','Owner','Location','Farm Size','Main Activities','Farm Manager','Main Phone Number','Water Source','Permanent Workers','All Assets','Cost of All Structures','Land Ownership','Notes']},
  fmCropsFields:{title:'Crop Farming & Fields',group:'Farm Management',icon:'🌱',fmOnly:true,fieldGroups:[{title:'Crop Details',fields:['Crop Name','Crop Variety','Size of Land Planted','Expected Harvest','Amount of Harvest']},{title:'Total Costs',fields:['Cost of Ploughing','Cost of Seeds','Chemicals (e.g. Herbicides)','Fertilizers','Labour Costs','Transportation Costs']},{title:'Harvest Details',fields:['Materials Used','Remains','Quantity of Harvest','Reason for Deferment in Harvest']}],fields:['Crop Name','Crop Variety','Size of Land Planted','Expected Harvest','Amount of Harvest','Cost of Ploughing','Cost of Seeds','Chemicals (e.g. Herbicides)','Fertilizers','Labour Costs','Transportation Costs','Materials Used','Remains','Quantity of Harvest','Reason for Deferment in Harvest']},
@@ -2436,7 +2991,10 @@ let agriFarmOptions=[];
 let agriSelectedFiles={};
 let agriExcelWorkbook=null;
 
-function agriRef(){return collection(db,'users',currentUser.uid,'records');}
+function agriRef(){return recordsRef();}
+function agriIsFarmManagement(){return agriReturnView==='farmManagementView'||String(agriCurrentModule||'').startsWith('fm');}
+function agriRecordCategory(){return agriIsFarmManagement()?'farmManagement':'agriculture';}
+function agriModulePrefix(){return 'agri_';}
 function agriEsc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function agriIsPhoto(field){return /photo|photographs|documents|document/i.test(field);}
 function agriInputType(field){if(/date/i.test(field))return'date';if(/time/i.test(field))return'time';if(/email/i.test(field))return'email';if(/phone/i.test(field))return'tel';if(/quantity|amount|price|cost|size|area|weight|population|count|hours|days|frequency|rate|income|expense|revenue|profit|balance|acre|hectare|rainfall|temperature|humidity|percentage|margin|stock|yield|salary|wage|payment|paid|deduction|allowance|number|factor|converted|total sales|permanent workers/i.test(field))return'number';if(/description|notes|observations|details|address|symptoms|findings|action|requirements|conditions|documents|history|recommendation|activities|sources|conservation|reason|suggestions|achievements|progress|materials used|supplements/i.test(field))return'textarea';return'text';}
@@ -2459,8 +3017,8 @@ function agriMakeField(field,value=''){
  input.name='agri_'+field;input.dataset.field=field;input.placeholder='Optional';if(agriIsCalculatedField(field)){input.readOnly=true;input.title='Calculated automatically from the related entries.';}wrap.appendChild(input);return wrap;
 }
 async function agriGetRecords(moduleId=null,includeArchived=false){
- const snap=await getDocs(agriRef());const out=[];
- snap.forEach(d=>{const x=d.data();if(x.category==='agriculture'&&String(x.module||'').startsWith('agri_')&&(includeArchived||!x.archived)&&(!moduleId||x.module===moduleId))out.push({id:d.id,...x});});
+ const snap=await getAllRecords();const out=[];const farmMode=moduleId?String(moduleId).startsWith('agri_fm'):agriIsFarmManagement();
+ snap.forEach(x=>{const isFarmModule=String(x.module||'').startsWith('agri_fm');const categoryMatches=farmMode?(x.category==='farmManagement'||(x.category==='agriculture'&&isFarmModule)):(x.category==='agriculture'&&!isFarmModule);if(categoryMatches&&String(x.module||'').startsWith('agri_')&&(includeArchived||!x.archived)&&(!moduleId||x.module===moduleId))out.push(x);});
  return out;
 }
 async function agriLoadFarms(){
@@ -2473,6 +3031,13 @@ async function agriLoadFarms(){
 function agriSetMessage(message){const el=document.getElementById('agriMessage');if(el)el.textContent=message;}
 function agriShowView(view){['dashboard','categoryView','moduleView','financeView','expensesView','salesView','excelView','calculatorsView','agricultureView','farmManagementView','adminDashboard','superAdminDashboard'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.toggle('hidden',id!==view);});}
 async function openAgricultureDashboard(){
+ hubRenderAdvice('agricultureAdviceList',[
+  'Use consistent names for farms, fields, plots and production units so records and reports can be compared.',
+  'Record seed, fertiliser, chemicals, feed, veterinary inputs and labour costs when they occur; keep supplier receipts.',
+  'Enter planting, watering, treatment, harvesting and livestock events with dates and quantities.',
+  'Follow product instructions and applicable rules for safe storage, animal welfare, treatment and withdrawal periods.',
+  'Compare expected and actual yields, losses, sales and costs; investigate unusual differences before making decisions.'
+ ]);
  if(!currentUser){alert('Sign in first.');return;}
  currentCategory='agriculture';agriReturnView='agricultureView';agriCurrentModule='';agriEditingId=null;agriShowView('agricultureView');
  await agriLoadFarms();await agriRenderDashboard();window.scrollTo(0,0);
@@ -2492,8 +3057,19 @@ const fmModuleCards=[
  {id:'fmSales',title:'Farm Product Sales',image:'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=240&q=80'}
 ];
 window.openFarmManagementDashboard=async()=>{
+ const allowedFarmModules=fmModuleCards.filter(item=>currentRole!=='employee'||currentEmployeePermissions?.['agri_'+item.id]?.view===true);
+ if(currentRole==='employee'&&!allowedFarmModules.length){alert('No Farm Management modules have been assigned to your employee account.');return;}
+ hubRenderAdvice('farmManagementAdviceList',[
+  'Keep farm, field, animal, worker and equipment names or IDs consistent across records.',
+  'Record daily work, feed and input use, harvests, sales and expenses as they happen instead of estimating later.',
+  'Compare expected and actual input use, and note reasons for shortages, waste, losses or delays.',
+  'Keep animal-health and treatment records accurate; make them available only to responsible workers.',
+  'Track machinery condition, servicing, repairs, downtime and the person responsible for each item.',
+  'Check worker duties and payroll before approval, and keep personal and wage details private.',
+  'Include all operating costs when reviewing farm profit, and back up records regularly.'
+ ]);
  currentCategory='agriculture';agriReturnView='farmManagementView';agriSelectedFarm='all';agriShowView('farmManagementView');
- const grid=document.getElementById('fmModuleGrid');grid.innerHTML='';fmModuleCards.forEach(item=>{const b=document.createElement('button');b.type='button';b.className='fm-module-card';const img=document.createElement('img');img.src=item.image;img.alt=item.title;const label=document.createElement('strong');label.textContent=item.title;b.append(img,label);b.onclick=()=>fmOpenModule(item.id);grid.appendChild(b);});
+ const grid=document.getElementById('fmModuleGrid');grid.innerHTML='';allowedFarmModules.forEach(item=>{const b=document.createElement('button');b.type='button';b.className='fm-module-card';const img=document.createElement('img');img.src=item.image;img.alt=item.title;const label=document.createElement('strong');label.textContent=item.title;b.append(img,label);b.onclick=()=>fmOpenModule(item.id);grid.appendChild(b);});
  window.scrollTo(0,0);
 };
 async function fmOpenModule(id){
@@ -2512,18 +3088,20 @@ async function agriRenderDashboard(){
  document.getElementById('agriStats').innerHTML='';
  const stats=[['Registered farms',farmRecords.length],['Crop records',total('crops')],['Livestock records',total('livestock')],['Worker records',total('workers')],['Sales records',total('sales')],['Expense records',total('expenses')]];
  stats.forEach(([label,value])=>{const card=document.createElement('div');card.className='agri-stat';card.innerHTML='<span>'+agriEsc(label)+'</span><strong>'+value+'</strong>';document.getElementById('agriStats').appendChild(card);});
- const existingAgriModules=Object.entries(agriModules).filter(([,m])=>!m.fmOnly);const groups=[...new Set(existingAgriModules.map(([,x])=>x.group))];const host=document.getElementById('agriModuleGroups');host.innerHTML='';
+ const existingAgriModules=Object.entries(agriModules).filter(([id,m])=>!m.fmOnly&&(currentRole!=='employee'||currentEmployeePermissions?.['agri_'+id]?.view===true));const groups=[...new Set(existingAgriModules.map(([,x])=>x.group))];const host=document.getElementById('agriModuleGroups');host.innerHTML='';
  groups.forEach(group=>{const section=document.createElement('section');section.className='agri-group';const h=document.createElement('h3');h.textContent=group;section.appendChild(h);const grid=document.createElement('div');grid.className='agri-module-grid';existingAgriModules.filter(([,m])=>m.group===group).forEach(([id,m])=>{const b=document.createElement('button');b.type='button';b.className='agri-module-card';b.innerHTML='<span class="agri-module-icon">'+m.icon+'</span><strong>'+agriEsc(m.title)+'</strong>';b.onclick=()=>agriOpenModule(id);grid.appendChild(b);});section.appendChild(grid);host.appendChild(section);});
  const due=selected.filter(r=>/agri_calendar|agri_notifications|agri_insurance/.test(r.module)).filter(r=>{const v=r.values||{};const d=v['Due date']||v['Expiry date']||v['Reminder date'];return d&&d>=new Date().toISOString().slice(0,10);}).slice(0,8);
  const reminders=document.getElementById('agriUpcoming');reminders.innerHTML='';if(!due.length)reminders.textContent='No upcoming reminders recorded.';else due.forEach(r=>{const p=document.createElement('p');p.textContent=(r.values['Activity title']||r.values['Notification title']||r.values['Record type']||'Reminder')+' — '+(r.values['Due date']||r.values['Expiry date']||r.values['Reminder date']);reminders.appendChild(p);});
 }
 window.agriSearchModules=()=>{const term=document.getElementById('agriModuleSearch').value.toLowerCase();document.querySelectorAll('.agri-module-card').forEach(card=>card.classList.toggle('hidden',!card.textContent.toLowerCase().includes(term)));document.querySelectorAll('.agri-group').forEach(group=>group.classList.toggle('hidden',![...group.querySelectorAll('.agri-module-card')].some(c=>!c.classList.contains('hidden'))));};
 async function agriOpenModule(id){
+ const permissionModule='agri_'+id;
+ if(currentRole==='employee'&&currentEmployeePermissions?.[permissionModule]?.view!==true){alert('This farm workspace has not been assigned to your employee account.');return;}
  if(!agriReturnView)agriReturnView='agricultureView';
  document.getElementById('farmManagementView')?.classList.add('hidden');
- agriCurrentModule=id;agriEditingId=null;agriSelectedFiles={};if(id==='farms')agriSelectedFarm='all';const meta=agriModules[id];
+ agriCurrentModule=id;agriEditingId=null;agriSelectedFiles={};if(id==='farms')agriSelectedFarm='all';const meta=agriModules[id];const backLabel=document.getElementById('agriBackButtonLabel');if(backLabel)backLabel.textContent=agriIsFarmManagement()?'Back to Farm Management':'Back to Agriculture';
  document.getElementById('agriDashboardPanel').classList.add('hidden');document.getElementById('agriModulePanel').classList.remove('hidden');
- document.getElementById('agriModuleTitle').textContent=meta.title;document.getElementById('agriModuleDescription').textContent=meta.group+' · All fields are optional. Use the rows and columns below.';
+ document.getElementById('agriModuleTitle').textContent=meta.title;document.getElementById('agriModuleDescription').textContent='Add a row of information below. Leave fields blank when they do not apply.';
  document.getElementById('agriForm').classList.toggle('hidden',id==='archive'||id==='audit');
  const host=document.getElementById('agriFormGrid');host.innerHTML='';
  const entryWrap=document.createElement('div');entryWrap.className='agri-entry-wrap';
@@ -2534,7 +3112,7 @@ async function agriOpenModule(id){
  const entryBody=document.createElement('tbody');const entryRow=document.createElement('tr');
  meta.fields.forEach(f=>{const td=document.createElement('td');const field=agriMakeField(f);const label=field.querySelector('label');if(label)label.remove();while(field.firstChild)td.appendChild(field.firstChild);entryRow.appendChild(td);});
  entryBody.appendChild(entryRow);entryTable.appendChild(entryBody);entryWrap.appendChild(entryTable);host.appendChild(entryWrap);
- const entryNote=document.createElement('p');entryNote.className='small';entryNote.textContent='Excel-style entry: each field is a column. Scroll sideways to reach all columns. Every field is optional.';host.appendChild(entryNote);
+ const entryNote=document.createElement('p');entryNote.className='small';entryNote.textContent='Enter information in the boxes. Swipe sideways to see more fields. All fields are optional.';host.appendChild(entryNote);
  document.getElementById('agriForm').reset();document.getElementById('agriCancelEdit').classList.add('hidden');document.getElementById('agriSaveButton').textContent='Save record';
  document.getElementById('agriExcelFile').value='';document.getElementById('agriSearchRecords').value='';
  await agriLoadModuleRecords();window.scrollTo(0,0);
@@ -2583,16 +3161,19 @@ function agriPreviewFiles(input){
 function agriFarmName(id){return agriFarmOptions.find(f=>f.id===id)?.values?.['Farm name']||'';}
 async function agriSaveRecord(e){
  e.preventDefault();if(!currentUser||!agriCurrentModule)return;if(['archive','audit'].includes(agriCurrentModule)){agriSetMessage('This is a protected history view. Use the recovery controls instead of adding records here.');return;}
+ const permissionModule='agri_'+agriCurrentModule;
+ if(currentRole==='employee'&&currentEmployeePermissions?.[permissionModule]?.[agriEditingId?'edit':'add']!==true){agriSetMessage('Your employee account does not have permission to '+(agriEditingId?'edit':'add')+' records in this farm workspace.');return;}
  const meta=agriModules[agriCurrentModule];
  const values={};meta.fields.forEach(field=>{const input=document.querySelector('#agriForm [data-field="'+CSS.escape(field)+'"]');if(!input)return;if(!input.dataset.agriPhoto)values[field]=input.value.trim();});
  agriCalculate('agri_'+agriCurrentModule,values);
  try{
+  if(currentRole==='superAdmin' && !getInstitutionId()) throw new Error('Choose one institution from the institution selector before saving.');
   if(agriEditingId){const previous=agriCurrentRows.find(r=>r.id===agriEditingId)?.values||{};agriModules[agriCurrentModule].fields.filter(agriIsPhoto).forEach(f=>{if(!agriSelectedFiles[f]?.length&&previous[f])values[f]=previous[f];});}
   const col=agriRef();let id=agriEditingId;
   if(!id){const newRef=doc(col);id=newRef.id;}
   await agriUploadFiles(id,values);
-  const payload={module:'agri_'+agriCurrentModule,category:'agriculture',ownerId:currentUser.uid,farmId:agriCurrentModule==='farms'?id:(agriCurrentModule==='fmFarmRegistration'?'':(agriSelectedFarm==='all'?'':agriSelectedFarm)),farmName:agriCurrentModule==='farms'?(values['Farm name']||''):(agriCurrentModule==='fmFarmRegistration'||agriSelectedFarm==='all'?'':agriFarmName(agriSelectedFarm)),values,archived:false,updatedAt:serverTimestamp()};
-  if(agriEditingId){const old=agriCurrentRows.find(r=>r.id===agriEditingId);await addDoc(col,{module:'agri_audit',category:'agriculture',ownerId:currentUser.uid,farmId:old?.farmId||agriSelectedFarm,values:{Action:'Edited',Module:meta.title,'Record reference':agriEditingId,'Change date':new Date().toISOString(),'Previous values':JSON.stringify(old?.values||{}),'Updated values':JSON.stringify(values)},createdAt:serverTimestamp()});await updateDoc(doc(db,'users',currentUser.uid,'records',agriEditingId),payload);}
+  const payload={module:'agri_'+agriCurrentModule,category:agriRecordCategory(),ownerUid:currentUser.uid,institutionId:getInstitutionId(),createdBy:currentUser.uid,farmId:agriCurrentModule==='farms'?id:(agriCurrentModule==='fmFarmRegistration'?'':(agriSelectedFarm==='all'?'':agriSelectedFarm)),farmName:agriCurrentModule==='farms'?(values['Farm name']||''):(agriCurrentModule==='fmFarmRegistration'||agriSelectedFarm==='all'?'':agriFarmName(agriSelectedFarm)),values,archived:false,updatedAt:serverTimestamp()};
+  if(agriEditingId){const old=agriCurrentRows.find(r=>r.id===agriEditingId);await addDoc(col,{module:agriIsFarmManagement()?'agri_fm_audit':'agri_audit',category:agriRecordCategory(),ownerUid:currentUser.uid,institutionId:getInstitutionId(),createdBy:currentUser.uid,farmId:old?.farmId||agriSelectedFarm,values:{Action:'Edited',Module:meta.title,'Record reference':agriEditingId,'Change date':new Date().toISOString(),'Previous values':JSON.stringify(old?.values||{}),'Updated values':JSON.stringify(values)},createdAt:serverTimestamp()});await updateDoc(recordDoc(agriEditingId),payload);}
   else{payload.createdAt=serverTimestamp();await setDoc(doc(col,id),payload);}
   agriEditingId=null;agriSelectedFiles={};document.getElementById('agriForm').reset();document.getElementById('agriCancelEdit').classList.add('hidden');document.getElementById('agriSaveButton').textContent='Save record';
   await agriLoadFarms();await agriLoadModuleRecords();agriSetMessage('Record saved successfully.');
@@ -2607,18 +3188,21 @@ function agriRenderTable(){
  const meta=agriModules[agriCurrentModule];const term=document.getElementById('agriSearchRecords').value.toLowerCase();const host=document.getElementById('agriRecordsTable');host.innerHTML='';
  const rows=agriCurrentRows.map((r,i)=>({r,i})).filter(({r})=>!term||Object.values(r.values||{}).join(' ').toLowerCase().includes(term));document.getElementById('agriRecordCount').textContent=rows.length+' saved record(s)';
  if(!rows.length){host.textContent='No saved records found.';return;}
+ const canEdit=currentRole!=='employee'||currentEmployeePermissions?.['agri_'+agriCurrentModule]?.edit===true;
+ const canDelete=currentRole!=='employee'||currentEmployeePermissions?.['agri_'+agriCurrentModule]?.delete===true;
  const wrap=document.createElement('div');wrap.className='agri-table-wrap';const table=document.createElement('table');const head=document.createElement('thead');const tr=document.createElement('tr');
- const selectTh=document.createElement('th');selectTh.textContent='Select';tr.appendChild(selectTh);meta.fields.forEach(f=>{const th=document.createElement('th');th.textContent=f;tr.appendChild(th);});const act=document.createElement('th');act.textContent='Actions';tr.appendChild(act);head.appendChild(tr);table.appendChild(head);
- const body=document.createElement('tbody');rows.forEach(({r,i})=>{const row=document.createElement('tr');const checkTd=document.createElement('td');const check=document.createElement('input');check.type='checkbox';check.dataset.docId=r.id;checkTd.appendChild(check);row.appendChild(checkTd);meta.fields.forEach(f=>{const td=document.createElement('td');const value=r.values?.[f]??'';if(agriIsPhoto(f)&&value)td.appendChild(agriPhotoCell(value,f));else td.textContent=String(value);row.appendChild(td);});const action=document.createElement('td');const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.onclick=()=>agriEditRecord(i);const del=document.createElement('button');del.type='button';del.className='danger';del.textContent='Delete';del.onclick=()=>agriArchiveRecord(i);action.append(edit,del);row.appendChild(action);body.appendChild(row);});table.appendChild(body);wrap.appendChild(table);host.appendChild(wrap);
+ const selectTh=document.createElement('th');selectTh.textContent='Select';selectTh.style.display=canEdit||canDelete?'':'none';tr.appendChild(selectTh);meta.fields.forEach(f=>{const th=document.createElement('th');th.textContent=f;tr.appendChild(th);});const act=document.createElement('th');act.textContent='Actions';tr.appendChild(act);head.appendChild(tr);table.appendChild(head);
+ const body=document.createElement('tbody');rows.forEach(({r,i})=>{const row=document.createElement('tr');const checkTd=document.createElement('td');checkTd.style.display=canEdit||canDelete?'':'none';const check=document.createElement('input');check.type='checkbox';check.dataset.docId=r.id;checkTd.appendChild(check);row.appendChild(checkTd);meta.fields.forEach(f=>{const td=document.createElement('td');const value=r.values?.[f]??'';if(agriIsPhoto(f)&&value)td.appendChild(agriPhotoCell(value,f));else td.textContent=String(value);row.appendChild(td);});const action=document.createElement('td');if(canEdit){const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.onclick=()=>agriEditRecord(i);action.appendChild(edit);const archive=document.createElement('button');archive.type='button';archive.className='danger';archive.textContent='Archive';archive.onclick=()=>agriArchiveRecord(i);action.appendChild(archive);}if(canDelete){const permanent=document.createElement('button');permanent.type='button';permanent.className='danger';permanent.textContent='Delete permanently';permanent.onclick=async()=>{if(confirm('Permanently delete this record? This cannot be undone.')){try{await deleteDoc(recordDoc(r.id));await agriLoadModuleRecords();}catch(e){agriSetMessage('Could not delete record: '+e.message);}}};action.appendChild(permanent);}if(!action.childElementCount)action.textContent='View only';row.appendChild(action);body.appendChild(row);});table.appendChild(body);wrap.appendChild(table);host.appendChild(wrap);
 }
-function agriEditRecord(index){const row=agriCurrentRows[index];agriEditingId=row.id;agriSelectedFiles={};const meta=agriModules[agriCurrentModule];meta.fields.forEach(field=>{const input=document.querySelector('#agriForm [data-field="'+CSS.escape(field)+'"]');if(input&&!input.dataset.agriPhoto)input.value=row.values?.[field]??'';else if(input){input.title='Existing file: '+(row.values?.[field]||'')+'. Choose a new file to replace it.';const preview=document.querySelector('#agriForm [data-preview-for="'+CSS.escape(field)+'"]');if(preview&&row.values?.[field]){preview.innerHTML='';let urls=[];try{const parsed=JSON.parse(row.values[field]);urls=Array.isArray(parsed)?parsed:[row.values[field]];}catch(e){urls=[row.values[field]];}urls.forEach(url=>{if(/^https?:/.test(url)&&!(/documents/i.test(field))){const img=document.createElement('img');img.src=url;img.alt='Saved '+field;preview.appendChild(img);}else{const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent='Open saved file';preview.appendChild(a);}});}}});document.getElementById('agriCancelEdit').classList.remove('hidden');document.getElementById('agriSaveButton').textContent='Save changes';window.scrollTo(0,0);}
+function agriEditRecord(index){if(currentRole==='employee'&&currentEmployeePermissions?.['agri_'+agriCurrentModule]?.edit!==true){agriSetMessage('Your employee account does not have edit permission.');return;}const row=agriCurrentRows[index];agriEditingId=row.id;agriSelectedFiles={};const meta=agriModules[agriCurrentModule];meta.fields.forEach(field=>{const input=document.querySelector('#agriForm [data-field="'+CSS.escape(field)+'"]');if(input&&!input.dataset.agriPhoto)input.value=row.values?.[field]??'';else if(input){input.title='Existing file: '+(row.values?.[field]||'')+'. Choose a new file to replace it.';const preview=document.querySelector('#agriForm [data-preview-for="'+CSS.escape(field)+'"]');if(preview&&row.values?.[field]){preview.innerHTML='';let urls=[];try{const parsed=JSON.parse(row.values[field]);urls=Array.isArray(parsed)?parsed:[row.values[field]];}catch(e){urls=[row.values[field]];}urls.forEach(url=>{if(/^https?:/.test(url)&&!(/documents/i.test(field))){const img=document.createElement('img');img.src=url;img.alt='Saved '+field;preview.appendChild(img);}else{const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent='Open saved file';preview.appendChild(a);}});}}});document.getElementById('agriCancelEdit').classList.remove('hidden');document.getElementById('agriSaveButton').textContent='Save changes';window.scrollTo(0,0);}
 window.agriCancelEdit=()=>{agriEditingId=null;agriSelectedFiles={};document.getElementById('agriForm').reset();document.querySelectorAll('#agriForm .agri-photo-list').forEach(x=>x.innerHTML='');document.getElementById('agriCancelEdit').classList.add('hidden');document.getElementById('agriSaveButton').textContent='Save record';};
-async function agriArchiveRecord(index){const row=agriCurrentRows[index];if(!confirm('Move this record to the recoverable archive?'))return;try{await updateDoc(doc(db,'users',currentUser.uid,'records',row.id),{archived:true,archivedAt:serverTimestamp()});await addDoc(agriRef(),{module:'agri_audit',category:'agriculture',ownerId:currentUser.uid,farmId:row.farmId,values:{Action:'Archived',Module:agriModules[agriCurrentModule].title,'Record reference':row.id,'Change date':new Date().toISOString(),'Previous values':JSON.stringify(row.values||{})},createdAt:serverTimestamp()});await agriLoadModuleRecords();agriSetMessage('Record archived. It can be restored from Archived Records & Recovery.');}catch(e){agriSetMessage('Could not archive record: '+e.message);}}
-window.agriDeleteSelected=async()=>{const ids=[...document.querySelectorAll('#agriRecordsTable input[type=checkbox]:checked')].map(x=>x.dataset.docId);if(!ids.length){alert('Select at least one record.');return;}if(!confirm('Archive '+ids.length+' selected record(s)?'))return;for(const id of ids){const row=agriCurrentRows.find(x=>x.id===id);if(row)await updateDoc(doc(db,'users',currentUser.uid,'records',id),{archived:true,archivedAt:serverTimestamp()});}await agriLoadModuleRecords();agriSetMessage(ids.length+' record(s) archived.');};
+async function agriArchiveRecord(index){if(currentRole==='employee'&&currentEmployeePermissions?.['agri_'+agriCurrentModule]?.edit!==true){agriSetMessage('Your employee account does not have permission to archive records.');return;}const row=agriCurrentRows[index];if(!confirm('Move this record to the recoverable archive?'))return;try{await updateDoc(recordDoc(row.id),{archived:true,archivedAt:serverTimestamp()});await addDoc(agriRef(),{module:agriIsFarmManagement()?'agri_fm_audit':'agri_audit',category:agriRecordCategory(),ownerUid:currentUser.uid,institutionId:getInstitutionId(),createdBy:currentUser.uid,farmId:row.farmId,values:{Action:'Archived',Module:agriModules[agriCurrentModule].title,'Record reference':row.id,'Change date':new Date().toISOString(),'Previous values':JSON.stringify(row.values||{})},createdAt:serverTimestamp()});await agriLoadModuleRecords();agriSetMessage('Record archived. It can be restored from Archived Records & Recovery.');}catch(e){agriSetMessage('Could not archive record: '+e.message);}}
+window.agriDeleteSelected=async()=>{if(currentRole==='employee'&&currentEmployeePermissions?.['agri_'+agriCurrentModule]?.edit!==true){agriSetMessage('Your employee account does not have permission to archive records.');return;}const ids=[...document.querySelectorAll('#agriRecordsTable input[type=checkbox]:checked')].map(x=>x.dataset.docId);if(!ids.length){alert('Select at least one record.');return;}if(!confirm('Archive '+ids.length+' selected record(s)?'))return;for(const id of ids){const row=agriCurrentRows.find(x=>x.id===id);if(row)await updateDoc(recordDoc(id),{archived:true,archivedAt:serverTimestamp()});}await agriLoadModuleRecords();agriSetMessage(ids.length+' record(s) archived.');};
 window.agriSearchRecords=()=>agriRenderTable();
 window.agriExportExcel=()=>{if(!window.XLSX){alert('Excel library is unavailable.');return;}const meta=agriModules[agriCurrentModule],fields=meta.fields;const data=[fields.map(f=>agriExcelColumnLabel(meta,f)),...agriCurrentRows.map(r=>fields.map(f=>r.values?.[f]??''))];const ws=XLSX.utils.aoa_to_sheet(data);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,agriCurrentModule.slice(0,31));XLSX.writeFile(wb,'farm-management-'+agriCurrentModule+'.xlsx');};
 window.agriDownloadTemplate=()=>{if(!window.XLSX){alert('Excel library is unavailable.');return;}const meta=agriModules[agriCurrentModule];const ws=XLSX.utils.aoa_to_sheet([meta.fields.map(f=>agriExcelColumnLabel(meta,f))]);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Template');XLSX.writeFile(wb,'farm-management-'+agriCurrentModule+'-template.xlsx');};
 window.agriImportExcel=async()=>{
+ if(currentRole==='employee'&&currentEmployeePermissions?.['agri_'+agriCurrentModule]?.add!==true){agriSetMessage('Your employee account does not have permission to import records into this farm workspace.');return;}
  const file=document.getElementById('agriExcelFile').files[0];if(!file){alert('Choose an Excel file first.');return;}if(!window.XLSX){alert('Excel library is unavailable.');return;}
  // Farm association is optional during Excel import.
  try{
@@ -2628,16 +3212,29 @@ window.agriImportExcel=async()=>{
   const preview=document.getElementById('agriExcelPreview');const table=document.createElement('table');const head=document.createElement('tr');fields.slice(0,6).forEach(f=>{const th=document.createElement('th');th.textContent=f;head.appendChild(th);});table.appendChild(head);prepared.slice(0,8).forEach(values=>{const tr=document.createElement('tr');fields.slice(0,6).forEach(f=>{const td=document.createElement('td');td.textContent=values[f]||'';tr.appendChild(td);});table.appendChild(tr);});preview.innerHTML='';const note=document.createElement('p');note.className='small';note.textContent='Preview: '+prepared.length+' non-empty row(s). Showing up to 8 rows and 6 columns. Empty rows are ignored; exact duplicate records will be skipped.';preview.append(note,table);
   if(!confirm('Review the preview above. Import '+prepared.length+' record(s) into '+agriModules[agriCurrentModule].title+'?'))return;
   const existing=await agriGetRecords('agri_'+agriCurrentModule);const signatures=new Set(existing.map(r=>JSON.stringify(fields.map(f=>r.values?.[f]??''))));let saved=0,duplicates=0;
-  for(const values of prepared){const signature=JSON.stringify(fields.map(f=>values[f]??''));if(signatures.has(signature)){duplicates++;continue;}const ref=doc(agriRef());const farmId=agriCurrentModule==='farms'?ref.id:(agriCurrentModule==='fmFarmRegistration'?'':(agriSelectedFarm==='all'?'':agriSelectedFarm));await setDoc(ref,{module:'agri_'+agriCurrentModule,category:'agriculture',ownerId:currentUser.uid,farmId,farmName:agriCurrentModule==='farms'?(values['Farm name']||''):(agriCurrentModule==='fmFarmRegistration'||agriSelectedFarm==='all'?'':agriFarmName(agriSelectedFarm)),values,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),archived:false,importedFromExcel:true});signatures.add(signature);saved++;}
+  for(const values of prepared){const signature=JSON.stringify(fields.map(f=>values[f]??''));if(signatures.has(signature)){duplicates++;continue;}const ref=doc(agriRef());const farmId=agriCurrentModule==='farms'?ref.id:(agriCurrentModule==='fmFarmRegistration'?'':(agriSelectedFarm==='all'?'':agriSelectedFarm));await setDoc(ref,{module:'agri_'+agriCurrentModule,category:agriRecordCategory(),ownerUid:currentUser.uid,institutionId:getInstitutionId(),createdBy:currentUser.uid,farmId,farmName:agriCurrentModule==='farms'?(values['Farm name']||''):(agriCurrentModule==='fmFarmRegistration'||agriSelectedFarm==='all'?'':agriFarmName(agriSelectedFarm)),values,createdAt:serverTimestamp(),updatedAt:serverTimestamp(),archived:false,importedFromExcel:true});signatures.add(signature);saved++;}
   await agriLoadFarms();await agriLoadModuleRecords();agriSetMessage('Excel import completed: '+saved+' record(s) saved; '+duplicates+' duplicate(s) skipped.');
  }catch(e){agriSetMessage('Excel import failed: '+e.message);}
 };
 window.agriPrint=()=>{const fields=agriModules[agriCurrentModule].fields;let text=agriModules[agriCurrentModule].title+'\n\n';agriCurrentRows.forEach((r,i)=>{text+='Record '+(i+1)+'\n';fields.forEach(f=>text+=f+': '+(r.values?.[f]??'')+'\n');text+='\n';});printText(agriModules[agriCurrentModule].title,text);};
 window.agriDownloadPDF=()=>{const fields=agriModules[agriCurrentModule].fields;let text=agriModules[agriCurrentModule].title+'\n\n';agriCurrentRows.forEach((r,i)=>{text+='Record '+(i+1)+'\n';fields.forEach(f=>text+=f+': '+(r.values?.[f]??'')+'\n');text+='\n';});pdfText('agriculture-'+agriCurrentModule+'.pdf',text);};
-window.agriOpenArchive=async()=>{await agriOpenModule('archive');const archived=await agriGetRecords(null,true);agriCurrentRows=archived.filter(r=>r.archived);agriCurrentDocs=agriCurrentRows.map(r=>r.id);agriRenderArchiveTable();};
-function agriRenderArchiveTable(){const host=document.getElementById('agriRecordsTable');host.innerHTML='';if(!agriCurrentRows.length){host.textContent='No archived records.';return;}const table=document.createElement('table');const h=document.createElement('tr');['Module','Farm','Archived date','Actions'].forEach(t=>{const th=document.createElement('th');th.textContent=t;h.appendChild(th);});const thead=document.createElement('thead');thead.appendChild(h);table.appendChild(thead);const body=document.createElement('tbody');agriCurrentRows.forEach((r,i)=>{const tr=document.createElement('tr');[agriModules[(r.module||'').replace('agri_','')]?.title||r.module,r.farmName||'',r.archivedAt?.toDate?.().toLocaleString?.()||''].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});const td=document.createElement('td');const restore=document.createElement('button');restore.textContent='Restore';restore.onclick=async()=>{await updateDoc(doc(db,'users',currentUser.uid,'records',r.id),{archived:false,restoredAt:serverTimestamp()});await agriOpenArchive();};const del=document.createElement('button');del.className='danger';del.textContent='Delete permanently';del.onclick=async()=>{if(confirm('Permanently delete this archived record?')){await deleteDoc(doc(db,'users',currentUser.uid,'records',r.id));await agriOpenArchive();}};td.append(restore,del);tr.appendChild(td);body.appendChild(tr);});table.appendChild(body);host.appendChild(table);}
-window.agriOpenReports=async()=>{const all=await agriGetRecords();const scoped=agriVisibleRecords(all);const sums={};scoped.forEach(r=>{const m=(r.module||'').replace('agri_','');sums[m]=(sums[m]||0)+1;});const rows=Object.entries(sums).map(([m,n])=>({module:m,count:n,title:agriModules[m]?.title||m}));let html='<h3>Consolidated Agriculture Report</h3><p>Scope: '+agriEsc(agriSelectedFarm==='all'?'All farms':agriFarmName(agriSelectedFarm))+'</p><table><tr><th>Module</th><th>Records</th></tr>'+rows.map(x=>'<tr><td>'+agriEsc(x.title)+'</td><td>'+x.count+'</td></tr>').join('')+'</table>';document.getElementById('agriReportOutput').innerHTML=html;};
-window.agriBackupJSON=async()=>{const all=await agriGetRecords(null,true);const blob=new Blob([JSON.stringify(all,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='agriculture-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url);};
+window.agriOpenArchive=async()=>{if(currentRole==='employee'&&currentEmployeePermissions?.agri_archive?.view!==true){agriSetMessage('Archived Records access has not been assigned to your employee account.');return;}await agriOpenModule('archive');const archived=await agriGetRecords(null,true);agriCurrentRows=archived.filter(r=>r.archived);agriCurrentDocs=agriCurrentRows.map(r=>r.id);agriRenderArchiveTable();};
+function agriRenderArchiveTable(){
+ const host=document.getElementById('agriRecordsTable');host.innerHTML='';
+ if(!agriCurrentRows.length){host.textContent='No archived records.';return;}
+ const table=document.createElement('table');const h=document.createElement('tr');['Module','Farm','Archived date','Actions'].forEach(t=>{const th=document.createElement('th');th.textContent=t;h.appendChild(th);});const thead=document.createElement('thead');thead.appendChild(h);table.appendChild(thead);const body=document.createElement('tbody');
+ agriCurrentRows.forEach(r=>{
+  const tr=document.createElement('tr');
+  [agriModules[(r.module||'').replace('agri_','')]?.title||r.module,r.farmName||'',r.archivedAt?.toDate?.().toLocaleString?.()||''].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});
+  const td=document.createElement('td');const canRestore=currentRole!=='employee'||currentEmployeePermissions?.[r.module]?.edit===true;const canDelete=currentRole!=='employee'||currentEmployeePermissions?.[r.module]?.delete===true;
+  if(canRestore){const restore=document.createElement('button');restore.textContent='Restore';restore.onclick=async()=>{try{await updateDoc(recordDoc(r.id),{archived:false,restoredAt:serverTimestamp()});await agriOpenArchive();}catch(e){agriSetMessage('Could not restore record: '+e.message);}};td.appendChild(restore);}
+  if(canDelete){const del=document.createElement('button');del.className='danger';del.textContent='Delete permanently';del.onclick=async()=>{if(confirm('Permanently delete this archived record?')){try{await deleteDoc(recordDoc(r.id));await agriOpenArchive();}catch(e){agriSetMessage('Could not delete record: '+e.message);}}};td.appendChild(del);}
+  if(!td.childElementCount)td.textContent='View only';tr.appendChild(td);body.appendChild(tr);
+ });table.appendChild(body);host.appendChild(table);
+}
+
+window.agriOpenReports=async()=>{const all=await agriGetRecords();const scoped=agriVisibleRecords(all);const sums={};scoped.forEach(r=>{const m=(r.module||'').replace('agri_','');sums[m]=(sums[m]||0)+1;});const rows=Object.entries(sums).map(([m,n])=>({module:m,count:n,title:agriModules[m]?.title||m}));let html='<h3>'+(agriIsFarmManagement()?'Farm Management Report':'Consolidated Agriculture Report')+'</h3><p>Scope: '+agriEsc(agriSelectedFarm==='all'?'All farms':agriFarmName(agriSelectedFarm))+'</p><table><tr><th>Module</th><th>Records</th></tr>'+rows.map(x=>'<tr><td>'+agriEsc(x.title)+'</td><td>'+x.count+'</td></tr>').join('')+'</table>';document.getElementById('agriReportOutput').innerHTML=html;};
+window.agriBackupJSON=async()=>{const all=await agriGetRecords(null,true);const blob=new Blob([JSON.stringify(all,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=(agriIsFarmManagement()?'farm-management':'agriculture')+'-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url);};
 window.agriFormFileChanged=field=>{const input=document.querySelector('#agriForm [data-field="'+CSS.escape(field)+'"]');agriSelectedFiles[field]=[...(input?.files||[])];};
 window.agriShowDashboardPanel=()=>{document.getElementById('agriModulePanel').classList.add('hidden');document.getElementById('agriDashboardPanel').classList.remove('hidden');agriRenderDashboard();};
 window.addEventListener('online',()=>{const s=document.getElementById('agriMessage');if(s)s.textContent='Internet connection restored. New changes can now synchronise.';});
