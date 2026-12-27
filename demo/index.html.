@@ -1,1 +1,953 @@
 
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#075b43">
+<title>Kenya Management Hub</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<style>
+:root{
+ --green:#075b43;--green2:#087b45;--bg:#f3f6fa;
+ --ink:#243247;--muted:#64748b;--line:#dbe3ea;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--green);color:white;padding:22px 14px;text-align:center}
+header h1{margin:0 0 7px;font-size:25px}
+header p{margin:0}
+nav{background:#064632;padding:10px;text-align:center}
+nav button{margin:3px;background:transparent;color:white;border:1px solid #ffffff55}
+.container{max-width:1150px;margin:auto;padding:16px}
+.panel,.authbox,.module,.main-card{
+ background:white;border-radius:12px;padding:18px;
+ box-shadow:0 2px 8px #0000000c
+}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:13px;margin-top:17px}
+.main-card{border:2px solid var(--line);cursor:pointer;text-align:center;color:var(--ink);min-height:112px;overflow:hidden;padding:12px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px}
+.cover-photo{display:none!important}
+.main-icon{font-size:28px;display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;background:#edf4f0;border-radius:50%;margin:0 auto;position:static;border:0}
+.profile-photo{width:48px;height:48px;object-fit:cover;border-radius:50%;vertical-align:middle;border:2px solid #dbe3ea}
+.photo-cell{min-width:75px;text-align:center}
+.main-card:hover,.module:hover{border-color:var(--green2)}
+.main-icon{font-size:28px;display:flex;margin:0 auto}
+.main-card strong{display:block;color:var(--green);font-size:14px;margin:0}
+.main-card span{display:none!important}
+.module{cursor:pointer;text-align:left;border:1px solid var(--line);color:var(--ink);font:inherit}
+.module strong{display:block;color:var(--green);font-size:14px;margin-bottom:4px}
+.module span{color:var(--muted);font-size:13px}
+.module{padding:9px 10px;overflow:hidden;min-width:0;min-height:58px}
+.module strong{line-height:1.3}
+button{cursor:pointer;border:0;border-radius:7px;padding:11px 14px;background:var(--green2);color:white;font-weight:600}
+button.secondary{background:#e8eef2;color:var(--ink)}
+button.danger{background:#b42318;color:white}
+button:disabled{opacity:.55;cursor:not-allowed}
+input,select,textarea{
+ width:100%;padding:12px;margin:7px 0;border:1px solid #cbd5e1;
+ border-radius:7px;font:inherit;background:white
+}
+label{display:block;font-size:13px;font-weight:700;margin-top:9px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.small{font-size:13px;color:var(--muted)}
+.hidden{display:none!important}
+table{width:100%;border-collapse:collapse;margin-top:12px;background:white}
+th,td{padding:9px;border:1px solid var(--line);text-align:left;font-size:13px}
+th{background:#edf4f0}
+.tablewrap{overflow-x:auto}
+.subject-entry{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:7px;align-items:end;margin:8px 0;padding:10px;background:#f7faf8;border:1px solid #dce8e1;border-radius:9px;min-width:0}
+.subject-entry label{margin:0;font-size:13px}
+.subject-entry input{margin-top:4px}
+.subject-summary{padding:10px;background:#eaf5ee;border-radius:8px;margin:10px 0;font-weight:600}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;align-items:start}
+.form-field{min-width:0}
+.form-field label{margin-top:7px}
+.form-field input,.form-field select,.form-field textarea{margin-top:4px}
+.form-help{padding:10px 12px;background:#f1f7f3;border-left:4px solid var(--green2);border-radius:7px;margin:10px 0;color:#405447;font-size:13px}
+#academicSubjectSection{grid-column:1/-1}
+#recordsTable{overflow-x:auto}
+@media(max-width:600px){.form-grid{grid-template-columns:1fr}.subject-entry{grid-template-columns:1fr 1fr}.subject-entry label:first-child{grid-column:1/-1}.subject-entry button{grid-column:1/-1}}
+
+.status{padding:11px;border-radius:8px;background:#edf4f0;margin:10px 0;white-space:pre-wrap}
+.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.section-title{color:var(--green);margin-top:22px}
+.checklist{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:7px}
+.checkitem{background:#f5f8f6;padding:9px;border-radius:7px;font-size:13px}
+.checkitem input{width:auto;margin-right:6px}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:12px 0}
+.stat{background:#edf4f0;border-radius:9px;padding:13px}
+.stat strong{display:block;color:var(--green);font-size:20px;margin-top:5px}
+.registration-shortcuts{background:#f1f7f3;border:1px solid #cfe2d5;border-radius:10px;padding:14px;margin:14px 0}
+.registration-shortcuts h3{margin:0 0 6px;color:var(--green)}
+.registration-shortcuts .actions{margin:10px 0 0}
+.searchbox{max-width:650px;margin:15px auto;position:relative}
+.searchbox input{margin:0}
+.suggestions{position:absolute;top:100%;left:0;right:0;background:white;border:1px solid var(--line);border-radius:8px;z-index:50;max-height:330px;overflow:auto;box-shadow:0 5px 15px #0002}
+.suggestion{display:block;width:100%;text-align:left;background:white;color:var(--ink);border-radius:0;border-bottom:1px solid var(--line);font-weight:400}
+.suggestion:hover{background:#edf4f0}
+footer{text-align:center;color:var(--muted);padding:24px}
+@media(max-width:600px){
+ header h1{font-size:21px}
+ .main-icon{width:42px;height:42px;font-size:24px}
+ .main-card{min-height:100px}
+ .main-card strong{font-size:15px}
+ .container{padding:10px}
+ .panel{padding:13px}
+ .cover-photo{display:none!important}
+ .main-card{min-height:100px}
+ #weeklyTimetable table{min-width:900px}
+ #weeklyTimetable td{vertical-align:top;min-width:130px}
+ nav button{font-size:12px;padding:8px}
+ th,td{font-size:12px;padding:7px}
+}
+@media print{
+ nav,.actions,button,.searchbox{display:none!important}
+ body{background:white}
+ .panel{box-shadow:none}
+}
+
+/* Agriculture-only styles: other six sectors remain unchanged */
+.agri-farm-toolbar,.agri-panel{background:#f5faf6;border:1px solid #d6e6db;border-radius:10px;padding:13px;margin:14px 0}
+.agri-farm-toolbar select,.agri-farm-toolbar input{max-width:100%}
+.agri-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px;margin:14px 0}
+.agri-stat{background:#eaf4ed;border-radius:9px;padding:12px}.agri-stat span{font-size:12px;color:#53675b}.agri-stat strong{display:block;color:#075b43;font-size:23px;margin-top:5px}
+.agri-shortcuts{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.agri-group{margin:18px 0}.agri-group h3{color:#075b43;margin-bottom:9px}
+.agri-module-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px}
+.agri-module-card{background:white;border:1px solid #dbe3ea;color:#243247;min-height:82px;text-align:left;display:flex;align-items:center;gap:9px;padding:10px;border-radius:9px}
+.agri-module-card strong{font-size:13px;color:#075b43}.agri-module-icon{font-size:23px;flex:0 0 auto}
+.agri-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 14px;margin-top:12px}
+.agri-field{min-width:0}.agri-field label{display:block;font-weight:700;font-size:13px;margin:7px 0 3px}.agri-field input,.agri-field textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:7px;font:inherit}.agri-field textarea{resize:vertical}.agri-hint{display:block;color:#64748b;font-size:11px;margin-top:3px}
+.agri-table-host{width:100%;min-width:0}.agri-table-wrap{width:100%;overflow-x:auto;border:1px solid #dbe3ea;border-radius:8px}.agri-table-wrap table{min-width:850px}.agri-photo-list{display:flex;gap:5px;flex-wrap:wrap}.agri-photo-list img{width:48px;height:48px;object-fit:cover;border-radius:6px}
+@media(max-width:600px){.agri-form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 9px}.agri-module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.agri-module-card{min-height:74px;padding:8px}.agri-module-card strong{font-size:12px}.agri-field input,.agri-field textarea{padding:9px;font-size:13px}}
+@media(max-width:360px){.agri-form-grid{grid-template-columns:1fr}}
+
+/* Farm Management 8th icon: compact picture tiles and spreadsheet-style entry */
+.fm-module-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.fm-module-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:112px;padding:9px;background:#fff;color:#075b43;border:1px solid #dbe3ea;border-radius:10px;text-align:center}
+.fm-module-card img{width:58px;height:52px;object-fit:cover;border-radius:8px}
+.fm-module-card strong{font-size:12px;line-height:1.25}
+.agri-form-grid{display:block!important}
+.agri-entry-wrap{width:100%;overflow-x:auto;border:1px solid #dbe3ea;border-radius:8px;margin:12px 0}
+.agri-entry-table{width:max-content;min-width:100%;border-collapse:collapse;background:#fff}
+.agri-entry-table th{position:sticky;top:0;background:#eaf3ed;white-space:nowrap;font-size:12px}
+.agri-entry-table td{min-width:165px;vertical-align:top;padding:6px}
+.agri-entry-table .agri-field{min-width:150px}
+.agri-entry-table .agri-field input,.agri-entry-table .agri-field textarea{min-width:145px;margin:0;padding:9px;font-size:12px}
+.agri-entry-table .agri-hint{max-width:160px}
+@media(max-width:600px){.fm-module-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.fm-module-card{min-height:96px;padding:6px}.fm-module-card img{width:48px;height:44px}.fm-module-card strong{font-size:11px}.agri-entry-table td{min-width:150px}}
+@media(max-width:360px){.fm-module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Simple, self-explanatory forms */
+.form-help,.small{line-height:1.5}
+#moduleView label,.agri-field label{display:block;font-weight:600;margin:0 0 5px;color:#243247}
+#moduleView input,#moduleView select,#moduleView textarea,.agri-field input,.agri-field select,.agri-field textarea{min-height:42px;border-radius:8px;padding:9px;font-size:15px;max-width:100%}
+#moduleView .actions button,.agri-panel .actions button{min-height:42px}
+#moduleAdvicePanel summary{padding:4px 0}
+#moduleAdvicePanel[open]{padding:12px}
+/* Sector sub-icons show only a compact icon and label. */
+.category-module span,.agri-module-card .module-description,.fm-module-card span,#categoryDescription{display:none!important}
+.category-module{min-height:72px;display:flex;align-items:center}
+.category-module strong{margin:0!important;font-size:14px!important}
+.agri-module-card{justify-content:flex-start}
+.agri-module-card strong{margin:0!important}
+.fm-module-card{gap:6px}
+#categoryView .form-help{display:none}
+</style>
+
+<style id="strict-role-dashboard-visibility">
+/* Each signed-in role can see only its own management dashboard. */
+body[data-account-role="institutionAdmin"] #superAdminDashboard,
+body[data-account-role="employee"] #superAdminDashboard,
+body[data-account-role="employee"] #adminDashboard,
+body[data-account-role="superAdmin"] #adminDashboard { display:none !important; }
+body[data-account-role="institutionAdmin"] #superAdminMainCard,
+body[data-account-role="employee"] #superAdminMainCard,
+body[data-account-role="user"] #superAdminMainCard,
+body[data-account-role="signedOut"] #superAdminMainCard { display:none !important; }
+.connection-status{font-size:12px;padding:6px 9px;border-radius:8px;background:#e9f5ee;color:#075b43;align-self:center}
+.connection-status.offline{background:#fff2d9;color:#875500}
+</style>
+
+
+<style id="demo-overrides">
+.demo-notice{background:#fff3cd;color:#694f00;border-bottom:1px solid #ead28a;text-align:center;padding:10px 12px;font-size:13px}
+#dashboard .grid>.main-card:not(:first-child),#superAdminMainCard,#adminDashboard,#employeeDashboard,#superAdminDashboard,#accountPendingView,#institutionManagerView,#agricultureView,#recycleBinView{display:none!important}
+#dashboard .panel h2:after{content:" — SCHOOL DEMO";font-size:12px;color:#087b45}
+.demo-sample{background:#fff8e8;border:1px solid #f0dfb5;border-radius:8px;padding:9px;margin:10px 0;font-size:12px;color:#775b18}
+.demo-reset{background:#e9f2ed!important;color:#075b43!important}
+#mainNav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+#mainNav #connectionStatus{display:none}
+#categoryView .topline{align-items:center}
+</style>
+</head>
+
+<body>
+
+<header>
+ <h1>Kenya Management Hub</h1>
+ <p>One platform. Many schools. Better management.</p>
+</header>
+<div class="demo-notice" role="status"><strong>DEMO MODE</strong> — Sample records only. This copy is disconnected from the live Firebase project. Changes are stored only in this browser.</div>
+
+<nav id="mainNav" class="hidden">
+ <button onclick="showDashboard()">Main Dashboard</button>
+ <span id="connectionStatus" class="connection-status" aria-live="polite">Checking connection…</span>
+ <button onclick="openNotifications()">🔔 Notifications <span id="notificationBadge"></span></button>
+ <button onclick="signOutUser()">Sign out</button>
+</nav>
+
+<main class="container">
+
+<!-- LOGIN -->
+<section id="authView" class="authbox">
+ <h2>Kenya Management Hub — School Demo</h2>
+ <p class="small">Explore the school management system using sample data. No account or installation is required.</p>
+ <div class="status">This is an independent demonstration copy. It does not connect to the live Kenya Management Hub database.</div>
+ <div class="actions"><button type="button" onclick="enterDemo()">Explore School Demo</button><button type="button" class="secondary" onclick="resetDemo()">Reset Demo Data</button></div>
+ <p class="small">Sample institution: <strong>Kenya Management Hub Demo School</strong></p>
+</section>
+
+<!-- MAIN DASHBOARD -->
+<section id="dashboard" class="hidden">
+ <div class="panel">
+  <h2>Management Dashboard</h2>
+  <p class="small">Search for a section or choose an organisation below.</p>
+  <div id="userLabel" class="small"></div>
+  <div id="roleStatus" class="status small">Loading account permissions…</div>
+  <div id="roleSwitchBar" class="actions hidden">
+   <button type="button" id="openRoleDashboard" onclick="openRoleDashboard()">Open management dashboard</button>
+   <button type="button" class="secondary" id="returnHubButton" onclick="showDashboard()">Return to sector dashboard</button>
+  </div>
+  <div id="institutionFilterPanel" class="panel hidden" style="margin:12px 0;padding:12px">
+   <strong>Institution Selector</strong>
+   <p class="small">Super Admin view. Select one institution to add or change records, or choose All institutions to view records across institutions.</p>
+   <label for="institutionSelector">Institution</label>
+   <select id="institutionSelector" onchange="setSelectedInstitution(this.value)"><option value="all">All institutions</option></select>
+   <label for="institutionTypeFilter">Institution type</label>
+   <select id="institutionTypeFilter"><option value="all">All types</option><option>School</option><option>Business</option><option>Company</option><option>Hospital</option><option>Airport</option><option>Port / Inland Depot</option><option>Agriculture</option><option>Farm</option></select>
+   <label for="institutionLocationFilter">Location</label><input id="institutionLocationFilter" placeholder="Filter by county / location">
+  </div>
+
+  <div class="searchbox">
+   <input id="globalSearch" type="search"
+    placeholder="Search anything... e.g. Finance, Grade 4, Payroll, Stock">
+   <div id="searchSuggestions" class="suggestions hidden"></div>
+  </div>
+ </div>
+
+ <div class="grid">
+  <button class="main-card" onclick="openCategory('schools')">
+   <span class="main-icon">🏫</span><strong>Schools</strong>
+  </button>
+  <button class="main-card" onclick="openCategory('businesses')">
+   <span class="main-icon">🏪</span><strong>Businesses</strong>
+  </button>
+  <button class="main-card" onclick="openCategory('companies')">
+   <span class="main-icon">🏢</span><strong>Companies</strong>
+  </button>
+  <button class="main-card" onclick="openCategory('hospitals')">
+   <span class="main-icon">🏥</span><strong>Hospitals</strong>
+  </button>
+  <button class="main-card" onclick="openCategory('airports')">
+   <span class="main-icon">✈️</span><strong>Airports</strong>
+  </button>
+  <button class="main-card" onclick="openCategory('ports')">
+   <span class="main-icon">⚓</span><strong>Ports & Inland Depots</strong>
+  </button>
+  <button class="main-card" onclick="openCategory('agriculture')">
+   <span class="main-icon">🌾</span><strong>Agriculture</strong>
+  </button>
+  <button class="main-card" onclick="openFarmManagementDashboard()">
+   <span class="main-icon">🚜</span><strong>Farm Management</strong>
+  </button>
+  <button class="main-card" onclick="openCategory('cctv')">
+   <span class="main-icon">📹</span><strong>CCTV & Security</strong>
+  </button>
+  <button class="main-card" onclick="openCategory('trackers')">
+   <span class="main-icon">📍</span><strong>Trackers & Asset Tracking</strong>
+  </button>
+  <button class="main-card hidden" id="superAdminMainCard" type="button" onclick="openRoleDashboard()">
+   <span class="main-icon">🛡️</span><strong>Super Admin</strong>
+  </button>
+ </div>
+</section>
+
+<section id="accountPendingView" class="panel hidden">
+ <h2>Account awaiting role assignment</h2>
+ <p>Your sign-in is recognised, but this account has not yet been assigned one of the approved roles: Super Admin, Institution Admin or Employee.</p>
+ <p class="small">Contact the platform Super Admin or your Institution Admin. Your account will not receive management access until an authorised administrator assigns your role.</p>
+ <button type="button" onclick="signOutUser()">Sign out</button>
+</section>
+
+<!-- ROLE-SPECIFIC MANAGEMENT DASHBOARDS. Visibility is based on the verified Firebase UID and trusted Firestore profile. -->
+<section id="adminDashboard" class="panel hidden">
+ <div class="topline"><div><h2>Institution Admin Dashboard</h2><p class="small">Manage your own institution and its management modules.</p></div><button class="secondary" type="button" onclick="openMainSectorDashboard()">Open Hub Dashboard</button></div>
+ <div class="grid">
+  <button class="module" onclick="adminAction('employees')"><strong>👥 Employee Accounts</strong><span>Manage staff accounts and access.</span></button>
+  <button class="module" onclick="adminAction('permissions')"><strong>🔐 Roles & Permissions</strong><span>Assign approved roles and sector permissions.</span></button>
+  <button class="module" onclick="adminAction('activity')"><strong>📋 Employee Activity</strong><span>Review activity within this institution.</span></button>
+  <button class="module" onclick="adminAction('recycle')"><strong>♻️ Recycle Bin</strong><span>Review and restore deleted records.</span></button>
+  <button class="module" onclick="adminAction('approvals')"><strong>✅ Approval Centre</strong><span>Review pending institution requests.</span></button>
+  <button class="module" onclick="adminAction('backup')"><strong>💾 Backup & Recovery</strong><span>Manage institution backups.</span></button>
+  <button class="module" onclick="adminAction('profile')"><strong>🏢 Institution Profile</strong><span>Update institution information.</span></button>
+  <button class="module" onclick="adminAction('reports')"><strong>📊 Reports</strong><span>View reports across the eight sectors.</span></button>
+  <button class="module" onclick="adminAction('summary')"><strong>📈 Institution Activity Summary</strong><span>Review records and staff activity across sectors.</span></button>
+ </div>
+ <section class="panel" style="margin-top:16px">
+  <h3>Employee Module Permissions</h3>
+  <p class="small">Enter the Firebase Auth UID of an employee whose role has already been assigned by the Super Admin. Use module IDs as keys and set view, add, edit and delete to true or false.</p>
+  <label>Employee Firebase Auth UID<input id="adminEmployeeUid" type="text" placeholder="Paste employee UID"></label>
+  <label>Permissions JSON<textarea id="adminEmployeePermissions" rows="6" placeholder='{"students":{"view":true,"add":true,"edit":false,"delete":false}}'></textarea></label>
+  <button type="button" onclick="saveEmployeePermissions()">Save employee permissions</button>
+  <div id="adminPermissionsMessage" class="status" aria-live="polite"></div>
+ </section>
+ <div id="adminActionMessage" class="status" aria-live="polite">Institution-scoped employee permissions are managed above. Other workflows may require additional backend setup.</div>
+</section>
+<section id="employeeDashboard" class="panel hidden">
+ <div class="topline"><div><h2>Employee Dashboard</h2><p class="small">Open only the work sections assigned to your account by your Institution Admin.</p></div><button class="secondary" onclick="signOutUser()">Sign out</button></div>
+ <div class="status small" id="employeeWelcome">Your assigned workspaces are shown below.</div>
+ <div class="grid" id="employeeAssignedModules"></div>
+ <p class="small" id="employeeNoAssignments">If no workspaces appear, contact your Institution Admin to assign your access.</p>
+</section>
+<section id="superAdminDashboard" class="panel hidden">
+ <div class="topline"><div><h2>Super Admin Dashboard</h2><p class="small">Platform-wide institution and security management.</p></div></div>
+ <div class="grid">
+  <button class="module" onclick="superAdminAction('institutions')"><strong>🏢 Institution Management</strong><span>Create, approve, suspend and manage institutions.</span></button>
+  <button class="module" onclick="superAdminAction('accounts')"><strong>👤 Institution Accounts</strong><span>Manage institution owners and accounts.</span></button>
+  <button class="module" onclick="superAdminAction('security')"><strong>🔐 Security & Permissions</strong><span>Review platform roles and access.</span></button>
+  <button class="module" onclick="superAdminAction('activity')"><strong>📋 Platform Activity Logs</strong><span>Review platform-wide activity.</span></button>
+  <button class="module" onclick="openRecycleBin()"><strong>♻️ Recycle Bin</strong><span>Restore archived records across institutions.</span></button>
+  <button class="module" onclick="superAdminAction('backups')"><strong>💾 Backups & Recovery</strong><span>Manage platform recovery processes.</span></button>
+  <button class="module" onclick="superAdminAction('settings')"><strong>⚙️ Platform Settings</strong><span>Manage platform configuration.</span></button>
+ </div>
+ <section class="panel" id="superAdminInstitutionManager" style="margin-top:16px">
+  <h3>Institution Management</h3>
+  <p class="small">Create institutions and activate or suspend them. Select one institution before adding or changing its records.</p>
+  <div class="form-grid">
+   <label>Institution name<input id="newInstitutionName" type="text" placeholder="e.g. Kenya Management Hub"></label>
+   <label>Institution ID<input id="newInstitutionId" type="text" placeholder="e.g. kenya_management_hub"></label>
+   <label>Institution type<input id="newInstitutionType" type="text" placeholder="School, business, hospital, farm..."></label>
+   <label>Location<input id="newInstitutionLocation" type="text" placeholder="County / town"></label>
+  </div>
+  <div class="actions"><button type="button" onclick="createInstitution()">Create institution</button><button type="button" class="secondary" onclick="renderInstitutionManager()">Refresh institutions</button></div>
+  <div id="institutionManagerMessage" class="status" aria-live="polite">Institution list will appear here.</div>
+  <div id="institutionManagerList" class="table-wrap"></div>
+  <p class="small">Permanent deletion is not offered here because deleting a Firestore institution document does not automatically delete its records and employee subcollections. A secure recursive-delete process is needed to prevent orphaned data.</p>
+  <hr>
+  <h3>Account Role Assignment</h3>
+  <p class="small">The Firebase Authentication account must already exist. Enter its exact UID and email, then assign an Institution Admin or Employee profile. This does not create an Authentication account or set its password.</p>
+  <div class="form-grid">
+   <label>Firebase Auth UID<input id="accountRoleUid" type="text" placeholder="Paste the user's Firebase UID"></label>
+   <label>Account email<input id="accountRoleEmail" type="email" placeholder="user@example.com"></label>
+   <label>Role<select id="accountRoleName"><option value="institutionAdmin">Institution Admin</option><option value="employee">Employee</option></select></label>
+   <label>Institution<select id="accountInstitutionId"><option value="">Choose an institution</option></select></label>
+  </div>
+  <button type="button" onclick="assignAccountRole()">Save account role</button>
+  <div id="accountRoleMessage" class="status" aria-live="polite"></div>
+  <hr>
+  <h3>Account Password Recovery</h3>
+  <p class="small">Send a Firebase password-reset email. Passwords cannot be viewed or set from this dashboard.</p>
+  <label>Account email<input id="accountResetEmail" type="email" placeholder="Enter the account email"></label>
+  <button type="button" onclick="sendAccountReset()">Send password-reset email</button>
+  <div id="accountResetMessage" class="status" aria-live="polite"></div>
+ </section>
+ <div id="superAdminActionMessage" class="status" aria-live="polite">Super Admin institution management and password-reset tools are available above. Other platform tools require their dedicated backend workflows.</div>
+</section>
+
+<!-- CATEGORY SECTIONS -->
+<section id="categoryView" class="panel hidden">
+ <div class="topline">
+  <div>
+   <h2 id="categoryTitle"></h2>
+   <p id="categoryDescription" class="small"></p>
+  </div>
+  <button class="secondary" onclick="showDashboard()">Back</button>
+ </div>
+ <section id="schoolRegistrationShortcuts" class="registration-shortcuts hidden">
+  <h3>Quick School Registration</h3>
+  <p class="small">Register one person at a time, or import a large school list from Excel.</p>
+  <div class="actions">
+   <button type="button" onclick="quickRegister('students')">+ Add Learner</button>
+   <button type="button" onclick="quickRegister('teachers')">+ Add Teacher</button>
+   <button type="button" onclick="quickRegister('schoolEmployees')">+ Add Employee</button>
+   <button type="button" class="secondary" onclick="quickBulkImportLearners()">Bulk Import Learners from Excel</button>
+  </div>
+ </section>
+ <div class="grid" id="categoryGrid"></div>
+ <details class="form-help"><summary><strong>Practical advice (optional)</strong></summary><ul id="sectorAdviceList"></ul></details>
+</section>
+
+<section id="recycleBinView" class="panel hidden">
+ <div class="topline"><div><h2>♻️ Recycle Bin</h2><p class="small">Recover archived records from all accessible management sectors.</p></div><button type="button" class="secondary" onclick="showDashboard()">Back to dashboard</button></div>
+ <p class="form-help">Archived records remain recoverable until an authorised administrator permanently deletes them. Restoring a record returns it to its original module and institution.</p>
+ <div class="actions"><button type="button" class="secondary" onclick="openRecycleBin()">Refresh</button></div>
+ <div id="recycleBinMessage" class="status" aria-live="polite">Loading archived records...</div>
+ <div id="recycleBinTable" class="tablewrap"></div>
+</section>
+
+<!-- AGRICULTURE-ONLY DASHBOARD -->
+<section id="agricultureView" class="panel hidden">
+ <div id="agriDashboardPanel">
+  <div class="topline"><div><h2>🌾 Agriculture Management</h2><p class="small">Broader agricultural operations, production, inputs, traceability, safety and sector-wide reporting.</p></div><button class="secondary" onclick="agriBackToHub()">Back to main dashboard</button></div>
+  <div class="agri-farm-toolbar"><label for="agriFarmFilter">Choose farm / reporting scope</label><select id="agriFarmFilter" onchange="agriFarmChanged(this.value)"><option value="all">All farms / consolidated view</option></select><p class="small">Farm registration and farm selection are optional. You can add records directly and link a farm later.</p><strong id="agriCurrentFarmLabel">All farms</strong></div>
+  <div id="agriStats" class="agri-stats"></div>
+  <div class="agri-shortcuts"><button type="button" onclick="agriOpenModule('farms')">+ Register a farm</button><button type="button" class="secondary" onclick="agriOpenReports()">Consolidated reports</button><button type="button" class="secondary" onclick="agriBackupJSON()">Download backup</button><button type="button" class="secondary" onclick="agriOpenArchive()">Archived records</button></div>
+  <div class="agri-farm-toolbar"><label for="agriModuleSearch">Find a module</label><input id="agriModuleSearch" type="search" placeholder="Search crops, livestock, finance, workers..." oninput="agriSearchModules()"></div>
+  <div id="agriModuleGroups"></div>
+  <details class="form-help"><summary><strong>Practical advice (optional)</strong></summary><ul id="agricultureAdviceList"></ul></details>
+  <div class="agri-panel"><h3>Upcoming activities and reminders</h3><div id="agriUpcoming">No upcoming reminders recorded.</div></div>
+  <div id="agriReportOutput" class="agri-panel"></div>
+ </div>
+ <div id="agriModulePanel" class="hidden">
+  <div class="topline"><div><h2 id="agriModuleTitle"></h2><p id="agriModuleDescription" class="small"></p></div><button id="agriBackButtonLabel" type="button" class="secondary" onclick="agriBackToDashboard()">Back to Agriculture</button></div>
+  <form id="agriForm"><div id="agriFormGrid" class="agri-form-grid"></div><div class="actions"><button id="agriSaveButton" type="submit">Save record</button><button type="reset" class="secondary">Clear form</button><button type="button" id="agriCancelEdit" class="secondary hidden" onclick="agriCancelEdit()">Cancel edit</button></div></form>
+  <div class="agri-panel"><h3>Excel and records</h3><div class="actions"><button type="button" class="secondary" onclick="agriDownloadTemplate()">Download Excel template</button><button type="button" class="secondary" onclick="document.getElementById('agriExcelFile').click()">Choose Excel file</button><button type="button" class="secondary" onclick="agriImportExcel()">Import Excel</button><button type="button" class="secondary" onclick="agriExportExcel()">Export Excel</button><button type="button" class="secondary" onclick="agriPrint()">Print</button><button type="button" class="secondary" onclick="agriDownloadPDF()">Download PDF</button><button type="button" class="danger" onclick="agriDeleteSelected()">Archive selected</button></div><input id="agriExcelFile" class="hidden" type="file" accept=".xlsx,.xls,.xlsm"><div id="agriExcelPreview" class="agri-table-host"></div></div>
+  <div class="topline"><h3>Saved records</h3><span id="agriRecordCount" class="small"></span></div><input id="agriSearchRecords" type="search" placeholder="Search saved records..." oninput="agriSearchRecords()"><div id="agriRecordsTable" class="agri-table-host"></div><div id="agriMessage" class="status" aria-live="polite"></div>
+ </div>
+</section>
+
+<!-- 8TH MAIN ICON: FARM MANAGEMENT (separate from the Agriculture sector) -->
+<section id="farmManagementView" class="panel hidden">
+ <div class="topline">
+  <div><h2>🚜 Farm Management</h2><p class="small">Independent day-to-day management of an individual farm: crops, livestock, workers, machinery, activities, customers, sales and finances.</p></div>
+  <button type="button" class="secondary" onclick="showDashboard()">Back to main dashboard</button>
+ </div>
+ <div class="fm-module-grid" id="fmModuleGrid"></div>
+ <details class="form-help"><summary><strong>Practical advice (optional)</strong></summary><ul id="farmManagementAdviceList"></ul></details>
+ <div class="small">Choose a section and enter information. You can save without completing every field.</div>
+</section>
+
+<!-- GENERAL RECORDS -->
+<section id="moduleView" class="panel hidden">
+ <div class="topline">
+  <div>
+   <h2 id="moduleTitle"></h2>
+   <p id="moduleDescription" class="small"></p>
+   <p class="form-help">Enter what you know and tap <b>Save</b>. Leave any field blank if it does not apply.</p>
+  </div>
+  <button class="secondary" onclick="backToCategory()">Back to sections</button>
+ </div>
+
+ <div id="moduleRegistrationActions" class="registration-shortcuts hidden">
+  <h3>Registration actions</h3>
+  <div class="actions">
+   <button type="button" onclick="quickRegister('students')">+ Add Learner</button>
+   <button type="button" onclick="quickRegister('teachers')">+ Add Teacher</button>
+   <button type="button" onclick="quickRegister('schoolEmployees')">+ Add Employee</button>
+   <button type="button" class="secondary" onclick="quickBulkImportLearners()">Bulk Import Learners from Excel</button>
+  </div>
+ </div>
+ <form id="recordForm">
+  <div id="formFields"></div>
+  <div class="actions">
+   <button type="submit" id="saveRecordButton">Save</button>
+   <button type="reset" class="secondary">Clear form</button>
+   <button type="button" class="secondary hidden" id="cancelEditButton" onclick="cancelEdit()">Cancel edit</button>
+  </div>
+ </form>
+
+ <section id="moduleExcelPanel" class="panel hidden" style="background:#f7faf8;margin:14px 0">
+  <h3>Use an Excel file</h3>
+  <p class="small">Upload information from an Excel file, or download the information saved here as an Excel file. Uploading copies the information into the Hub; it does not keep the original workbook live-linked.</p>
+  <div class="actions">
+   <button type="button" onclick="openExcelOnline()">Open Excel</button>
+   <button type="button" class="secondary" onclick="document.getElementById('moduleExcelFile').click()">Upload Excel file</button>
+   <button type="button" class="secondary" onclick="exportModuleExcel()">Download saved information</button>
+  </div>
+  <input id="moduleExcelFile" type="file" accept=".xlsx,.xls,.xlsm" class="hidden">
+  <div id="moduleExcelSetup" class="hidden">
+   <label>Worksheet</label><select id="moduleExcelSheet"></select>
+   <label>Which row has the column headings?</label><input id="moduleExcelHeaderRow" type="number" min="1" value="1">
+   <button type="button" onclick="prepareModuleExcel()">Continue</button>
+   <div id="moduleExcelMapping" class="formgrid"></div>
+   <div class="actions"><button type="button" onclick="previewModuleExcel()">Check before saving</button><button type="button" id="saveModuleExcelButton" class="hidden" onclick="saveModuleExcel()">Save in the Hub</button></div>
+   <div id="moduleExcelPreview" class="tablewrap"></div>
+  </div>
+  <p id="moduleExcelMessage" class="status">Choose a workbook to import records into this section.</p>
+ </section>
+
+ <details id="moduleAdvicePanel" class="panel" style="margin:14px 0;background:#f7faf8">
+  <summary style="cursor:pointer;font-weight:700;color:#075b43">Helpful checks (optional)</summary>
+  <ul id="moduleAdviceList" class="small" style="line-height:1.55;margin-bottom:0"></ul>
+  <p class="small">For secure access, audit history, scheduled alerts and recovery, the Firebase backend must also be configured.</p>
+ </details>
+ <div class="topline">
+  <h3>Saved information</h3>
+  <span id="recordCount" class="small"></span>
+ </div>
+ <div id="timetableTools" class="panel hidden" style="margin:14px 0;background:#f7faf8">
+  <h3>School Timetables</h3>
+  <p class="small">These three views use the same saved lessons. Edit a lesson in any view and the change appears in the other two.</p>
+  <div class="actions" style="margin:10px 0">
+   <button type="button" id="masterTimetableTab" onclick="setTimetableView('master')">1. Master Timetable</button>
+   <button type="button" class="secondary" id="classTimetableTab" onclick="setTimetableView('class')">2. Class Timetable</button>
+   <button type="button" class="secondary" id="teacherTimetableTab" onclick="setTimetableView('teacher')">3. Individual Teacher Timetable</button>
+  </div>
+  <div class="grid">
+   <div id="teacherFilterWrap" class="hidden"><label>Select teacher</label><select id="timetableTeacherFilter"><option value="">Select teacher</option></select></div>
+   <div id="classFilterWrap" class="hidden"><label>Class or grade</label><select id="timetableClassFilter"><option value="">Select class</option></select></div>
+   <div id="streamFilterWrap" class="hidden"><label>Stream (optional)</label><select id="timetableStreamFilter"><option value="">All streams</option></select></div>
+  </div>
+  <div id="timetableSummary" class="statgrid"></div>
+  <div id="weeklyTimetable" class="tablewrap"></div>
+ </div>
+ <div id="studentFilters" class="grid hidden">
+  <div><label>Filter by class / grade</label><select id="filterStudentClass"><option value="">All classes</option></select></div>
+  <div><label>Filter by stream</label><select id="filterStudentStream"><option value="">All streams</option></select></div>
+  <div><label>Find learner</label><input id="filterStudentName" placeholder="Learner name or admission number"></div>
+ </div>
+ <div id="recordsTable" class="tablewrap"></div>
+
+ <div class="actions">
+  <button onclick="printReport()">Print report</button>
+  <button onclick="downloadPDF()">Download PDF</button>
+  <button onclick="shareReport()">WhatsApp</button>
+  <button class="secondary" onclick="emailReport()">Email</button>
+  <button class="secondary" onclick="smsReport()">SMS</button>
+  <button class="secondary" onclick="exportModuleExcel()">Download Excel</button>
+ </div>
+</section>
+
+<!-- FINANCE / LEARNER FEES -->
+<section id="financeView" class="panel hidden">
+ <div class="topline">
+  <div>
+   <h2>School Finance & Learner Fee Accounts</h2>
+   <p class="small">Set class fees, find learners and record payments.</p>
+  </div>
+  <button class="secondary" onclick="backToCategory()">Back</button>
+ </div>
+
+ <h3 class="section-title">1. Set fees for a class</h3>
+ <form id="feeStructureForm">
+  <label>Class or grade</label>
+  <input id="feeClass" placeholder="For example Grade 4 or Form 2">
+  <label>School year</label>
+  <input id="feeYear" type="number">
+  <label>Term</label>
+  <select id="feeTerm">
+   <option value="">Select term</option>
+   <option>Term 1</option><option>Term 2</option>
+   <option>Term 3</option><option>Full year</option>
+  </select>
+  <label>Fee frequency</label>
+  <select id="feeFrequency"><option value="Termly">Termly</option><option value="Yearly">Yearly</option><option value="Monthly">Monthly</option><option value="One-time">One-time</option></select>
+  <label>Stream (optional; leave blank for whole class)</label><input id="feeStream" placeholder="e.g. East / Blue">
+  <p class="form-help">Enter the charges that apply. Optional charges such as transport or boarding should be left at zero for learners who do not use them. You can add or rename categories in the labels below.</p>
+  <div class="form-grid">
+   <div><label id="feeLabel0" contenteditable="true" title="Tap to rename this fee category">Tuition (KSh)</label><input id="feeCat0" type="number" min="0" step="0.01" value="0"></div>
+   <div><label id="feeLabel1" contenteditable="true" title="Tap to rename this fee category">Transport (KSh)</label><input id="feeCat1" type="number" min="0" step="0.01" value="0"></div>
+   <div><label id="feeLabel2" contenteditable="true" title="Tap to rename this fee category">Meals (KSh)</label><input id="feeCat2" type="number" min="0" step="0.01" value="0"></div>
+   <div><label id="feeLabel3" contenteditable="true" title="Tap to rename this fee category">Medical (KSh)</label><input id="feeCat3" type="number" min="0" step="0.01" value="0"></div>
+   <div><label id="feeLabel4" contenteditable="true" title="Tap to rename this fee category">Boarding (KSh)</label><input id="feeCat4" type="number" min="0" step="0.01" value="0"></div>
+   <div><label id="feeLabel5" contenteditable="true" title="Tap to rename this fee category">Activities (KSh)</label><input id="feeCat5" type="number" min="0" step="0.01" value="0"></div>
+   <div><label id="feeLabel6" contenteditable="true" title="Tap to rename this fee category">Other fees (KSh)</label><input id="feeCat6" type="number" min="0" step="0.01" value="0"></div>
+  </div>
+  <label>Other / custom category name (optional)</label><input id="feeCustomName" placeholder="e.g. Computer studies">
+  <label>Other / custom category amount (KSh)</label><input id="feeCustomAmount" type="number" min="0" step="0.01" value="0">
+  <button type="submit">Save class fee structure</button>
+ </form>
+ <h3 class="section-title">School-wide fee summary</h3><div id="schoolFeeSummary" class="statgrid"></div>
+ <h3 class="section-title">Class fee summary</h3><p class="small">Select a class to open its learner-by-learner balances.</p><div id="classFeeSummary" class="tablewrap"></div>
+ <div id="feeStructureList" class="tablewrap"></div>
+
+ <hr>
+ <h3 class="section-title">2. Find a learner</h3>
+ <label>Search by learner name or admission number</label>
+ <input id="learnerSearch" placeholder="Type learner name or admission number">
+ <div id="learnerSuggestions" class="status">Search for a learner to open their fee account.</div>
+
+ <div id="learnerAccount" class="hidden">
+  <h3 id="learnerName"></h3>
+  <p id="learnerDetails" class="small"></p>
+
+  <div class="statgrid">
+   <div class="stat">Total fees<strong id="learnerTotal">KSh 0</strong></div>
+   <div class="stat">Total paid<strong id="learnerPaid">KSh 0</strong></div>
+   <div class="stat">Balance<strong id="learnerBalance">KSh 0</strong></div>
+  </div>
+
+  <div id="learnerFeeBreakdown" class="status">Fee breakdown will appear here.</div>
+  <h3 class="section-title">Learner / Parent Portal fee view</h3><p class="small">This is the official fee account view for the selected learner. The Parent Portal must be restricted by Firebase rules to the guardian linked to this learner.</p><div id="learnerPortalFeeView" class="status"></div>
+  <h3 class="section-title">3. Record a payment</h3>
+  <form id="paymentForm">
+   <label>What was the payment for?</label>
+   <select id="paymentPurpose">
+    <option value="">Select payment purpose</option>
+    <option>Tuition fees</option>
+    <option>Medical fees</option>
+    <option>Boarding fees</option>
+    <option>Activity fees</option>
+    <option>Transport</option>
+    <option>Meals</option>
+    <option>Other charges</option>
+   </select>
+   <label>Amount paid (KSh)</label>
+   <input id="paymentAmount" type="number" min="0.01" step="0.01">
+   <label>Payment date</label>
+   <input id="paymentDate" type="date">
+   <label>Receipt number</label>
+   <input id="paymentReceipt" placeholder="Receipt number">
+   <label>Transaction / reference (optional)</label><input id="paymentReference" placeholder="M-Pesa code / bank reference">
+   <label>Payment method</label>
+   <select id="paymentMethod">
+    <option value="">Select method</option>
+    <option>M-Pesa</option><option>Cash</option>
+    <option>Bank</option><option>Other</option>
+   </select>
+   <p id="paymentPreview" class="status">New balance: KSh 0</p>
+   <button type="submit">Save payment</button>
+  </form>
+
+  <h3 class="section-title">Payment history</h3>
+  <div id="paymentHistory" class="tablewrap"></div>
+  <div class="actions">
+   <button onclick="printFeeStatement()">Print fee statement</button>
+   <button onclick="downloadFeeStatement()">Download PDF statement</button>
+   <button onclick="shareFeeStatement()">Share statement on WhatsApp</button>
+   <button class="secondary" onclick="exportFeeStatementExcel()">Download Excel statement</button>
+  </div>
+ </div>
+</section>
+
+<!-- EXPENSES -->
+<section id="expensesView" class="panel hidden">
+ <div class="topline">
+  <div>
+   <h2 id="expensesTitle">Expenses Management</h2>
+   <p class="small">Record expenditure and calculate totals for different dates.</p>
+  </div>
+  <button class="secondary" onclick="backToCategory()">Back</button>
+ </div>
+
+ <form id="expenseForm">
+  <label>Date</label>
+  <input id="expenseDate" type="date">
+  <label>Expense description</label>
+  <input id="expenseDescription" placeholder="For example rent, electricity, salaries">
+  <label>Amount (KSh)</label>
+  <input id="expenseAmount" type="number" min="0.01" step="0.01">
+  <div class="actions">
+   <button type="submit" id="expenseSaveButton">Save expense</button>
+   <button type="button" class="secondary hidden" id="expenseCancelButton" onclick="cancelExpenseEdit()">Cancel edit</button>
+  </div>
+ </form>
+
+ <h3 class="section-title">Expenditure summary</h3>
+ <div class="statgrid">
+  <div class="stat">Today<strong id="expenseToday">KSh 0</strong></div>
+  <div class="stat">This week<strong id="expenseWeek">KSh 0</strong></div>
+  <div class="stat">This month<strong id="expenseMonth">KSh 0</strong></div>
+  <div class="stat">This year<strong id="expenseYear">KSh 0</strong></div>
+ </div>
+
+ <h3 class="section-title">Search expenditure by dates</h3>
+ <div class="grid">
+  <div>
+   <label>Start date</label>
+   <input id="expenseStart" type="date">
+  </div>
+  <div>
+   <label>End date</label>
+   <input id="expenseEnd" type="date">
+  </div>
+ </div>
+ <div class="actions">
+  <button onclick="filterExpenses()">Calculate selected period</button>
+  <button class="secondary" onclick="clearExpenseFilter()">Show all expenses</button>
+ </div>
+ <div id="expensePeriodTotal" class="status">Selected period expenditure: KSh 0</div>
+
+ <h3 class="section-title">Expense records</h3>
+ <div id="expenseTable" class="tablewrap"></div>
+ <div class="actions">
+  <button onclick="printExpenses()">Print expenses</button>
+  <button onclick="downloadExpenses()">Download PDF</button>
+  <button onclick="shareExpenses()">Share on WhatsApp</button>
+  <button class="secondary" onclick="exportExpensesExcel()">Download Excel</button>
+ </div>
+</section>
+
+<!-- SALES -->
+<section id="salesView" class="panel hidden">
+ <div class="topline">
+  <div>
+   <h2>Sales & Stock Control</h2>
+   <p class="small">Record sales and automatically update remaining stock.</p>
+  </div>
+  <button class="secondary" onclick="backToCategory()">Back</button>
+ </div>
+
+ <div class="statgrid">
+  <div class="stat">Total sales<strong id="salesTotal">KSh 0</strong></div>
+  <div class="stat">Cost of goods sold<strong id="salesCost">KSh 0</strong></div>
+  <div class="stat">Gross profit<strong id="salesProfit">KSh 0</strong></div>
+ </div>
+
+ <h3 class="section-title">Record a sale</h3>
+ <form id="saleForm">
+  <label>Select product</label>
+  <select id="saleProduct">
+   <option value="">Select a product</option>
+  </select>
+  <label>Available quantity</label>
+  <input id="saleAvailable" readonly>
+  <label>Quantity sold</label>
+  <input id="saleQuantity" type="number" min="1" step="1">
+  <label>Selling price per item (KSh)</label>
+  <input id="salePrice" type="number" min="0.01" step="0.01">
+  <label>Customer name</label>
+  <input id="saleCustomer" placeholder="Customer name">
+  <label>Payment method</label>
+  <select id="saleMethod">
+   <option>M-Pesa</option><option>Cash</option>
+   <option>Bank</option><option>Credit</option><option>Other</option>
+  </select>
+  <label>Sale date</label>
+  <input id="saleDate" type="date">
+  <label>Receipt number</label>
+  <input id="saleReceipt" placeholder="Receipt number">
+  <div class="status" id="salePreview">Total sale: KSh 0 | Remaining stock: 0</div>
+  <button type="submit" id="saveSaleButton">Save sale and deduct stock</button>
+ </form>
+
+ <h3 class="section-title">Current stock</h3>
+ <div id="stockTable" class="tablewrap"></div>
+
+ <h3 class="section-title">Sales history</h3>
+ <div id="salesTable" class="tablewrap"></div>
+ <div class="actions">
+  <button onclick="printSales()">Print sales report</button>
+  <button onclick="downloadSales()">Download PDF</button>
+  <button onclick="shareSales()">Share on WhatsApp</button>
+  <button class="secondary" onclick="exportSalesExcel()">Download Excel</button>
+ </div>
+</section>
+
+<!-- EXCEL IMPORT -->
+<section id="excelView" class="panel hidden">
+ <div class="topline">
+  <div>
+   <h2>Upload Results from Excel</h2>
+   <p class="small">Bring the marks you already have in Excel into the Hub. You do not need to type them again.</p>
+  </div>
+  <button class="secondary" onclick="backToAcademics()">Back</button>
+ </div>
+
+ <div class="status small">Step 1: Choose the Excel file that contains the learners’ examination marks. Your original Excel file will not be changed.</div>
+ <div class="actions">
+  <button type="button" onclick="launchExcelApp()">Open Excel app</button>
+  <button type="button" class="secondary" onclick="document.getElementById('excelFile').click()">Upload Excel file</button>
+ </div>
+ <label>Step 1 – Choose your Excel file</label>
+ <input id="excelFile" type="file" accept=".xlsx,.xls">
+ <label>Step 2 – School name</label>
+ <input id="excelSchool" placeholder="Enter school name">
+ <label>Class or grade</label>
+ <input id="excelClass" placeholder="For example Grade 4 or Form 2">
+ <label>Examination name</label>
+ <input id="excelExam" placeholder="For example End Term Examination">
+ <label>Term</label>
+ <select id="excelTerm">
+  <option value="">Select term</option>
+  <option>Term 1</option><option>Term 2</option><option>Term 3</option>
+  <option>Mid-term</option><option>End of year</option><option>Other</option>
+ </select>
+ <label>Year</label>
+ <input id="excelYear" type="number" placeholder="2026">
+ <label>Step 3 – Choose the sheet with the marks</label>
+ <select id="sheetSelect"><option value="">Upload a workbook first</option></select>
+ <label>Which row has the column headings?</label>
+ <input id="headerRow" type="number" min="1" value="1">
+ <p class="small">Usually this is row 1. Change it only if your headings are on another row.</p>
+ <button onclick="prepareExcel(event)">Continue</button>
+
+ <div id="mappingArea" class="hidden">
+  <h3 class="section-title">Step 4 – Tell the Hub which columns to use</h3>
+  <label>Pupil / Student name column</label>
+  <select id="nameColumn"></select>
+  <label>Admission / Index / Pupil number column (optional)</label>
+  <select id="numberColumn"></select>
+  <h3 class="section-title">Choose the subject columns</h3>
+  <p class="small">Tick each column that contains marks for a subject. Do not tick totals or positions.</p>
+  <label>Maximum marks for each selected subject</label>
+  <input id="excelDefaultTotal" type="number" min="1" step="0.01" value="100">
+  <p class="small">If your subjects have different maximum marks, set them individually after importing by editing the learner’s result in Academics.</p>
+  <div id="subjectColumns" class="checklist"></div>
+  <div class="actions">
+   <button onclick="previewExcel(event)">Check results before saving</button>
+  </div>
+ </div>
+ <div id="excelPreview" class="tablewrap"></div>
+ <div class="actions">
+  <button id="saveExcelButton" class="hidden" onclick="saveExcelResults(event)">Save results in the Hub</button>
+ </div>
+ <div id="excelMessage" class="status">Your original Excel file will not be changed.</div>
+</section>
+
+<!-- NOTIFICATION CENTRE -->
+<section id="notificationsView" class="panel hidden">
+ <div class="topline"><div><h2>🔔 Notifications Centre</h2><p class="small">View alerts and reminders saved in this account. Automatic push, email and SMS delivery requires backend/provider setup.</p></div><button class="secondary" onclick="showDashboard()">Back to dashboard</button></div>
+ <div class="agri-panel">
+  <h3>Create a notification</h3>
+  <label>Notification title</label><input id="quickNoticeTitle" placeholder="For example: Fee payment reminder">
+  <label>Message</label><textarea id="quickNoticeMessage" rows="3" placeholder="Write the alert or reminder..."></textarea>
+  <div class="form-grid">
+   <div><label>Recipient / group</label><input id="quickNoticeRecipient" placeholder="Name, group or All staff"></div>
+   <div><label>Recipient email (optional)</label><input id="quickNoticeEmail" type="email" placeholder="recipient@example.com"></div>
+   <div><label>Recipient phone (optional)</label><input id="quickNoticePhone" type="tel" placeholder="07... or +254..."></div>
+   <div><label>Notification channel</label><select id="quickNoticeChannel"><option>In-app</option><option>Email</option><option>SMS</option><option>Push</option></select></div>
+   <div><label>Priority</label><select id="quickNoticePriority"><option>Normal</option><option>Important</option><option>Urgent</option></select></div>
+   <div><label>Schedule date (optional)</label><input id="quickNoticeDate" type="date"></div>
+   <div><label>Schedule time (optional)</label><input id="quickNoticeTime" type="time"></div>
+  </div>
+  <div class="actions"><button type="button" onclick="saveQuickNotification()">Save notification</button></div>
+  <p class="small">Scheduled delivery and email/SMS/push sending require a trusted backend and configured provider. This screen saves the requested delivery details.</p>
+ </div>
+ <div class="topline"><h3>Saved notifications</h3><div class="actions"><button class="secondary" onclick="loadNotifications()">Refresh</button><button class="secondary" onclick="markAllNotificationsRead()">Mark all as read</button></div></div>
+ <div id="notificationList" class="tablewrap">Sign in to view notifications.</div>
+ <div id="notificationMessage" class="status" aria-live="polite"></div>
+</section>
+
+<!-- CALCULATORS -->
+<section id="calculatorsView" class="panel hidden">
+ <div class="topline">
+  <h2>School & Business Calculators</h2>
+  <button class="secondary" onclick="backToCategory()">Back</button>
+ </div>
+
+ <h3>School fees calculator</h3>
+ <label>Total fees (KSh)</label>
+ <input id="feeTotal" type="number" min="0">
+ <label>Amount paid (KSh)</label>
+ <input id="feePaid" type="number" min="0">
+ <button onclick="calcFees()">Calculate balance</button>
+ <p id="feeResult" class="status">Outstanding balance: KSh 0</p>
+
+ <hr>
+ <h3>Business profit and loss</h3>
+ <label>Total sales (KSh)</label>
+ <input id="sales" type="number" min="0">
+ <label>Total expenses (KSh)</label>
+ <input id="expenses" type="number" min="0">
+ <button onclick="calcProfit()">Calculate profit / loss</button>
+ <p id="profitResult" class="status">Result: KSh 0</p>
+
+ <hr>
+ <h3>Basic calculator</h3>
+ <input id="numA" type="number" placeholder="First number">
+ <label>Operation</label>
+ <select id="operator">
+  <option value="+">Addition (+)</option>
+  <option value="-">Subtraction (-)</option>
+  <option value="*">Multiplication (×)</option>
+  <option value="/">Division (÷)</option>
+ </select>
+ <input id="numB" type="number" placeholder="Second number">
+ <button onclick="basicCalc()">Calculate</button>
+ <p id="basicResult" class="status">Result:</p>
+ <div class="actions">
+  <button onclick="printCalculator()">Print calculator report</button>
+  <button onclick="downloadCalculatorPDF()">Download PDF report</button>
+  <button onclick="shareCalculator()">Share calculator report</button>
+  <button class="secondary" onclick="downloadCalculatorExcel()">Download Excel report</button>
+ </div>
+ <hr>
+ <h3>🤖 AI Calculator Assistant</h3><p class="small">The current assistant performs local rule-based calculations. Connected generative AI, external data and institution-aware analysis will be enabled during backend integration.</p>
+ <p class="small">Describe a calculation in plain language. This HTML version handles common arithmetic, fee balance and profit/loss requests locally. A connected AI service will be added during the Firebase/backend phase; no external AI is connected yet.</p>
+ <label>What would you like to calculate?</label>
+ <textarea id="aiCalcPrompt" rows="3" placeholder="Example: Calculate profit if sales are 85000 and expenses are 42000"></textarea>
+ <div class="actions"><button type="button" onclick="runAICalculator()">Calculate</button><button type="button" class="secondary" onclick="document.getElementById('aiCalcPrompt').value='';document.getElementById('aiCalcResult').textContent='Your calculation will appear here.'">Clear</button></div>
+ <div id="aiCalcResult" class="status" aria-live="polite">Your calculation will appear here.</div>
+</section>
+
+</main>
+
+<footer>Kenya Management Hub © 2026<br><span class="small">Role access is read from trusted Firestore user profiles. New records are stored under the selected institution; older personal records remain readable in their original location.</span></footer>
+
+
+<script>
+const DEMO_KEY='kmh_html52_school_demo_v1';
+const demoModules=[
+ ['schoolDetails','School Registration & Details','🏫','School profile, contacts and institution information'],
+ ['students','Learners / Students','🎓','Admissions, learner profiles, grades, streams and guardians'],
+ ['teachers','Teachers','👩‍🏫','Teacher profiles, subjects and staff information'],
+ ['schoolEmployees','School Employees','👥','Non-teaching staff records'],
+ ['attendance','Attendance','📋','Learner, teacher and employee attendance'],
+ ['leave','Staff Leave','🗓️','Leave requests, approvals and balances'],
+ ['pupilLeaveOut','Pupil Leave-Out Register','🚪','Learner sign-out and safe return register'],
+ ['parentPortal','Parent Portal','👨‍👩‍👧','Parent communication and learner information'],
+ ['contacts','Contacts Directory','☎️','Parents, guardians, staff and emergency contacts'],
+ ['finance','School Finance & Fees','💳','Fee accounts, payments, balances and receipts'],
+ ['expenses','Expenses Management','🧾','School expenditure and approvals'],
+ ['timetables','Timetables','⏰','Master, class and teacher timetables'],
+ ['academics','Examination Results','📝','Marks, examinations and learner reports'],
+ ['reportsCertificates','Reports & Certificates','📊','Academic reports and certificates'],
+ ['library','Library Management','📚','Books, borrowing and returns'],
+ ['kicdBooks','KICD Books Portal','📖','Approved books and learning resources'],
+ ['kicdLearningAreas','KICD Learning Areas & Curriculum Designs','🧩','CBC grades, learning areas, strands and outcomes'],
+ ['learningNotes','Learning Notes & Revision Materials','✍️','Teacher notes, learner study materials and worksheets'],
+ ['examMaterials','Exam Materials','📄','Past papers, answer keys and marking schemes'],
+ ['holidayBooks','Holiday Books','🏖️','Holiday learning activities and reading materials'],
+ ['revisionQuestionBank','Revision Question Bank','❓','Revision questions, answers and explanations'],
+ ['transport','School Transport','🚌','Vehicles, routes and transport records'],
+ ['inventoryAssets','Inventory & Assets','📦','School assets, stock and maintenance'],
+ ['documents','Documents Management','🗂️','School documents and records'],
+ ['notifications','Notifications','🔔','School notices and reminders'],
+ ['branches','School Branches','🏢','Branch and campus information'],
+ ['managementDashboard','Management Dashboard','📈','School activity and performance summary'],
+ ['securityBackups','Backup & Recovery','💾','Demo data export and reset'],
+ ['excel','Excel Import & Export','📊','Spreadsheet templates and data exchange'],
+ ['calculators','Calculators & AI Learning Assistant','🧮','Learning calculator and step-by-step demonstrations'],
+ ['myActivity','My Activity','🕘','Recent activity in this browser demo']
+];
+const learningIds=['kicdLearningAreas','learningNotes','examMaterials','holidayBooks','revisionQuestionBank','calculators'];
+let demoCurrentModule='';
+function demoRead(){try{return JSON.parse(localStorage.getItem(DEMO_KEY)||'{}')}catch(e){return {}}}
+function demoWrite(data){localStorage.setItem(DEMO_KEY,JSON.stringify(data))}
+function demoSeed(){let d=demoRead();if(d.seeded)return;d.seeded=true;d.records={
+ students:[{'Learner full name':'Demo Learner 01','Admission number':'DEMO-001','Class / Grade / Form':'Grade 4','Stream':'Green','Parent / guardian full name':'Demo Guardian A','Guardian phone number':'0700000001'},{'Learner full name':'Demo Learner 02','Admission number':'DEMO-002','Class / Grade / Form':'Grade 6','Stream':'Blue','Parent / guardian full name':'Demo Guardian B','Guardian phone number':'0700000002'}],
+ teachers:[{'Teacher full name':'Demo Teacher A','Staff number':'DEMO-T01','Subject':'Mathematics','Department':'CBC','Phone number':'0700000011'},{'Teacher full name':'Demo Teacher B','Staff number':'DEMO-T02','Subject':'English','Department':'CBC','Phone number':'0700000012'}],
+ schoolDetails:[{'School name':'Kenya Management Hub Demo School','County / location':'Eldoret, Kenya','School type':'Private','School phone':'0700000000'}],
+ attendance:[{'Person type (Pupil / Teacher / Employee)':'Pupil','Full name':'Demo Learner 01','Class / department':'Grade 4','Date':new Date().toISOString().slice(0,10),'Attendance status (Present / Absent / Late / Excused)':'Present'}],
+ finance:[{'Student name':'Demo Learner 01','Total fee':'18000','Total paid':'12000','Balance':'6000'},{'Student name':'Demo Learner 02','Total fee':'20000','Total paid':'20000','Balance':'0'}]
+};demoWrite(d)}
+function enterDemo(){demoSeed();document.getElementById('authView').classList.add('hidden');document.getElementById('dashboard').classList.remove('hidden');document.getElementById('mainNav').classList.remove('hidden');document.getElementById('userLabel').textContent='Demo user · Kenya Management Hub Demo School';document.getElementById('roleStatus').textContent='DEMO ACCESS — Sample data only; no live database connection.';document.getElementById('categoryDescription').textContent='';}
+function resetDemo(){if(!confirm('Reset all sample changes in this browser and restore the original demo records?'))return;localStorage.removeItem(DEMO_KEY);demoSeed();alert('Demo records have been reset.');}
+function signOutUser(){document.querySelectorAll('main>section').forEach(x=>x.classList.add('hidden'));document.getElementById('authView').classList.remove('hidden');document.getElementById('mainNav').classList.add('hidden')}
+function showDashboard(){document.getElementById('categoryView').classList.add('hidden');document.getElementById('dashboard').classList.remove('hidden')}
+function openMainSectorDashboard(){showDashboard()}
+function openRoleDashboard(){showDashboard()}
+function openCategory(category){if(category!=='schools'){alert('This demonstration is focused on the School Management sector.');return}document.getElementById('dashboard').classList.add('hidden');document.getElementById('categoryView').classList.remove('hidden');document.getElementById('categoryTitle').textContent='School Management';document.getElementById('categoryDescription').textContent='Explore the school modules. All sample data is stored only in this browser.';const g=document.getElementById('categoryGrid');g.innerHTML='';
+ demoModules.forEach(m=>{const b=document.createElement('button');b.className='module';b.type='button';b.innerHTML='<strong>'+m[2]+' '+m[1]+'</strong><span>'+m[3]+'</span>';b.onclick=()=>openDemoModule(m[0],m[1]);g.appendChild(b)});
+ let note=document.getElementById('demoSampleNote');if(!note){note=document.createElement('div');note.id='demoSampleNote';note.className='demo-sample';g.before(note)}note.textContent='DEMO DATA: fictitious learners, teachers, fee records and academic examples. Nothing is connected to the live Hub.';
+}
+function openDemoModule(id,title){demoCurrentModule=id;document.getElementById('categoryView').classList.add('hidden');let v=document.getElementById('demoModuleView');if(!v){v=document.createElement('section');v.id='demoModuleView';v.className='panel';document.querySelector('main.container').appendChild(v)}v.classList.remove('hidden');let records=(demoRead().records||{})[id]||[];let fields=records.length?Object.keys(records[0]):['Record name','Date','Description','Notes'];let html='<div class="topline"><div><h2>'+title+'</h2><p class="small">School demo workspace · local browser data only</p></div><button class="secondary" onclick="backDemoModules()">Back to School Modules</button></div><div class="demo-sample">Sample data only. You can add demonstration entries; they are not sent to any server.</div>';
+ if(learningIds.includes(id)){html+=learningContent(id)}
+ html+='<h3>Records</h3><div class="table-wrap"><table><thead><tr>'+fields.map(f=>'<th>'+esc(f)+'</th>').join('')+'<th>Action</th></tr></thead><tbody>'+records.map((r,i)=>'<tr>'+fields.map(f=>'<td>'+esc(r[f]??'')+'</td>').join('')+'<td><button class="secondary" onclick="demoDelete(\''+id+'\','+i+')">Delete</button></td></tr>').join('')+'</tbody></table></div><h3>Add a demonstration record</h3><form id="demoRecordForm" class="form-grid">'+fields.map((f,i)=>'<label>'+esc(f)+'<input name="f'+i+'" placeholder="'+esc(f)+'"></label>').join('')+'<div class="actions"><button type="submit">Save sample record</button></div></form><p class="small" id="demoSaveMsg"></p>';
+ v.innerHTML=html;document.getElementById('demoRecordForm').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target),r={};fields.forEach((f,i)=>r[f]=String(fd.get('f'+i)||''));if(!Object.values(r).some(x=>x.trim())){document.getElementById('demoSaveMsg').textContent='Enter at least one field. All other fields are optional.';return}const d=demoRead();d.records=d.records||{};d.records[id]=d.records[id]||[];d.records[id].push(r);demoWrite(d);openDemoModule(id,title)};}
+function learningContent(id){const data={kicdLearningAreas:['CBC Curriculum Designs & Learning Areas','Select a grade and explore learning areas, strands, sub-strands and learning outcomes.','Grade 4 Mathematics · Numbers · Fractions','Sample outcome: represent and compare fractions using diagrams and number lines.'],learningNotes:['Teacher Notes & Learner Study Materials','Prepare notes, summaries, revision sheets and learning resources.','Sample note: Equivalent fractions represent the same value. Example: 1/2 = 2/4 = 4/8.'],examMaterials:['Schemes of Work, Lesson Plans & Exam Materials','Plan term coverage, weekly lessons, learning activities, resources and assessment.','Sample lesson: Grade 4 Mathematics · Fractions · objective, activities, resources and assessment.'],holidayBooks:['Assignments, Homework & Worksheets','Prepare learning tasks and worksheets for learners.','Sample: Shade one half of a rectangle; write two fractions equivalent to 1/2.'],revisionQuestionBank:['Revision Questions, Answers & Question Bank','Build question sets with answer keys and explanations.','Question: Which fraction is equivalent to 2/3? Answer: 4/6.'],calculators:['AI Learning Assistant & Step-by-Step Calculator','Demonstration calculator with worked steps. Real generative AI requires a secure backend connection.','Try: calculate percentage from marks scored and total marks.']};const x=data[id];return '<div class="panel"><h3>'+x[0]+'</h3><p>'+x[1]+'</p><p>'+x[2]+'</p><p>'+x[3]+'</p>'+(id==='calculators'?'<div class="form-grid"><label>Marks obtained<input id="demoMarks" type="number" min="0" value="18"></label><label>Total marks<input id="demoTotal" type="number" min="1" value="24"></label></div><button type="button" onclick="demoCalculate()">Calculate with steps</button><p id="demoCalcResult" class="status"></p>':'')+'</div>'}
+function demoCalculate(){let a=Number(document.getElementById('demoMarks').value),b=Number(document.getElementById('demoTotal').value);let o=document.getElementById('demoCalcResult');if(!b||a<0||a>b){o.textContent='Enter valid marks. Obtained marks must not exceed total marks.';return}o.textContent='Step 1: '+a+' ÷ '+b+' = '+(a/b).toFixed(4)+'. Step 2: '+(a/b).toFixed(4)+' × 100 = '+(a/b*100).toFixed(2)+'%. Result: '+(a/b*100).toFixed(2)+'%.'}
+function backDemoModules(){document.getElementById('demoModuleView').classList.add('hidden');document.getElementById('categoryView').classList.remove('hidden')}
+function esc(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function demoDelete(id,i){if(!confirm('Delete this sample record?'))return;const d=demoRead();d.records[id].splice(i,1);demoWrite(d);const m=demoModules.find(x=>x[0]===id);openDemoModule(id,m?m[1]:id)}
+function openNotifications(){alert('Demo notifications: no new sample notifications.')}
+function openRecycleBin(){alert('Recycle Bin preview is not connected in this offline demonstration.')}
+function quickRegister(id){openDemoModule(id,id==='students'?'Learners':id==='teachers'?'Teachers':'School Employees')}
+function quickBulkImportLearners(){alert('Excel import is disabled in this standalone demo. The original production module remains unchanged.')}
+function openFarmManagementDashboard(){alert('This demo is focused on School Management.')}
+function openRoleDashboard(){showDashboard()}
+function adminAction(){alert('Administrative account controls are disabled in the public school demo.')}
+function superAdminAction(){alert('Super Admin controls are disabled in the public school demo.')}
+function setSelectedInstitution(){}
+function openMainSectorDashboard(){showDashboard()}
+</script>
+</body>
+</html>
+
