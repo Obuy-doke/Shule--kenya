@@ -165,6 +165,7 @@ body[data-account-role="institutionAdmin"] #superAdminDashboard,
 body[data-account-role="employee"] #superAdminDashboard,
 body[data-account-role="employee"] #adminDashboard,
 body[data-account-role="superAdmin"] #adminDashboard { display:none !important; }
+#superAdminMainCard{display:none!important}
 body[data-account-role="institutionAdmin"] #superAdminMainCard,
 body[data-account-role="employee"] #superAdminMainCard,
 body[data-account-role="user"] #superAdminMainCard,
@@ -210,8 +211,8 @@ body[data-account-role="signedOut"] #superAdminMainCard { display:none !importan
 <!-- MAIN DASHBOARD -->
 <section id="dashboard" class="hidden">
  <div class="panel">
-  <h2>Management Dashboard</h2>
-  <p class="small">Search for a section or choose an organisation below.</p>
+  <h2>Explore Management Modules</h2>
+  <p class="small">Choose a sector to explore its modules. Each module explains what it manages, the information it uses and how the workflow operates.</p>
   <div id="userLabel" class="small"></div>
   <div id="roleStatus" class="status small">Loading account permissions…</div>
   <div id="roleSwitchBar" class="actions hidden">
@@ -265,9 +266,6 @@ body[data-account-role="signedOut"] #superAdminMainCard { display:none !importan
   </button>
   <button class="main-card" onclick="openCategory('trackers')">
    <span class="main-icon">📍</span><strong>Trackers & Asset Tracking</strong>
-  </button>
-  <button class="main-card hidden" id="superAdminMainCard" type="button" onclick="openRoleDashboard()">
-   <span class="main-icon">🛡️</span><strong>Super Admin</strong>
   </button>
  </div>
 </section>
@@ -479,8 +477,7 @@ body[data-account-role="signedOut"] #superAdminMainCard { display:none !importan
   <h3>School Timetables</h3>
   <p class="small">These three views use the same saved lessons. Edit a lesson in any view and the change appears in the other two.</p>
   <div class="actions" style="margin:10px 0">
-   <button type="button" id="masterTimetableTab" onclick="setTimetableView('master')">1. Master Timetable</button>
-   <button type="button" class="secondary" id="classTimetableTab" onclick="setTimetableView('class')">2. Class Timetable</button>
+   <button type="button" id="masterTimetableTab" onclick="setTimetableView('master')">1. Master Timetable</button>   <button type="button" class="secondary" id="classTimetableTab" onclick="setTimetableView('class')">2. Class Timetable</button>
    <button type="button" class="secondary" id="teacherTimetableTab" onclick="setTimetableView('teacher')">3. Individual Teacher Timetable</button>
   </div>
   <div class="grid">
@@ -1608,7 +1605,7 @@ window.openCategory=category=>{
   const strong=document.createElement('strong');
   strong.textContent=(icons[id]||'📁')+' '+title;
   const span=document.createElement('span');
-  span.textContent=desc;
+  span.textContent=desc ? desc+' Open this module to see the information it manages and how the workflow operates.' : 'Open this module to explore its purpose, information fields and workflow.';
   b.append(strong,span);
   b.onclick=()=>{
    if(id==='excel')openExcel();
@@ -3837,4 +3834,5 @@ document.getElementById('agriFormGrid').addEventListener('input',()=>{if(!agriCu
 </script>
 </body>
 </html>
+
 
