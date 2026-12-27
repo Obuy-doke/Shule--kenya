@@ -157,6 +157,14 @@ footer{text-align:center;color:var(--muted);padding:24px}
 .agri-module-card strong{margin:0!important}
 .fm-module-card{gap:6px}
 #categoryView .form-help{display:none}
+
+/* Standalone visitor demo presentation */
+.demo-ribbon{display:inline-block;margin:8px 0 0;padding:7px 12px;border-radius:999px;background:#e5f3eb;color:#075b43;font-size:12px;font-weight:800;letter-spacing:.04em}
+.demo-notice{margin:12px 0;padding:12px 14px;border:1px solid #b9d8c6;border-left:5px solid #087b45;border-radius:10px;background:#f2faf5;color:#244b38}
+#authView,#accountPendingView,#adminDashboard,#superAdminDashboard,#employeeDashboard,#institutionFilterPanel,#roleSwitchBar,#userLabel,#roleStatus,#superAdminMainCard{display:none!important}
+#mainNav{display:flex!important;flex-wrap:wrap;gap:8px}
+#connectionStatus{background:#e5f3eb;color:#075b43}
+
 </style>
 
 <style id="strict-role-dashboard-visibility">
@@ -165,7 +173,6 @@ body[data-account-role="institutionAdmin"] #superAdminDashboard,
 body[data-account-role="employee"] #superAdminDashboard,
 body[data-account-role="employee"] #adminDashboard,
 body[data-account-role="superAdmin"] #adminDashboard { display:none !important; }
-#superAdminMainCard{display:none!important}
 body[data-account-role="institutionAdmin"] #superAdminMainCard,
 body[data-account-role="employee"] #superAdminMainCard,
 body[data-account-role="user"] #superAdminMainCard,
@@ -181,13 +188,14 @@ body[data-account-role="signedOut"] #superAdminMainCard { display:none !importan
 <header>
  <h1>Kenya Management Hub</h1>
  <p>One platform. Many schools. Better management.</p>
+ <p class="demo-ribbon">INTERACTIVE DEMO · SAMPLE DATA ONLY · NO LOGIN REQUIRED · NOT CONNECTED TO LIVE RECORDS</p>
 </header>
 
 <nav id="mainNav" class="hidden">
  <button onclick="showDashboard()">Main Dashboard</button>
  <span id="connectionStatus" class="connection-status" aria-live="polite">Checking connection…</span>
  <button onclick="openNotifications()">🔔 Notifications <span id="notificationBadge"></span></button>
- <button onclick="signOutUser()">Sign out</button>
+ <button class="secondary" type="button" onclick="resetDemoData()">Reset demo data</button>
 </nav>
 
 <main class="container">
@@ -211,8 +219,9 @@ body[data-account-role="signedOut"] #superAdminMainCard { display:none !importan
 <!-- MAIN DASHBOARD -->
 <section id="dashboard" class="hidden">
  <div class="panel">
-  <h2>Explore Management Modules</h2>
-  <p class="small">Choose a sector to explore its modules. Each module explains what it manages, the information it uses and how the workflow operates.</p>
+  <h2>Explore the management areas</h2>
+  <p class="small">Choose any of the 10 areas below to explore its real Hub modules, forms and workflows. No account or registration is needed.</p>
+  <div class="demo-notice"><strong>Demonstration workspace:</strong> Try the forms, save sample records, edit them, archive or restore them, and explore reports and exports. Information is stored only in this browser and is not sent to the live Hub.</div>
   <div id="userLabel" class="small"></div>
   <div id="roleStatus" class="status small">Loading account permissions…</div>
   <div id="roleSwitchBar" class="actions hidden">
@@ -266,6 +275,9 @@ body[data-account-role="signedOut"] #superAdminMainCard { display:none !importan
   </button>
   <button class="main-card" onclick="openCategory('trackers')">
    <span class="main-icon">📍</span><strong>Trackers & Asset Tracking</strong>
+  </button>
+  <button class="main-card hidden" id="superAdminMainCard" type="button" onclick="openRoleDashboard()">
+   <span class="main-icon">🛡️</span><strong>Super Admin</strong>
   </button>
  </div>
 </section>
@@ -458,7 +470,7 @@ body[data-account-role="signedOut"] #superAdminMainCard { display:none !importan
    <label>Which row has the column headings?</label><input id="moduleExcelHeaderRow" type="number" min="1" value="1">
    <button type="button" onclick="prepareModuleExcel()">Continue</button>
    <div id="moduleExcelMapping" class="formgrid"></div>
-   <div class="actions"><button type="button" onclick="previewModuleExcel()">Check before saving</button><button type="button" id="saveModuleExcelButton" class="hidden" onclick="saveModuleExcel()">Save in the Hub</button></div>
+   <div class="actions"><button type="button" onclick="previewModuleExcel()">Check before saving</button><button type="button" id="saveModuleExcelButton" class="hidden" onclick="saveModuleExcel()">Save in this demo</button></div>
    <div id="moduleExcelPreview" class="tablewrap"></div>
   </div>
   <p id="moduleExcelMessage" class="status">Choose a workbook to import records into this section.</p>
@@ -467,7 +479,7 @@ body[data-account-role="signedOut"] #superAdminMainCard { display:none !importan
  <details id="moduleAdvicePanel" class="panel" style="margin:14px 0;background:#f7faf8">
   <summary style="cursor:pointer;font-weight:700;color:#075b43">Helpful checks (optional)</summary>
   <ul id="moduleAdviceList" class="small" style="line-height:1.55;margin-bottom:0"></ul>
-  <p class="small">For secure access, audit history, scheduled alerts and recovery, the Firebase backend must also be configured.</p>
+  <p class="small">In this demo, records and actions are simulated locally in this browser. Live multi-user security and synchronisation belong to the operational Hub.</p>
  </details>
  <div class="topline">
   <h3>Saved information</h3>
@@ -477,7 +489,8 @@ body[data-account-role="signedOut"] #superAdminMainCard { display:none !importan
   <h3>School Timetables</h3>
   <p class="small">These three views use the same saved lessons. Edit a lesson in any view and the change appears in the other two.</p>
   <div class="actions" style="margin:10px 0">
-   <button type="button" id="masterTimetableTab" onclick="setTimetableView('master')">1. Master Timetable</button>   <button type="button" class="secondary" id="classTimetableTab" onclick="setTimetableView('class')">2. Class Timetable</button>
+   <button type="button" id="masterTimetableTab" onclick="setTimetableView('master')">1. Master Timetable</button>
+   <button type="button" class="secondary" id="classTimetableTab" onclick="setTimetableView('class')">2. Class Timetable</button>
    <button type="button" class="secondary" id="teacherTimetableTab" onclick="setTimetableView('teacher')">3. Individual Teacher Timetable</button>
   </div>
   <div class="grid">
@@ -863,33 +876,38 @@ body[data-account-role="signedOut"] #superAdminMainCard { display:none !importan
 <footer>Kenya Management Hub © 2026<br><span class="small">Role access is read from trusted Firestore user profiles. New records are stored under the selected institution; older personal records remain readable in their original location.</span></footer>
 
 <script type="module">
-import{initializeApp}from'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
-import{
- getAuth,onAuthStateChanged,createUserWithEmailAndPassword,
- signInWithEmailAndPassword,signOut,sendPasswordResetEmail
-}from'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
-import{
- getFirestore,initializeFirestore,persistentLocalCache,persistentSingleTabManager,clearIndexedDbPersistence,terminate,collection,addDoc,getDocs,getDoc,query,where,orderBy,
- serverTimestamp,doc,updateDoc,deleteDoc,writeBatch,setDoc,waitForPendingWrites
-}from'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
-import{getStorage,ref as storageRef,uploadBytes,getDownloadURL}from'https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js';
-
-const firebaseConfig={
- apiKey:'AIzaSyCvrp-nTk120RZPJIFJDVl5xBxVkP60ccA',
- authDomain:'kenya--shule.firebaseapp.com',
- projectId:'kenya--shule',
- storageBucket:'kenya--shule.firebasestorage.app',
- messagingSenderId:'302648633232',
- appId:'1:302648633232:web:953ea45087332167d4f515',
- measurementId:'G-B1MC9EMQZF'
-};
-
-const app=initializeApp(firebaseConfig);
-const auth=getAuth(app);
-let db,offlinePersistenceEnabled=false;
-try{db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentSingleTabManager()})});offlinePersistenceEnabled=true;}
-catch(cacheError){console.warn('Persistent offline cache unavailable; using the standard Firestore cache.',cacheError);db=getFirestore(app);}
-const storage=getStorage(app);
+/* STANDALONE DEMO MODE: all records stay in this browser; no Firebase or live Hub connection. */
+const DEMO_DB_KEY='kmh_standalone_demo_records_v1';
+let demoData={};
+try{demoData=JSON.parse(localStorage.getItem(DEMO_DB_KEY)||'{}')||{};}catch(e){demoData={};}
+const demoFiles=new Map();
+const demoUser={uid:'kmh-demo-visitor',email:'demo@local.invalid',metadata:{lastSignInTime:'Demo session'}};
+const app={demo:true},auth={demo:true},db={demo:true},storage={demo:true};
+let offlinePersistenceEnabled=true;
+const demoClone=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v));
+const demoSave=()=>{try{localStorage.setItem(DEMO_DB_KEY,JSON.stringify(demoData));}catch(e){console.warn('Browser storage is unavailable; this demo session may not persist after closing the tab.',e);}};
+const demoPath=(...parts)=>parts.filter(x=>x!==undefined&&x!==null&&String(x)!=='').map(String).join('/');
+const collection=(base,...parts)=>({kind:'collection',path:base?.path?demoPath(base.path,...parts):demoPath(...parts),filters:[]});
+const doc=(base,...parts)=>({kind:'doc',path:base?.path?demoPath(base.path,...parts):demoPath(...parts)});
+const where=(field,op,value)=>({kind:'where',field,op,value});
+const orderBy=(field,direction='asc')=>({kind:'orderBy',field,direction});
+const query=(ref,...constraints)=>({...ref,filters:[...(ref.filters||[]),...constraints]});
+const serverTimestamp=()=>({__demoTimestamp:new Date().toISOString()});
+const hydrate=v=>{if(Array.isArray(v))return v.map(hydrate);if(v&&typeof v==='object'){if(v.__demoTimestamp)return {__demoTimestamp:v.__demoTimestamp,toDate:()=>new Date(v.__demoTimestamp)};const o={};for(const [k,x] of Object.entries(v))o[k]=hydrate(x);return o;}return v;};
+const getAt=(o,path)=>path.split('.').reduce((v,k)=>v==null?undefined:v[k],o);
+const matchFilter=(row,f)=>{const a=getAt(row,f.field),b=f.value;switch(f.op){case '==':return a===b;case '!=':return a!==b;case '>':return a>b;case '>=':return a>=b;case '<':return a<b;case '<=':return a<=b;case 'in':return Array.isArray(b)&&b.includes(a);case 'array-contains':return Array.isArray(a)&&a.includes(b);default:return true;}};
+const collectionEntries=ref=>Object.entries(demoData).filter(([path])=>path.startsWith(ref.path+'/')&&!path.slice(ref.path.length+1).includes('/'));
+const getDocs=async ref=>{let entries=collectionEntries(ref);for(const f of ref.filters||[])if(f.kind==='where')entries=entries.filter(([,v])=>matchFilter(v,f));for(const f of (ref.filters||[]).filter(x=>x.kind==='orderBy').reverse())entries.sort((a,b)=>{const av=getAt(a[1],f.field),bv=getAt(b[1],f.field);return (av>bv?1:av<bv?-1:0)*(f.direction==='desc'?-1:1);});const docs=entries.map(([path,data])=>({id:path.split('/').pop(),ref:{kind:'doc',path},exists:()=>true,data:()=>hydrate(demoClone(data))}));return {docs,size:docs.length,empty:docs.length===0,forEach:fn=>docs.forEach(fn)};};
+const getDoc=async ref=>{const value=demoData[ref.path];return {id:ref.path.split('/').pop(),exists:()=>value!==undefined,data:()=>hydrate(demoClone(value))};};
+const addDoc=async(ref,data)=>{const id='demo_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8);const path=demoPath(ref.path,id);demoData[path]=demoClone(data);demoSave();return {id,path};};
+const setDoc=async(ref,data,options={})=>{demoData[ref.path]=options.merge?{...(demoData[ref.path]||{}),...demoClone(data)}:demoClone(data);demoSave();};
+const updateDoc=async(ref,data)=>{if(!demoData[ref.path])throw new Error('Record not found in this demo.');demoData[ref.path]={...demoData[ref.path],...demoClone(data)};demoSave();};
+const deleteDoc=async ref=>{delete demoData[ref.path];demoSave();};
+const writeBatch=()=>{const ops=[];return {set:(r,d,o)=>ops.push(()=>setDoc(r,d,o)),update:(r,d)=>ops.push(()=>updateDoc(r,d)),delete:r=>ops.push(()=>deleteDoc(r)),commit:async()=>{for(const op of ops)await op();}};};
+const initializeApp=()=>app,getAuth=()=>auth,getFirestore=()=>db,initializeFirestore=()=>db,persistentLocalCache=()=>({}),persistentSingleTabManager=()=>({}),clearIndexedDbPersistence=async()=>{},terminate=async()=>{},waitForPendingWrites=async()=>{};
+const onAuthStateChanged=(_auth,callback)=>{queueMicrotask(()=>callback(demoUser));return ()=>{};};
+const createUserWithEmailAndPassword=async()=>({user:demoUser}),signInWithEmailAndPassword=async()=>({user:demoUser}),signOut=async()=>{},sendPasswordResetEmail=async()=>{};
+const getStorage=()=>storage,storageRef=(_storage,path)=>({path}),uploadBytes=async(ref,file)=>{demoFiles.set(ref.path,file);return {ref};},getDownloadURL=async ref=>{const file=demoFiles.get(ref.path);return file?URL.createObjectURL(file):''};
 const $=id=>document.getElementById(id);
 // New records are stored under the selected institution, as by Firestore rules.
 function getInstitutionId(){
@@ -953,8 +971,7 @@ const categories={
  },
  cctv:{title:'CCTV & Security Management',desc:'Register cameras, monitor authorised camera access, record incidents and maintain security activity logs.',modules:['cctvCameras','cctvIncidents','cctvAccessLogs']},
  trackers:{title:'Trackers & Asset Tracking',desc:'Register GPS devices and track authorised vehicles, staff work assignments, equipment, deliveries and assets.',modules:['trackerDevices','trackerAssignments','trackerAlerts']},
- moneyTransfer:{title:'Money Transfer Management',desc:'Record and reconcile money sent and received. This is a record-keeping module, not a payment processor.',modules:['moneyTransfers','transferContacts','transferReconciliation']},
- agriculture:{
+  agriculture:{
   title:'Agriculture & Farm Management',
   desc:'Fresh owner-controlled, multiple-farm management system.',
   modules:[]
@@ -1196,47 +1213,9 @@ async function logActivity(action,details){
 
 async function loadTrustedAccount(){
  currentEmployeePermissions={};
- // First-account bootstrap for the platform owner UID supplied for this project.
- // Firestore rules must still enforce this same UID on privileged reads/writes.
- const isProjectOwner=currentUser.uid==='hrqnLeSmi4UaFmiDYSMbfSiMYSv1';
- if(isProjectOwner){currentProfile={role:'superAdmin',active:true,_bootstrapSuperAdmin:true};currentRole='superAdmin';selectedInstitutionId='all';return;}
- let profileSnap=null;
- try{profileSnap=await getDoc(doc(db,'users',currentUser.uid));}
- catch(error){if(!isProjectOwner)throw error;}
- currentProfile=profileSnap?.exists()?profileSnap.data():null;
- if(!currentProfile){
-  if(isProjectOwner){currentProfile={role:'superAdmin',active:true,_bootstrapSuperAdmin:true};currentRole='superAdmin';selectedInstitutionId='all';return;}
-  return;
- }
- // Accept the current and legacy profile field names used by earlier Hub versions.
- const roleRaw=currentProfile.role ?? currentProfile.Role ?? currentProfile.accountRole ?? currentProfile.account_role ?? currentProfile.userRole ?? currentProfile.user_role ?? currentProfile.roleName ?? currentProfile.type ?? '';
- const role=String(roleRaw).trim().toLowerCase().replace(/[ _-]+/g,'');
- const activeValue=currentProfile.active ?? currentProfile.Active ?? currentProfile.isActive ?? currentProfile.enabled;
- const status=String(currentProfile.status ?? currentProfile.Status ?? '').trim().toLowerCase();
- if(!role && isProjectOwner && activeValue!==false && !['inactive','disabled','suspended','blocked'].includes(status)){
-  currentProfile={...currentProfile,role:'superAdmin',active:true,_bootstrapSuperAdmin:true};currentRole='superAdmin';selectedInstitutionId='all';return;
- }
- // Older trusted profiles did not always contain an active flag. A role-bearing
- // profile remains active unless it is explicitly disabled/suspended.
- const active=activeValue===undefined ? !['inactive','disabled','suspended','blocked'].includes(status) : activeValue===true;
- if(!active)return;
- if(['superadmin','platformadmin'].includes(role)) { currentRole='superAdmin'; selectedInstitutionId='all'; return; }
- else if(['institutionadmin','admin'].includes(role)) currentRole='institutionAdmin';
- else if(['employee','staff'].includes(role)) currentRole='employee';
- const profileInstitutionId=currentProfile.institutionId || currentProfile.InstitutionId || currentProfile.schoolId || currentProfile.schoolID || currentProfile.school || currentProfile.institution || '';
- if(currentRole==='institutionAdmin' && !profileInstitutionId) currentRole=null;
- if(currentRole==='institutionAdmin'||currentRole==='employee'){
-  const institutionId=profileInstitutionId;
-  if(!institutionId){currentRole=null;return;}
-  const institutionSnap=await getDoc(doc(db,'institutions',institutionId));
-  if(!institutionSnap.exists()||institutionSnap.data().active===false||institutionSnap.data().Active===false||institutionSnap.data().archived===true||['suspended','archived','disabled','blocked'].includes(String(institutionSnap.data().status||institutionSnap.data().Status||'').toLowerCase())){currentProfile={...currentProfile,_institutionSuspended:true};currentRole=null;currentEmployeePermissions={};return;}
-  if(currentRole==='employee'){
-   const employeeSnap=await getDoc(doc(db,'institutions',institutionId,'employees',currentUser.uid));
-   if(employeeSnap.exists()&&(employeeSnap.data().active ?? employeeSnap.data().Active)===true){
-    const data=employeeSnap.data();currentEmployeePermissions=data.permissions || data.Permissions || {};
-   }else{currentRole=null;currentEmployeePermissions={};}
-  }
- }
+ currentProfile={role:'institutionAdmin',active:true,institutionId:'demo-institution',institutionName:'Demonstration Workspace'};
+ currentRole='institutionAdmin';
+ selectedInstitutionId='demo-institution';
 }
 
 async function loadInstitutionOptions(){
@@ -1386,6 +1365,9 @@ window.resetPassword=async()=>{
  }catch(e){$('authMessage').textContent=friendlyError(e);}
 };
 
+
+window.resetDemoData=()=>{if(!confirm('Clear all sample records saved in this browser and restart the demo?'))return;try{localStorage.removeItem(DEMO_DB_KEY);}catch(e){}window.location.reload();};
+
 window.signOutUser=async()=>{
  if(!navigator.onLine){alert('You are offline. Your changes are queued on this device. Reconnect and wait for sync before signing out so no saved work is lost.');return;}
  try{await logActivity('Signed out','User signed out of Kenya Management Hub.');await Promise.race([waitForPendingWrites(db),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Sync is taking too long.')),15000))]);}
@@ -1398,8 +1380,10 @@ window.signOutUser=async()=>{
 
 function updateConnectionStatus(){
  const status=$('connectionStatus');if(!status)return;
- const online=navigator.onLine;status.textContent=online?'Online · sync active':(offlinePersistenceEnabled?'Offline · changes queued for sync':'Offline · keep this page open until reconnected');status.classList.toggle('offline',!online);
+ status.textContent='Demo mode · saved in this browser';
+ status.classList.remove('offline');
 }
+
 window.addEventListener('online',updateConnectionStatus);window.addEventListener('offline',updateConnectionStatus);updateConnectionStatus();
 
 onAuthStateChanged(auth,async user=>{
@@ -1419,9 +1403,9 @@ onAuthStateChanged(auth,async user=>{
   $('userLabel').textContent='Signed in as '+user.email+' | Role: '+(currentRole||'pending')+' | Last login: '+lastLogin;
   $('roleStatus').textContent=currentRole==='superAdmin'?(currentProfile?._bootstrapSuperAdmin?'Super Admin account recognised by the configured project-owner UID. Firestore rules must allow this UID to access platform data.':'Super Admin access verified using the active trusted Firestore role profile.'):currentRole==='institutionAdmin'?'Institution Admin access verified using your trusted Firestore profile.':currentRole==='employee'?'Employee access verified. Your assigned module permissions are loaded from your institution profile.':currentProfile?._institutionSuspended?'Your institution is suspended or archived. Contact the platform Super Admin.':'Your account has no active approved role or institution assignment. Contact the Super Admin.';
   const canAdmin=currentRole==='institutionAdmin'||currentRole==='superAdmin';
-  $('roleSwitchBar').classList.toggle('hidden',!canAdmin);
+  $('roleSwitchBar').classList.add('hidden');
   $('openRoleDashboard').textContent=currentRole==='superAdmin'?'Open Super Admin dashboard':'Open Institution Admin dashboard';
-  $('institutionFilterPanel').classList.toggle('hidden',currentRole!=='superAdmin');
+  $('institutionFilterPanel').classList.add('hidden');
   $('superAdminMainCard').classList.toggle('hidden',currentRole!=='superAdmin');
   $('globalSearch').value='';
   if(currentRole==='superAdmin'||currentRole==='institutionAdmin') $('dashboard').classList.remove('hidden');
@@ -1605,7 +1589,7 @@ window.openCategory=category=>{
   const strong=document.createElement('strong');
   strong.textContent=(icons[id]||'📁')+' '+title;
   const span=document.createElement('span');
-  span.textContent=desc ? desc+' Open this module to see the information it manages and how the workflow operates.' : 'Open this module to explore its purpose, information fields and workflow.';
+  span.textContent=desc;
   b.append(strong,span);
   b.onclick=()=>{
    if(id==='excel')openExcel();
@@ -2653,8 +2637,7 @@ const searchMap=[
  {name:'Agriculture',category:'agriculture'},
  {name:'CCTV & Security',category:'cctv'},
  {name:'Trackers & Asset Tracking',category:'trackers'},
- {name:'Money Transfer',category:'moneyTransfer'},
- ...Object.entries(categories).flatMap(([cat,data])=>data.modules.map(id=>({
+ ...Object.entries(categories).filter(([cat])=>cat!=='moneyTransfer').flatMap(([cat,data])=>data.modules.map(id=>({
   name:id==='excel'?'Excel Results Import':id==='finance'?'Learner Fees':id==='calculators'?'Calculators':modules[id]?.title||id,
   category:cat,module:id
  })))
@@ -3477,7 +3460,6 @@ addSectorModules('ports',['portGate','portEquipment']);
 addSectorModules('agriculture',['agricultureInputs','agricultureTraceability','agricultureSafety','suppliers','procurement','invoices','budgets','contracts','projects','approvals','recycleBin','auditTrail','backupRecovery','securityIncidents','maintenance','insuranceClaims','communicationLog','assetsRegister','offlineQueue']);
 addSectorModules('trackers',['trackerRoutes','maintenance','securityIncidents']);
 addSectorModules('cctv',['securityIncidents','maintenance','auditTrail']);
-addSectorModules('moneyTransfer',['transferApprovals','invoices','auditTrail','securityIncidents']);
 
 /* FRESH AGRICULTURE MANAGEMENT MODULE — isolated from the other six sectors */
 const agriModules={
@@ -3834,5 +3816,4 @@ document.getElementById('agriFormGrid').addEventListener('input',()=>{if(!agriCu
 </script>
 </body>
 </html>
-
 
