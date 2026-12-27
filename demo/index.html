@@ -184,6 +184,16 @@ body[data-account-role="signedOut"] #superAdminMainCard { display:none !importan
 #mainNav #connectionStatus{display:none}
 #categoryView .topline{align-items:center}
 </style>
+
+<style id="learning-resource-styles">
+.learning-resource-panel{margin:14px 0;background:#fbfdfb;border:1px solid #dce8e1}
+.learning-resource-panel h3,.learning-resource-panel h4{color:#075b43}
+.learning-resource-panel a{color:#075b43;font-weight:700;text-decoration:underline;overflow-wrap:anywhere}
+.learning-resource-panel li{margin:10px 0;line-height:1.5}
+.link-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.link-list p{background:#edf4f0;border-radius:8px;padding:12px;margin:0}
+</style>
+
 </head>
 
 <body>
@@ -712,7 +722,6 @@ body[data-account-role="signedOut"] #superAdminMainCard { display:none !importan
   <input id="saleDate" type="date">
   <label>Receipt number</label>
   <input id="saleReceipt" placeholder="Receipt number">
-
   <div class="status" id="salePreview">Total sale: KSh 0 | Remaining stock: 0</div>
   <button type="submit" id="saveSaleButton">Save sale and deduct stock</button>
  </form>
@@ -890,6 +899,9 @@ const demoModules=[
  ['academics','Examination Results','📝','Marks, examinations and learner reports'],
  ['reportsCertificates','Reports & Certificates','📊','Academic reports and certificates'],
  ['library','Library Management','📚','Books, borrowing and returns'],
+ ['digitalLibrary','Digital Library & E-Books','📘','Browse reading resources, book catalogue and official learning portals'],
+ ['teachersArena','Teachers Arena','👩‍🏫','Share teaching notes, schemes, lesson plans and worksheets in this browser demo'],
+ ['educationLinks','Educational Links','🔗','Open trusted curriculum and digital learning websites'],
  ['kicdBooks','KICD Books Portal','📖','Approved books and learning resources'],
  ['kicdLearningAreas','KICD Learning Areas & Curriculum Designs','🧩','CBC grades, learning areas, strands and outcomes'],
  ['learningNotes','Learning Notes & Revision Materials','✍️','Teacher notes, learner study materials and worksheets'],
@@ -907,7 +919,7 @@ const demoModules=[
  ['calculators','Calculators & AI Learning Assistant','🧮','Learning calculator and step-by-step demonstrations'],
  ['myActivity','My Activity','🕘','Recent activity in this browser demo']
 ];
-const learningIds=['kicdLearningAreas','learningNotes','examMaterials','holidayBooks','revisionQuestionBank','calculators'];
+const learningIds=['kicdLearningAreas','learningNotes','examMaterials','holidayBooks','revisionQuestionBank','calculators','digitalLibrary','teachersArena','educationLinks','kicdBooks','library'];
 let demoCurrentModule='';
 function demoRead(){try{return JSON.parse(localStorage.getItem(DEMO_KEY)||'{}')}catch(e){return {}}}
 function demoWrite(data){localStorage.setItem(DEMO_KEY,JSON.stringify(data))}
@@ -931,8 +943,48 @@ function openCategory(category){if(category!=='schools'){alert('This demonstrati
 function openDemoModule(id,title){demoCurrentModule=id;document.getElementById('categoryView').classList.add('hidden');let v=document.getElementById('demoModuleView');if(!v){v=document.createElement('section');v.id='demoModuleView';v.className='panel';document.querySelector('main.container').appendChild(v)}v.classList.remove('hidden');let records=(demoRead().records||{})[id]||[];let fields=records.length?Object.keys(records[0]):['Record name','Date','Description','Notes'];let html='<div class="topline"><div><h2>'+title+'</h2><p class="small">School demo workspace · local browser data only</p></div><button class="secondary" onclick="backDemoModules()">Back to School Modules</button></div><div class="demo-sample">Sample data only. You can add demonstration entries; they are not sent to any server.</div>';
  if(learningIds.includes(id)){html+=learningContent(id)}
  html+='<h3>Records</h3><div class="table-wrap"><table><thead><tr>'+fields.map(f=>'<th>'+esc(f)+'</th>').join('')+'<th>Action</th></tr></thead><tbody>'+records.map((r,i)=>'<tr>'+fields.map(f=>'<td>'+esc(r[f]??'')+'</td>').join('')+'<td><button class="secondary" onclick="demoDelete(\''+id+'\','+i+')">Delete</button></td></tr>').join('')+'</tbody></table></div><h3>Add a demonstration record</h3><form id="demoRecordForm" class="form-grid">'+fields.map((f,i)=>'<label>'+esc(f)+'<input name="f'+i+'" placeholder="'+esc(f)+'"></label>').join('')+'<div class="actions"><button type="submit">Save sample record</button></div></form><p class="small" id="demoSaveMsg"></p>';
- v.innerHTML=html;document.getElementById('demoRecordForm').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target),r={};fields.forEach((f,i)=>r[f]=String(fd.get('f'+i)||''));if(!Object.values(r).some(x=>x.trim())){document.getElementById('demoSaveMsg').textContent='Enter at least one field. All other fields are optional.';return}const d=demoRead();d.records=d.records||{};d.records[id]=d.records[id]||[];d.records[id].push(r);demoWrite(d);openDemoModule(id,title)};}
-function learningContent(id){const data={kicdLearningAreas:['CBC Curriculum Designs & Learning Areas','Select a grade and explore learning areas, strands, sub-strands and learning outcomes.','Grade 4 Mathematics · Numbers · Fractions','Sample outcome: represent and compare fractions using diagrams and number lines.'],learningNotes:['Teacher Notes & Learner Study Materials','Prepare notes, summaries, revision sheets and learning resources.','Sample note: Equivalent fractions represent the same value. Example: 1/2 = 2/4 = 4/8.'],examMaterials:['Schemes of Work, Lesson Plans & Exam Materials','Plan term coverage, weekly lessons, learning activities, resources and assessment.','Sample lesson: Grade 4 Mathematics · Fractions · objective, activities, resources and assessment.'],holidayBooks:['Assignments, Homework & Worksheets','Prepare learning tasks and worksheets for learners.','Sample: Shade one half of a rectangle; write two fractions equivalent to 1/2.'],revisionQuestionBank:['Revision Questions, Answers & Question Bank','Build question sets with answer keys and explanations.','Question: Which fraction is equivalent to 2/3? Answer: 4/6.'],calculators:['AI Learning Assistant & Step-by-Step Calculator','Demonstration calculator with worked steps. Real generative AI requires a secure backend connection.','Try: calculate percentage from marks scored and total marks.']};const x=data[id];return '<div class="panel"><h3>'+x[0]+'</h3><p>'+x[1]+'</p><p>'+x[2]+'</p><p>'+x[3]+'</p>'+(id==='calculators'?'<div class="form-grid"><label>Marks obtained<input id="demoMarks" type="number" min="0" value="18"></label><label>Total marks<input id="demoTotal" type="number" min="1" value="24"></label></div><button type="button" onclick="demoCalculate()">Calculate with steps</button><p id="demoCalcResult" class="status"></p>':'')+'</div>'}
+ v.innerHTML=html;
+ if(id==='teachersArena'){
+  renderArenaResources();
+  const af=document.getElementById('arenaForm');
+  if(af)af.onsubmit=e=>{e.preventDefault();const fd=new FormData(af),d=demoRead();d.records=d.records||{};d.records.teachersArena=d.records.teachersArena||[];d.records.teachersArena.push({'Resource title':String(fd.get('title')||''),'Grade / Class':String(fd.get('grade')||''),'Learning area / Subject':String(fd.get('subject')||''),'Resource type':String(fd.get('type')||''),'Teacher name':String(fd.get('teacher')||''),'Resource description':String(fd.get('description')||'')});demoWrite(d);af.reset();document.getElementById('arenaMessage').textContent='Resource saved in this browser demo.';renderArenaResources();};
+ }
+ document.getElementById('demoRecordForm').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target),r={};fields.forEach((f,i)=>r[f]=String(fd.get('f'+i)||''));if(!Object.values(r).some(x=>x.trim())){document.getElementById('demoSaveMsg').textContent='Enter at least one field. All other fields are optional.';return}const d=demoRead();d.records=d.records||{};d.records[id]=d.records[id]||[];d.records[id].push(r);demoWrite(d);openDemoModule(id,title)};}
+function learningContent(id){
+ const data={
+ kicdLearningAreas:['CBC Curriculum Designs & Learning Areas','Choose a grade and explore curriculum designs, learning areas, strands, sub-strands and learning outcomes.','Grade 4 Mathematics · Numbers · Fractions','Sample outcome: represent, compare and explain fractions using diagrams and number lines.'],
+ learningNotes:['Teacher Notes & Learner Study Materials','Browse sample notes and prepare your own study materials, summaries and revision sheets.','Grade 4 Mathematics · Fractions','Equivalent fractions represent the same value. Example: 1/2 = 2/4 = 4/8.'],
+ examMaterials:['Schemes of Work, Lesson Plans & Exam Materials','Plan term coverage, weekly lessons, learning activities, resources, assessment and marking schemes.','Sample lesson: Grade 4 Mathematics · Fractions','Objective: learners identify equivalent fractions. Activities: paper folding, group work and exercise.'],
+ holidayBooks:['Assignments, Homework & Worksheets','Prepare learning tasks and worksheets for learners.','Sample worksheet: Grade 4 Mathematics','1. Shade one half of a rectangle. 2. Write two fractions equivalent to 1/2. 3. Explain your answer.'],
+ revisionQuestionBank:['Revision Centre — Questions, Answers & Practice','Explore sample questions with answers and explanations. Select a learning area and practise.','Grade 4 Mathematics · Fractions','Question: Which fraction is equivalent to 2/3? Answer: 4/6. Explanation: multiply numerator and denominator by 2.'],
+ calculators:['AI Learning Assistant & Step-by-Step Calculator','Demonstration calculator with worked steps. Real AI-generated tutoring requires a secure backend/API connection.','Try: calculate a percentage from marks scored and total marks.','The calculator below explains each step.'],
+ digitalLibrary:['Digital Library & E-Books','Explore the sample catalogue and open trusted learning-resource portals. The demo does not host or reproduce copyrighted textbooks.','Sample catalogue: Grade 4 Mathematics — Fractions; Grade 5 English — Reading; Grade 6 Science & Technology — Materials.','Use the official links below to find curriculum and digital learning resources.'],
+ teachersArena:['Teachers Arena — Resource Sharing Centre','A demonstration workspace for teachers to list and share lesson plans, schemes of work, notes, worksheets and assessment materials. Entries are saved only in this browser.','Sample resource: Grade 4 Mathematics · Fractions · Lesson notes','Add a resource below. Do not upload confidential learner information.'],
+ educationLinks:['Educational Links & Learning Portals','Open official curriculum and digital learning websites in a new browser tab. Availability and access are controlled by each provider.','Curriculum and teaching resources','Always check that a resource matches the current grade and curriculum.'],
+ kicdBooks:['KICD Books & Approved Learning Resources','Find curriculum and approved learning-resource information through the Kenya Institute of Curriculum Development.','Use the official KICD website and its curriculum/resource sections.','The demo provides links; it does not store or distribute textbook files.'],
+ library:['School Library — Books, Borrowing & Returns','Explore the library catalogue and record books, borrowers, issue dates and returns using sample browser-only records.','Sample catalogue: Mathematics for Grade 4; English Reader Grade 5; Science & Technology Grade 6.','Add or manage catalogue entries in the Records section below.']
+ };
+ const x=data[id]; if(!x)return '';
+ let html='<div class="panel learning-resource-panel"><h3>'+x[0]+'</h3><p>'+x[1]+'</p><div class="demo-sample"><strong>'+x[2]+'</strong><br>'+x[3]+'</div>';
+ if(id==='revisionQuestionBank'){
+  html+='<h4>Practice question</h4><p>If 3 out of 4 equal parts are shaded, what fraction is shaded?</p><div class="form-grid"><label>Your answer<select id="revisionAnswer"><option value="">Choose an answer</option><option value="1/4">1/4</option><option value="2/4">2/4</option><option value="3/4">3/4</option><option value="4/3">4/3</option></select></label></div><button type="button" onclick="checkRevisionAnswer()">Check answer</button><p id="revisionFeedback" class="status" aria-live="polite"></p><hr><p><strong>More sample revision:</strong> 1. Write an equivalent fraction for 1/2. 2. What is 1/4 + 2/4? 3. Which is greater: 1/2 or 1/4?</p><p class="small">Answers: 2/4 (or another equivalent fraction); 3/4; 1/2.</p>';
+ }
+ if(id==='digitalLibrary'||id==='kicdBooks'||id==='library'){
+  html+='<h4>Digital resource links</h4><ul><li><a href="https://kicd.ac.ke/" target="_blank" rel="noopener">Kenya Institute of Curriculum Development (KICD)</a> — curriculum designs and approved learning resources.</li><li><a href="https://lms.kec.ac.ke/" target="_blank" rel="noopener">Kenya Education Cloud</a> — digital learning resources, where available.</li><li><a href="https://www.education.go.ke/" target="_blank" rel="noopener">Ministry of Education Kenya</a> — education policies and official updates.</li></ul><p class="small">External websites may change their pages or access requirements. This demo does not download or host books.</p>';
+ }
+ if(id==='educationLinks'){
+  html+='<div class="link-list"><p><a href="https://kicd.ac.ke/" target="_blank" rel="noopener">KICD — Curriculum designs and learning resources ↗</a></p><p><a href="https://lms.kec.ac.ke/" target="_blank" rel="noopener">Kenya Education Cloud — Digital learning ↗</a></p><p><a href="https://www.education.go.ke/" target="_blank" rel="noopener">Ministry of Education Kenya ↗</a></p><p><a href="https://www.knec.ac.ke/" target="_blank" rel="noopener">Kenya National Examinations Council (KNEC) ↗</a></p></div>';
+ }
+ if(id==='teachersArena'){
+  html+='<h4>Share a teaching resource</h4><form id="arenaForm" class="form-grid"><label>Resource title<input name="title" placeholder="e.g. Grade 4 fractions lesson notes" required></label><label>Grade / Class<input name="grade" placeholder="e.g. Grade 4"></label><label>Learning area / Subject<input name="subject" placeholder="e.g. Mathematics"></label><label>Resource type<select name="type"><option>Lesson notes</option><option>Scheme of work</option><option>Lesson plan</option><option>Worksheet</option><option>Revision questions</option><option>Assessment</option><option>Other</option></select></label><label>Teacher name (optional)<input name="teacher" placeholder="Teacher name"></label><label>Resource description<textarea name="description" rows="3" placeholder="Briefly describe the resource"></textarea></label><div class="actions"><button type="submit">Save resource to Teachers Arena</button></div></form><p id="arenaMessage" class="status" aria-live="polite"></p><h4>Shared sample resources</h4><div id="arenaResources"></div>';
+ }
+ if(id==='calculators'){
+  html+='<div class="form-grid"><label>Marks obtained<input id="demoMarks" type="number" min="0" value="18"></label><label>Total marks<input id="demoTotal" type="number" min="1" value="24"></label></div><button type="button" onclick="demoCalculate()">Calculate with steps</button><p id="demoCalcResult" class="status"></p>';
+ }
+ html+='</div>';return html;
+}
+function checkRevisionAnswer(){const v=document.getElementById('revisionAnswer').value;document.getElementById('revisionFeedback').textContent=!v?'Please choose an answer.':v==='3/4'?'Correct! Three of the four equal parts are shaded, so the fraction is 3/4.':'Not quite. Count the shaded parts (3) and the total equal parts (4). The answer is 3/4.'}
+function renderArenaResources(){const host=document.getElementById('arenaResources');if(!host)return;const rows=(demoRead().records||{}).teachersArena||[];host.innerHTML=rows.length?rows.map(r=>'<div class="status"><strong>'+esc(r['Resource title']||'Untitled resource')+'</strong><br>'+esc(r['Grade / Class']||'')+' · '+esc(r['Learning area / Subject']||'')+' · '+esc(r['Resource type']||'')+'<br>'+esc(r['Resource description']||'')+'</div>').join(''):'<p class="small">No teacher resources added yet. Sample resources are shown above.</p>'}
 function demoCalculate(){let a=Number(document.getElementById('demoMarks').value),b=Number(document.getElementById('demoTotal').value);let o=document.getElementById('demoCalcResult');if(!b||a<0||a>b){o.textContent='Enter valid marks. Obtained marks must not exceed total marks.';return}o.textContent='Step 1: '+a+' ÷ '+b+' = '+(a/b).toFixed(4)+'. Step 2: '+(a/b).toFixed(4)+' × 100 = '+(a/b*100).toFixed(2)+'%. Result: '+(a/b*100).toFixed(2)+'%.'}
 function backDemoModules(){document.getElementById('demoModuleView').classList.add('hidden');document.getElementById('categoryView').classList.remove('hidden')}
 function esc(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
