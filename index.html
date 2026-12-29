@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#075b43">
-<title>Kenya Management Hub</title>
+<title>Kenya Management Hub - HTML 59</title>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -157,7 +157,16 @@ footer{text-align:center;color:var(--muted);padding:24px}
 .agri-module-card strong{margin:0!important}
 .fm-module-card{gap:6px}
 #categoryView .form-help{display:none}
-</style>
+
+/* Consolidated module navigation and integration controls */
+.module-group-card{min-height:92px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:7px;text-align:left}
+.module-group-card strong{font-size:15px}
+.module-group-card small{font-size:12px;color:var(--muted);font-weight:400}
+.integration-config{border:1px solid #cfe2d5;background:#f5faf7;border-radius:10px;padding:12px;margin:12px 0}
+.integration-config label{display:block;margin:8px 0}
+.integration-config input{width:100%;margin-top:5px}
+.integration-note{font-size:12px;color:#526579;line-height:1.5}
+
 
 <style id="strict-role-dashboard-visibility">
 /* Each signed-in role can see only its own management dashboard. */
@@ -205,6 +214,14 @@ body[data-account-role="signedOut"] #superAdminMainCard { display:none !importan
   <button class="secondary" onclick="resetPassword()">Forgot password?</button>
  </div>
  <div id="authMessage" class="status">Sign in or create an account to continue.</div>
+ <section class="panel" style="margin-top:14px;background:#f4faf6">
+  <h3 style="margin-top:0;color:#075b43">Browse public learning materials — no login required</h3>
+  <p class="small">Learners can browse materials deliberately published for public access. Private school records, learner accounts, assignments and examination results remain protected.</p>
+  <label for="publicLearningSearch">Search by grade, subject or topic</label>
+  <input id="publicLearningSearch" placeholder="e.g. Grade 5 Mathematics fractions">
+  <button type="button" id="publicLearningBrowse">Browse public materials</button>
+  <div id="publicLearningResults" class="status" aria-live="polite">Public learning materials will appear here when the school publishes them and the public learning service is configured.</div>
+ </section>
 </section>
 
 <!-- MAIN DASHBOARD -->
@@ -513,10 +530,39 @@ body[data-account-role="signedOut"] #superAdminMainCard { display:none !importan
  <div class="topline">
   <div>
    <h2>School Finance & Learner Fee Accounts</h2>
-   <p class="small">Set class fees, find learners and record payments.</p>
+   <p class="small">Manage fees, accounting, collections, reconciliation and financial controls.</p>
   </div>
   <button class="secondary" onclick="backToCategory()">Back</button>
  </div>
+ <section class="panel" style="margin:12px 0;background:#f4faf6">
+  <h3 style="margin-top:0;color:#075b43">Complete School Finance & Accounting Centre</h3>
+  <p class="small">Open each accounting area below. Existing fee, expense, supplier, procurement, payroll, budget and approval records are retained.</p>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px">
+   <button type="button" class="secondary" onclick="openFinanceSection('finance')">Finance dashboard & fees</button>
+   <button type="button" class="secondary" onclick="openFinanceSection('chartOfAccounts')">Chart of accounts</button>
+   <button type="button" class="secondary" onclick="openFinanceSection('journalEntries')">Journals & general ledger</button>
+   <button type="button" class="secondary" onclick="openFinanceSection('bankReconciliation')">Bank reconciliation</button>
+   <button type="button" class="secondary" onclick="openFinanceSection('cashbook')">Cashbook & cashier close</button>
+   <button type="button" class="secondary" onclick="openFinanceSection('otherIncome')">Other income & grants</button>
+   <button type="button" class="secondary" onclick="openFinanceSection('expenses')">Expenses & petty cash</button>
+   <button type="button" class="secondary" onclick="openFinanceSection('procurement')">Procurement & purchases</button>
+   <button type="button" class="secondary" onclick="openFinanceSection('suppliers')">Suppliers & payables</button>
+   <button type="button" class="secondary" onclick="openFinanceSection('payroll')">Payroll & staff costs</button>
+   <button type="button" class="secondary" onclick="openFinanceSection('budgets')">Budgets & forecasting</button>
+   <button type="button" class="secondary" onclick="openFinanceSection('financeAssetsLiabilities')">Assets & liabilities</button>
+   <button type="button" class="secondary" onclick="openFinanceSection('accountingPeriods')">Accounting periods</button>
+   <button type="button" class="secondary" onclick="openFinanceSection('financeStatements')">Financial statements & audit</button>
+   <button type="button" class="secondary" onclick="openFinanceSection('approvals')">Approvals & controls</button>
+  </div>
+ </section>
+ <section class="panel" id="bankReconciliationPanel" style="margin:12px 0">
+  <h3 style="margin-top:0;color:#075b43">Accurate bank & payment reconciliation</h3>
+  <p class="small">Import a bank statement (CSV/Excel). The secure backend must match it against verified M-Pesa, bank, cashbook and school payment records, block repeat imports, and return matched, unmatched, duplicate, reversed and discrepancy results. Nothing is silently posted or adjusted.</p>
+  <label for="bankStatementFile">Bank statement file</label><input id="bankStatementFile" type="file" accept=".csv,.xlsx,.xls">
+  <div class="actions"><button type="button" id="runBankReconciliation">Check & reconcile statement</button><button type="button" class="secondary" id="refreshReconciliationStatus">Refresh reconciliation status</button></div>
+  <div id="bankReconciliationStatus" class="status" aria-live="polite">Reconciliation requires a secure backend with duplicate-safe transaction matching. No statement has been uploaded.</div>
+  <div id="bankReconciliationResults" class="tablewrap"></div>
+ </section>
 
  <h3 class="section-title">1. Set fees for a class</h3>
  <form id="feeStructureForm">
@@ -569,7 +615,7 @@ body[data-account-role="signedOut"] #superAdminMainCard { display:none !importan
 
   <div id="learnerFeeBreakdown" class="status">Fee breakdown will appear here.</div>
   <h3 class="section-title">Learner / Parent Portal fee view</h3><p class="small">This is the official fee account view for the selected learner. The Parent Portal must be restricted by Firebase rules to the guardian linked to this learner.</p><div id="learnerPortalFeeView" class="status"></div>
-  <h3 class="section-title">3. Record a payment</h3>
+  <h3 class="section-title">3. Pay learner fees online</h3><p class="small">Parents can initiate an M-Pesa or bank payment for this selected learner. The balance changes only after the trusted payment provider confirms the transaction to the backend.</p><div class="integration-config"><label>Parent / payer phone number<input id="onlinePayerPhone" type="tel" inputmode="tel" placeholder="e.g. 07XXXXXXXX or 2547XXXXXXXX"></label><label>Amount to pay (KSh)<input id="onlinePaymentAmount" type="number" min="1" step="0.01" placeholder="Enter amount"></label><div class="actions"><button type="button" id="startMpesaPayment">Pay with M-Pesa</button><button type="button" class="secondary" id="startBankPayment">Pay with Bank</button></div><div id="onlinePaymentStatus" class="status" aria-live="polite">Online payments require a configured secure payment backend and provider credentials.</div></div><h3 class="section-title">4. Record a verified/offline payment</h3>
   <form id="paymentForm">
    <label>What was the payment for?</label>
    <select id="paymentPurpose">
@@ -873,7 +919,7 @@ import{
 }from'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import{
  getFirestore,initializeFirestore,persistentLocalCache,persistentSingleTabManager,clearIndexedDbPersistence,terminate,collection,addDoc,getDocs,getDoc,query,where,orderBy,
- serverTimestamp,doc,updateDoc,deleteDoc,writeBatch,setDoc,waitForPendingWrites
+ serverTimestamp,doc,updateDoc,deleteDoc,writeBatch,setDoc,runTransaction,waitForPendingWrites
 }from'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 import{getStorage,ref as storageRef,uploadBytes,getDownloadURL}from'https://www.gstatic.com/firebasejs/13.4.0/firebase-storage.js';
 import{getAI,getGenerativeModel,GoogleAIBackend}from'https://www.gstatic.com/firebasejs/13.4.0/firebase-ai.js';
@@ -892,7 +938,7 @@ const firebaseConfig={
 const app=initializeApp(firebaseConfig);
 // Firebase AI Logic uses Google's managed service identity. No Gemini API key is placed in this public HTML.
 // Configure Firebase AI Logic and App Check in the Firebase Console before using AI generation.
-let kmhAIModel=null,kmhAISetupError='';
+let kmhAIModel=null,kmhAISetupError=''; // Legacy Firebase AI initialisation retained for compatibility; the School AI Tutor calls ChatGPT only.
 try{
  const appCheckSiteKey=localStorage.getItem('kmh_firebase_app_check_site_key')||'';
  if(!appCheckSiteKey)throw new Error('App Check site key is not configured yet.');
@@ -906,6 +952,25 @@ try{db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:pers
 catch(cacheError){console.warn('Persistent offline cache unavailable; using the standard Firestore cache.',cacheError);db=getFirestore(app);}
 const storage=getStorage(app);
 const $=id=>document.getElementById(id);
+// Secure integration endpoints. These URLs point to YOUR trusted backend; never put provider
+// secrets, OpenAI keys, Meta tokens, M-Pesa credentials or bank credentials in this HTML.
+let kmhSavedIntegrationConfig={};
+try{kmhSavedIntegrationConfig=JSON.parse(localStorage.getItem('kmh_integration_endpoints')||'{}')||{};}catch(_){}
+window.KMH_INTEGRATION_CONFIG={chatgptEndpoint:'',metaMessageEndpoint:'',paymentInitiationEndpoint:'',financeReconciliationEndpoint:'',accountingEndpoint:'',aiMediaEndpoint:'',publicLearningEndpoint:'',...kmhSavedIntegrationConfig,...(window.KMH_INTEGRATION_CONFIG||{})};
+async function kmhPostToBackend(endpoint,payload){
+ if(!endpoint)throw new Error('The secure backend endpoint has not been configured yet.');
+ const headers={'Content-Type':'application/json'};
+ // Firebase ID token lets the backend verify the signed-in user and institution role.
+ // Public learning searches intentionally work without a token and must return public-only material.
+ if(currentUser?.getIdToken){const idToken=await currentUser.getIdToken();if(idToken)headers.Authorization='Bearer '+idToken;}
+ const response=await fetch(endpoint,{method:'POST',headers,credentials:'include',body:JSON.stringify(payload)});
+ let data={};try{data=await response.json();}catch(_){}
+ if(!response.ok)throw new Error(data.message||data.error||('Backend request failed ('+response.status+').'));
+ return data;
+}
+function kmhIntegrationReady(key){return !!String(window.KMH_INTEGRATION_CONFIG?.[key]||'').trim();}
+window.kmhSendMetaMessage=async function(payload){if(!kmhIntegrationReady('metaMessageEndpoint'))throw new Error('Meta messaging backend is not configured.');return kmhPostToBackend(window.KMH_INTEGRATION_CONFIG.metaMessageEndpoint,{channel:'meta',...payload});};
+
 // New records are stored under the selected institution, as by Firestore rules.
 function getInstitutionId(){
  if(currentRole==='superAdmin'){
@@ -934,6 +999,7 @@ function recordDoc(id){
 let currentProfile=null,currentEmployeePermissions={};
 const money=n=>'KSh '+Number(n||0).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2});
 const today=()=>new Date().toISOString().slice(0,10);
+const isFeePaymentVerified=p=>!p?.paymentStatus||p.paymentStatus==='verified'||p.providerVerified===true;
 
 const categories={
  schools:{
@@ -977,6 +1043,14 @@ const categories={
 };
 
 const modules={
+ chartOfAccounts:{title:'Chart of Accounts',desc:'Maintain the school accounting codes and account classifications used by double-entry accounting.',fields:['Account code','Account name','Account type (Asset / Liability / Equity / Income / Expense)','Parent account code','Normal balance (Debit / Credit)','Opening balance (KSh)','Effective date','Active status','Restricted fund / department','Notes']},
+ journalEntries:{title:'Journal Entries & General Ledger',desc:'Prepare balanced double-entry journals using multiple debit and credit lines. Debits must equal credits and every account must exist. Posted entries are immutable; corrections use authorised reversal journals.',fields:['Journal reference','Journal date','Accounting period','Description / narration','Journal lines (JSON array: accountCode, debit, credit)','Total debit (KSh)','Total credit (KSh)','Source transaction reference','Prepared by','Approval status','Approved by','Posting status','Reversal reference','Correction reason','Supporting document link','Notes']},
+ bankReconciliation:{title:'Bank & Payment Reconciliation Register',desc:'Track statement imports and reconciliation results. Duplicate detection and final matching must be enforced by the secure backend.',fields:['Statement reference','Bank / payment provider','Account identifier (masked)','Statement period start','Statement period end','Import fingerprint','Provider transaction reference','Transaction date','Description','Statement amount (KSh)','Matched school transaction ID','Match status (Matched / Unmatched / Duplicate / Reversed / Discrepancy)','Difference (KSh)','Reviewed by','Approval status','Correction / review reason','Notes']},
+ cashbook:{title:'Cashbook & Cashier Closing',desc:'Record cash receipts and payments, cashier shifts, daily cash counts and variances.',fields:['Cashbook reference','Date','Cashier / responsible officer','Transaction type (Receipt / Payment)','Source / purpose','Receipt or voucher number','Amount (KSh)','Cash counted (KSh)','Expected cash (KSh)','Variance (KSh)','Shift opening balance (KSh)','Shift closing balance (KSh)','Reviewed by','Approval status','Notes']},
+ otherIncome:{title:'Other Income, Grants & Restricted Funds',desc:'Record income other than learner fees, including donations, grants, meals, transport, uniforms and events.',fields:['Income reference','Date received','Income source / category','Payer / donor','Description','Restricted fund (Yes / No)','Restriction / purpose','Amount (KSh)','Payment method','Provider / bank reference','Receipt number','Related project / department','Prepared by','Approval status','Supporting document link','Notes']},
+ financeAssetsLiabilities:{title:'School Assets, Loans & Liabilities',desc:'Track fixed assets, depreciation, loans, repayments, insurance and other liabilities.',fields:['Record type (Fixed asset / Loan / Liability / Insurance)','Asset / liability ID','Description','Category','Acquisition / agreement date','Original value (KSh)','Current book value (KSh)','Depreciation method / useful life','Depreciation amount (KSh)','Loan principal (KSh)','Outstanding amount (KSh)','Repayment amount (KSh)','Due date / renewal date','Responsible department','Location','Supplier / lender / insurer','Status','Supporting document link','Notes']},
+ accountingPeriods:{title:'Accounting Periods & Year-End Close',desc:'Control financial periods, opening balances, period locks and year-end carry-forward. Closing requires authorised backend posting.',fields:['Financial year','Period name','Period start date','Period end date','Opening balance reference','Closing balance reference','Period status (Open / Pending close / Closed / Locked)','Prepared by','Reviewed by','Approved by','Close date','Carry-forward reference','Notes']},
+ financeStatements:{title:'Financial Statements, Audit & Reports',desc:'Request trial balance, income and expenditure, balance sheet, cash flow, ledger and audit reports from verified posted accounting data.',fields:['Report type (Trial balance / Income & expenditure / Balance sheet / Cash flow / General ledger / Fee collection / Budget variance / Audit report)','Period start','Period end','Accounting basis','Requested by','Generated at','Report reference','Approval status','Reviewed by','Export / secure report link','Notes']},
  schoolDetails:{
   title:'School Registration & Details',
   desc:'Register and manage school profiles.',
@@ -1117,7 +1191,7 @@ let currentRows=[],currentDocs=[],editingId=null;
 let workbook=null,excelRows=[],excelHeaders=[],preparedExcel=[];
 let moduleWorkbook=null,moduleExcelHeaders=[],moduleExcelRows=[],moduleExcelPrepared=[];
 let allRecords=[];
-let selectedLearner=null,learnerPayments=[],feeStructures=[];
+let selectedLearner=null,learnerPayments=[],feeStructures=[],kmhPendingPaymentRequestId=null,kmhPendingPaymentFingerprint='';
 let expenseRows=[],expenseEditingId=null;
 let saleProducts=[],saleRows=[];
 
@@ -1493,6 +1567,18 @@ window.setSelectedInstitution=async value=>{
  if(currentRole==='superAdmin'&&currentModule)await loadRecords(currentModule);
 };
 
+$('publicLearningBrowse')?.addEventListener('click',async()=>{
+ const host=$('publicLearningResults'),search=$('publicLearningSearch').value.trim();
+ if(!kmhIntegrationReady('publicLearningEndpoint')){host.textContent='Public learning access is not connected yet. The public learning backend must return only materials explicitly approved for public access. No login is needed once it is configured.';return;}
+ host.textContent='Searching published public learning materials…';
+ try{
+  const data=await kmhPostToBackend(window.KMH_INTEGRATION_CONFIG.publicLearningEndpoint,{action:'search_public_learning_materials',query:search,limit:30});
+  const items=Array.isArray(data.items)?data.items:[];host.innerHTML='';
+  if(!items.length){host.textContent='No public learning materials matched this search.';return;}
+  items.forEach(item=>{const card=document.createElement('article');card.className='panel';card.style.margin='8px 0';const h=document.createElement('h4');h.textContent=String(item.title||'Learning material');card.appendChild(h);const desc=document.createElement('p');desc.className='small';desc.textContent=[item.grade,item.subject,item.topic].filter(Boolean).join(' • ');card.appendChild(desc);if(item.summary){const p=document.createElement('p');p.textContent=String(item.summary);card.appendChild(p);}const url=String(item.url||item.downloadUrl||'');if(/^https:\/\//i.test(url)){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.className='button-link';a.textContent='Open learning material';card.appendChild(a);}host.appendChild(card);});
+ }catch(error){host.textContent='Could not load public materials: '+String(error.message||error);}
+});
+
 window.showDashboard=()=>{
  if(currentRole==='employee'){renderEmployeeDashboard();return;}
  if(currentRole==='user'){hideAllViews();$('accountPendingView').classList.remove('hidden');return;}
@@ -1575,6 +1661,53 @@ function hubRenderAdvice(listId, notes){
 }
 function hubRenderSectorAdvice(category){hubRenderAdvice('sectorAdviceList',hubAdviceNotes[category]||[]);}
 
+
+const schoolModuleGroups=[
+ {title:'School Profile & Administration',icon:'🏫',desc:'Institution profile, branches, dashboards, security and activity.',ids:['schoolDetails','branches','managementDashboard','securityBackups','myActivity']},
+ {title:'Learners & Parent Portal',icon:'👨‍🎓',desc:'Learner admission, guardian contacts and pupil permissions.',ids:['students','parentPortal','pupilLeaveOut','contacts']},
+ {title:'Teachers & Employees',icon:'👩‍🏫',desc:'Teaching staff, non-teaching staff, attendance and leave.',ids:['teachers','schoolEmployees','attendance','leave']},
+ {title:'Fees & Finance',icon:'💳',desc:'Fee structures, learner accounts, payments, expenses and calculators.',ids:['finance','expenses','calculators']},
+ {title:'Teaching & Timetables',icon:'📚',desc:'Timetables, curriculum designs, notes and learning resources.',ids:['timetables','kicdLearningAreas','learningNotes']},
+ {title:'Examinations & Assessment',icon:'📝',desc:'Marks, Excel results, reports, examination resources and revision.',ids:['academics','excel','reportsCertificates','examMaterials','revisionQuestionBank','holidayBooks']},
+ {title:'Library & Approved Books',icon:'📖',desc:'Library catalogue and approved learning books.',ids:['library','kicdBooks']},
+ {title:'Transport Management',icon:'🚌',desc:'School transport records and operations.',ids:['transport']},
+ {title:'Inventory & Assets',icon:'🗃️',desc:'School inventory, equipment and asset records.',ids:['inventoryAssets']},
+ {title:'Documents & Communication',icon:'📂',desc:'Institution documents, notifications and communication.',ids:['documents','notifications']}
+];
+// The eleventh module group is the school-wide management and records centre.
+schoolModuleGroups.push({title:'School Management & Records Centre',icon:'📊',desc:'Central access to administration, records and management tools.',ids:['managementDashboard','securityBackups','myActivity']});
+// Remove duplicate IDs from the first group so each original module appears once.
+schoolModuleGroups[0].ids=['schoolDetails','branches'];
+schoolModuleGroups[10].ids=['managementDashboard','securityBackups','myActivity'];
+function renderSchoolModuleGroups(){
+ const grid=$('categoryGrid');grid.replaceChildren();
+ const heading=document.createElement('p');heading.className='small';heading.textContent='11 consolidated school modules. Open a module group to access all its existing functions and records.';grid.appendChild(heading);
+ const cards=document.createElement('div');cards.className='grid';
+ schoolModuleGroups.forEach((group,index)=>{
+  const b=document.createElement('button');b.type='button';b.className='module module-group-card';
+  const strong=document.createElement('strong');strong.textContent=group.icon+' '+group.title;
+  const small=document.createElement('small');small.textContent=group.desc;
+  b.append(strong,small);b.onclick=()=>renderSchoolSubmodules(index);cards.appendChild(b);
+ });
+ grid.appendChild(cards);
+}
+function renderSchoolSubmodules(index){
+ const group=schoolModuleGroups[index],grid=$('categoryGrid');grid.replaceChildren();
+ const back=document.createElement('button');back.type='button';back.className='secondary';back.textContent='← Back to 11 School Modules';back.onclick=renderSchoolModuleGroups;grid.appendChild(back);
+ const note=document.createElement('p');note.className='small';note.textContent=group.title+' — existing module functions and saved records are unchanged.';grid.appendChild(note);
+ const cards=document.createElement('div');cards.className='grid';
+ group.ids.forEach(id=>{
+  if(!modules[id])return;
+  const b=document.createElement('button');b.type='button';b.className='module category-module';
+  const title=id==='excel'?'Excel Results Import':id==='calculators'?'Calculators':id==='finance'?'Learner Fees & Finance':modules[id].title;
+  const strong=document.createElement('strong');strong.textContent=title;
+  const span=document.createElement('span');span.textContent=modules[id].desc||'';
+  b.append(strong,span);b.onclick=()=>id==='excel'?openExcel():id==='calculators'?openCalculators():id==='finance'?openFinance():id==='expenses'?openExpenses():openModule(id);
+  cards.appendChild(b);
+ });
+ grid.appendChild(cards);
+}
+
 window.openCategory=category=>{
  if(currentRole==='employee'){alert('Employees open only the workspaces assigned to them from the Employee Dashboard.');return;}
  if(currentRole==='user'){alert('Your account has no approved role yet. Contact the Super Admin or Institution Admin.');return;}
@@ -1587,6 +1720,7 @@ window.openCategory=category=>{
  hubRenderSectorAdvice(category);
  const grid=$('categoryGrid');
  grid.innerHTML='';
+ if(category==='schools'){renderSchoolModuleGroups();$('categoryView').classList.remove('hidden');window.scrollTo(0,0);return;}
 
  const icons={
   schoolDetails:'🏫',students:'👨‍🎓',teachers:'👩‍🏫',
@@ -1951,7 +2085,7 @@ function addKicdCurriculumLibrary(host){
 function addAILearningAssistant(host,moduleId){
  if(!host||document.getElementById('kmhAiLearningPanel'))return;
  const panel=document.createElement('section');panel.id='kmhAiLearningPanel';panel.className='panel';panel.style.cssText='margin:14px 0;padding:16px;background:#f2faf5;border:1px solid #b8ddc7;border-radius:12px';
- panel.innerHTML='<h3 style="margin-top:0;color:#075b43">AI Learning Assistant</h3><p class="form-help">For PP1, PP2 and Grades 1–12 across all learning areas and subjects. Explain topics, prepare lesson notes, generate practice questions with answers, marking schemes and revision exercises, or solve calculations with step-by-step working.</p><div class="form-grid"><label>Grade / level<select id="kmhAiGrade"><option value="">Select grade</option><option>PP1</option><option>PP2</option>'+Array.from({length:12},(_,i)=>'<option>Grade '+(i+1)+'</option>').join('')+'</select></label><label>Learning area / subject<input id="kmhAiSubject" placeholder="e.g. Mathematics, English, Agriculture"></label><label>Topic / strand<input id="kmhAiTopic" placeholder="Enter a topic"></label><label>Activity<select id="kmhAiMode"><option value="explain">Explain a topic</option><option value="notes">Generate lesson notes</option><option value="questions">Generate questions and answers</option><option value="marking">Generate marking scheme</option><option value="revision">Create revision exercise</option><option value="calculator">AI calculator — show working</option><option value="pictures">Picture-based lesson</option><option value="diagram">Create a labelled diagram</option><option value="practical">Practical activity / experiment</option><option value="video">Video demonstration guide</option></select></label><label>Difficulty<select id="kmhAiDifficulty"><option>Easy</option><option selected>Moderate</option><option>Challenging</option></select></label><label>Number of questions<input id="kmhAiCount" type="number" min="1" max="50" value="10"></label></div><label style="display:block;margin-top:10px">Question, calculation or extra instructions<textarea id="kmhAiPrompt" rows="3" placeholder="Type a topic, question or calculation here..."></textarea></label><details style="margin-top:12px;padding:12px;background:#fff;border:1px solid #d8e6dc;border-radius:9px"><summary style="font-weight:700;color:#075b43;cursor:pointer">Secure AI connection setup (Firebase App Check)</summary><p class="small">This version uses Firebase AI Logic. You do not enter a Gemini API key here. First enable AI Logic with the Gemini Developer API in your Firebase Console, then configure App Check for your registered web app using reCAPTCHA Enterprise. Paste the public reCAPTCHA Enterprise site key below. Never paste a secret API key here.</p><label style="display:block">reCAPTCHA Enterprise site key<input id="kmhAppCheckSiteKey" type="text" autocomplete="off" placeholder="Paste the public site key" style="width:100%;margin-top:5px"></label><div class="actions" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><button type="button" class="secondary" id="kmhSaveAppCheckKey">Save site key &amp; reload</button><a class="button-link" href="https://firebase.google.com/docs/ai-logic/get-started?platform=web" target="_blank" rel="noopener noreferrer">Firebase AI Logic setup guide</a><a class="button-link" href="https://firebase.google.com/docs/ai-logic/app-check" target="_blank" rel="noopener noreferrer">App Check guide</a></div><div id="kmhAiSetupStatus" class="small" aria-live="polite" style="margin-top:7px"></div></details><div class="actions" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"><button type="button" id="kmhAiGenerate" style="background:#087b45;color:white;font-weight:700">Ask AI / Generate</button><button type="button" class="secondary" id="kmhAiCopy">Copy result</button><button type="button" class="secondary" id="kmhAiDownload">Download result</button><button type="button" class="secondary" id="kmhAiPrint">Print result</button></div><div id="kmhAiStatus" class="status" aria-live="polite" style="margin-top:10px">'+(kmhAIModel?'Firebase AI Logic is initialised. Choose a task to test generation.':'AI connection setup is not complete. Open Secure AI connection setup below.')+'</div><pre id="kmhAiOutput" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d8e6dc;border-radius:8px;padding:12px;min-height:54px;margin-top:10px;font:inherit"></pre><div id="kmhAiVisualTools" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><button type="button" class="secondary" id="kmhAiPictures">Find topic pictures</button><button type="button" class="secondary" id="kmhAiVideos">Find practical videos</button><button type="button" class="secondary" id="kmhAiDiagrams">Find labelled diagrams</button></div><div class="small" style="margin-top:8px;padding:10px;background:#fff;border:1px solid #d8e6dc;border-radius:8px"><strong>Visual and practical learning:</strong> Generate a picture-based explanation, a phone-readable labelled diagram, or a safe practical lesson. Use the buttons to find related photographs and video demonstrations. External resources open separately; check age suitability, accuracy, copyright and safety before classroom use.</div><p class="small">Provider: Firebase AI Logic with the Gemini Developer API. The Gemini API key is managed by Firebase and is not embedded in this website. Availability and free-tier quotas depend on the selected model and Google current limits. Review generated material for curriculum accuracy before use.</p>';
+ panel.innerHTML='<h3 style="margin-top:0;color:#075b43">AI Learning Assistant</h3><p class="form-help">For PP1, PP2 and Grades 1–12 across all learning areas and subjects. Explain topics, prepare lesson notes, generate practice questions with answers, marking schemes and revision exercises, or solve calculations with step-by-step working.</p><div class="form-grid"><label>Grade / level<select id="kmhAiGrade"><option value="">Select grade</option><option>PP1</option><option>PP2</option>'+Array.from({length:12},(_,i)=>'<option>Grade '+(i+1)+'</option>').join('')+'</select></label><label>Learning area / subject<input id="kmhAiSubject" placeholder="e.g. Mathematics, English, Agriculture"></label><label>Topic / strand<input id="kmhAiTopic" placeholder="Enter a topic"></label><label>Activity<select id="kmhAiMode"><option value="explain">Explain a topic</option><option value="notes">Generate lesson notes</option><option value="questions">Generate questions and answers</option><option value="marking">Generate marking scheme</option><option value="revision">Create revision exercise</option><option value="calculator">AI calculator — show working</option><option value="pictures">Picture-based lesson</option><option value="diagram">Create a labelled diagram</option><option value="practical">Practical activity / experiment</option><option value="video">Video demonstration guide</option></select></label><label>Difficulty<select id="kmhAiDifficulty"><option>Easy</option><option selected>Moderate</option><option>Challenging</option></select></label><label>Number of questions<input id="kmhAiCount" type="number" min="1" max="50" value="10"></label></div><label style="display:block;margin-top:10px">Question, calculation or extra instructions<textarea id="kmhAiPrompt" rows="3" placeholder="Type a topic, question or calculation here..."></textarea></label><details style="margin-top:12px;padding:12px;background:#fff;border:1px solid #d8e6dc;border-radius:9px"><summary style="font-weight:700;color:#075b43;cursor:pointer">Secure AI, ChatGPT & Meta connection setup</summary><div class="integration-config"><p class="integration-note"><strong>ChatGPT:</strong> connect through a trusted server endpoint that calls the OpenAI API. <strong>Meta:</strong> connect WhatsApp/Messenger through Meta Cloud API on your backend. Keep all provider tokens and API keys on the server; never paste secrets into this page.</p><label>ChatGPT backend endpoint<input id="kmhChatGPTEndpoint" type="url" placeholder="https://your-domain.example/api/ai/chat"></label><label>Meta messaging backend endpoint<input id="kmhMetaEndpoint" type="url" placeholder="https://your-domain.example/api/meta/send"></label><label>M-Pesa / bank payment backend endpoint<input id="kmhPaymentEndpoint" type="url" placeholder="https://your-domain.example/api/payments/initiate"></label><label>Finance reconciliation backend endpoint<input id="kmhFinanceReconciliationEndpoint" type="url" placeholder="https://your-domain.example/api/finance/reconcile"></label><label>Accounting / general ledger backend endpoint<input id="kmhAccountingEndpoint" type="url" placeholder="https://your-domain.example/api/accounting"></label><label>AI media backend endpoint (diagrams / audio / video)<input id="kmhAiMediaEndpoint" type="url" placeholder="https://your-domain.example/api/learning/media"></label><label>Public learning materials endpoint (no login)<input id="kmhPublicLearningEndpoint" type="url" placeholder="https://your-domain.example/api/learning/public"></label><button type="button" class="secondary" id="kmhSaveIntegrationEndpoints">Save integration endpoints</button><div id="kmhIntegrationStatus" class="integration-note" aria-live="polite"></div></div><p class="small">This version uses Firebase AI Logic. You do not enter a Gemini API key here. First enable AI Logic with the Gemini Developer API in your Firebase Console, then configure App Check for your registered web app using reCAPTCHA Enterprise. Paste the public reCAPTCHA Enterprise site key below. Never paste a secret API key here.</p><label style="display:block">reCAPTCHA Enterprise site key<input id="kmhAppCheckSiteKey" type="text" autocomplete="off" placeholder="Paste the public site key" style="width:100%;margin-top:5px"></label><div class="actions" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><button type="button" class="secondary" id="kmhSaveAppCheckKey">Save site key &amp; reload</button><a class="button-link" href="https://firebase.google.com/docs/ai-logic/get-started?platform=web" target="_blank" rel="noopener noreferrer">Firebase AI Logic setup guide</a><a class="button-link" href="https://firebase.google.com/docs/ai-logic/app-check" target="_blank" rel="noopener noreferrer">App Check guide</a></div><div id="kmhAiSetupStatus" class="small" aria-live="polite" style="margin-top:7px"></div></details><div class="actions" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"><button type="button" id="kmhAiGenerate" style="background:#087b45;color:white;font-weight:700">Ask AI / Generate</button><button type="button" class="secondary" id="kmhAiCopy">Copy result</button><button type="button" class="secondary" id="kmhAiDownload">Download result</button><button type="button" class="secondary" id="kmhAiPrint">Print result</button></div><div id="kmhAiStatus" class="status" aria-live="polite" style="margin-top:10px">'+(kmhAIModel?'Firebase AI Logic is initialised. Choose a task to test generation.':'AI connection setup is not complete. Open Secure AI connection setup below.')+'</div><pre id="kmhAiOutput" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #d8e6dc;border-radius:8px;padding:12px;min-height:54px;margin-top:10px;font:inherit"></pre><div class="actions" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><button type="button" class="secondary" id="kmhAiGenerateDiagram">Generate diagram image</button><button type="button" class="secondary" id="kmhAiGenerateAudio">Create audio explanation</button><button type="button" class="secondary" id="kmhAiGenerateVideo">Create video lesson</button></div><div id="kmhAiMediaStatus" class="status" aria-live="polite">AI-generated media will be available when the secure media backend is connected.</div><div id="kmhAiMediaOutput"></div><div id="kmhAiVisualTools" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><button type="button" class="secondary" id="kmhAiPictures">Find topic pictures</button><button type="button" class="secondary" id="kmhAiVideos">Find practical videos</button><button type="button" class="secondary" id="kmhAiDiagrams">Find labelled diagrams</button></div><div class="small" style="margin-top:8px;padding:10px;background:#fff;border:1px solid #d8e6dc;border-radius:8px"><strong>Visual and practical learning:</strong> Generate a picture-based explanation, a phone-readable labelled diagram, or a safe practical lesson. Use the buttons to find related photographs and video demonstrations. External resources open separately; check age suitability, accuracy, copyright and safety before classroom use.</div><p class="small">Learning AI provider: ChatGPT, connected through your secure backend endpoint. The School AI Tutor does not switch to another AI provider. Keep OpenAI credentials on the backend; never embed API keys in this website. Review generated material for curriculum accuracy before use.</p>';
  host.appendChild(panel);
  const $id=id=>panel.querySelector('#'+id);
  const grade=$id('kmhAiGrade'),subject=$id('kmhAiSubject'),topic=$id('kmhAiTopic');
@@ -1968,6 +2102,18 @@ function addAILearningAssistant(host,moduleId){
  };
  copyCurrent();
  const output=$id('kmhAiOutput'),status=$id('kmhAiStatus'),setupStatus=$id('kmhAiSetupStatus'),siteKeyInput=$id('kmhAppCheckSiteKey');
+ const chatEndpointInput=$id('kmhChatGPTEndpoint'),metaEndpointInput=$id('kmhMetaEndpoint'),paymentEndpointInput=$id('kmhPaymentEndpoint'),financeReconciliationEndpointInput=$id('kmhFinanceReconciliationEndpoint'),accountingEndpointInput=$id('kmhAccountingEndpoint'),aiMediaEndpointInput=$id('kmhAiMediaEndpoint'),publicLearningEndpointInput=$id('kmhPublicLearningEndpoint'),integrationStatus=$id('kmhIntegrationStatus');
+ if(chatEndpointInput)chatEndpointInput.value=window.KMH_INTEGRATION_CONFIG.chatgptEndpoint||'';
+ if(metaEndpointInput)metaEndpointInput.value=window.KMH_INTEGRATION_CONFIG.metaMessageEndpoint||'';
+ if(paymentEndpointInput)paymentEndpointInput.value=window.KMH_INTEGRATION_CONFIG.paymentInitiationEndpoint||'';if(financeReconciliationEndpointInput)financeReconciliationEndpointInput.value=window.KMH_INTEGRATION_CONFIG.financeReconciliationEndpoint||'';if(accountingEndpointInput)accountingEndpointInput.value=window.KMH_INTEGRATION_CONFIG.accountingEndpoint||'';if(aiMediaEndpointInput)aiMediaEndpointInput.value=window.KMH_INTEGRATION_CONFIG.aiMediaEndpoint||'';if(publicLearningEndpointInput)publicLearningEndpointInput.value=window.KMH_INTEGRATION_CONFIG.publicLearningEndpoint||'';
+ $id('kmhSaveIntegrationEndpoints')?.addEventListener('click',()=>{
+  window.KMH_INTEGRATION_CONFIG.chatgptEndpoint=chatEndpointInput.value.trim();
+  window.KMH_INTEGRATION_CONFIG.metaMessageEndpoint=metaEndpointInput.value.trim();
+  window.KMH_INTEGRATION_CONFIG.paymentInitiationEndpoint=paymentEndpointInput.value.trim();window.KMH_INTEGRATION_CONFIG.financeReconciliationEndpoint=financeReconciliationEndpointInput.value.trim();window.KMH_INTEGRATION_CONFIG.accountingEndpoint=accountingEndpointInput.value.trim();window.KMH_INTEGRATION_CONFIG.aiMediaEndpoint=aiMediaEndpointInput.value.trim();window.KMH_INTEGRATION_CONFIG.publicLearningEndpoint=publicLearningEndpointInput.value.trim();
+  try{localStorage.setItem('kmh_integration_endpoints',JSON.stringify(window.KMH_INTEGRATION_CONFIG));integrationStatus.textContent='Backend endpoint URLs saved on this device. Provider secrets must remain on the server.';}
+  catch(error){integrationStatus.textContent='Could not save endpoint URLs in this browser. '+String(error.message||error);}
+ });
+
  try{siteKeyInput.value=localStorage.getItem('kmh_firebase_app_check_site_key')||'';}catch(e){}
  setupStatus.textContent=kmhAIModel?'Firebase AI Logic is initialised in this browser.':'Firebase AI Logic is waiting for setup. '+(kmhAISetupError||'');
  $id('kmhSaveAppCheckKey').addEventListener('click',()=>{
@@ -1993,7 +2139,7 @@ function addAILearningAssistant(host,moduleId){
  $id('kmhAiGenerate').addEventListener('click',async()=>{
   copyCurrent();const mode=$id('kmhAiMode').value,prompt=$id('kmhAiPrompt').value.trim();
   if(!prompt&&!topic.value){status.textContent='Enter a topic or a question first.';return;}
-  if(!kmhAIModel){status.textContent='Firebase AI Logic is not ready. Open Secure AI connection setup, complete Firebase AI Logic and App Check in the Firebase Console, then save the public site key and reload. No Gemini API key is needed in this page.';return;}
+  if(!kmhIntegrationReady('chatgptEndpoint')){status.textContent='The School AI Tutor uses ChatGPT. Configure the secure ChatGPT backend endpoint in Integration setup before generating learning content. No direct API key should be placed in this HTML.';return;}
   const questionCount=Math.max(1,Math.min(50,Number($id('kmhAiCount').value)||10));
   const activityInstructions={
    explain:'Explain the selected topic clearly, step by step, with simple examples and a short recap.',
@@ -2024,19 +2170,40 @@ function addAILearningAssistant(host,moduleId){
    'Learner / teacher request: '+taskText,
    'Output requirements: Use clear headings and readable plain text. For questions, include answers and explanations. For mathematics, show each calculation step, not just the final answer. Where relevant, include picture descriptions/captions, labelled diagrams that remain readable on a phone, and practical demonstrations. For practical work, always include materials, safety precautions, numbered procedure, observation guidance, a results table and conclusion. Use affordable materials commonly available in Kenya where suitable. Never invent a real image URL, video URL, experiment result or source citation. If information is missing, state assumptions. Check arithmetic and scientific accuracy before responding.'
   ].join('\n\n');
-  status.textContent='Connecting securely to Firebase AI Logic and Gemini…';output.textContent='';$id('kmhAiGenerate').disabled=true;
+  status.textContent='Connecting to ChatGPT through the secure backend…';output.textContent='';$id('kmhAiGenerate').disabled=true;
   try{
-   const result=await kmhAIModel.generateContent(userPrompt);
-   const answer=result?.response?.text?.()||'';
-   if(!answer.trim())throw new Error('Gemini returned an empty response. Try a shorter or clearer request.');
+   const data=await kmhPostToBackend(window.KMH_INTEGRATION_CONFIG.chatgptEndpoint,{provider:'openai',task:'school_learning_assistant',prompt:userPrompt,grade:grade.value,subject:subject.value,topic:topic.value,mode,difficulty:$id('kmhAiDifficulty').value});
+   const answer=String(data.answer||data.text||data.output||data.content||'');
+   if(!answer.trim())throw new Error('ChatGPT backend returned an empty response. Try a shorter or clearer request.');
    output.textContent=answer;status.textContent='AI response generated successfully. Review it for accuracy and curriculum suitability before use.';
   }catch(e){
    const message=String(e?.message||e);
    if(/app.?check|attestation|403|permission_denied/i.test(message))status.textContent='Firebase blocked the request. Check that AI Logic is enabled and App Check is correctly registered and enforced for this web app. Details: '+message;
-   else if(/429|quota|resource exhausted/i.test(message))status.textContent='Gemini usage limit reached. Wait and try again, or check your Firebase AI Logic usage and model quota. Details: '+message;
+   else if(/429|quota|resource exhausted/i.test(message))status.textContent='AI provider usage limit reached. Check your backend/provider quota. Details: '+message;
    else status.textContent='AI request failed: '+message;
   }finally{$id('kmhAiGenerate').disabled=false;}
  });
+ async function generateLearningMedia(kind){
+  const mediaStatus=$id('kmhAiMediaStatus'),mediaHost=$id('kmhAiMediaOutput');
+  if(!kmhIntegrationReady('aiMediaEndpoint')){mediaStatus.textContent='The secure AI media backend is not configured. No media has been generated.';return;}
+  const prompt=$id('kmhAiPrompt').value.trim()||topic.value.trim();if(!prompt){mediaStatus.textContent='Enter a topic or question first.';return;}
+  const button=$id(kind==='diagram'?'kmhAiGenerateDiagram':kind==='audio'?'kmhAiGenerateAudio':'kmhAiGenerateVideo');button.disabled=true;mediaStatus.textContent='Requesting '+kind+' from the secure learning-media service…';
+  try{
+   const data=await kmhPostToBackend(window.KMH_INTEGRATION_CONFIG.aiMediaEndpoint,{action:'generate_learning_media',kind,grade:grade.value,subject:subject.value,topic:topic.value,prompt,difficulty:$id('kmhAiDifficulty').value,language:'en-KE',institutionId:getInstitutionId()||null});
+   const url=String(data.mediaUrl||data.url||data.downloadUrl||'');if(!url||!/^https:\/\//i.test(url))throw new Error('The media service did not return a valid HTTPS media URL.');
+   mediaHost.innerHTML='';
+   if(kind==='audio'){const audio=document.createElement('audio');audio.controls=true;audio.src=url;audio.style.width='100%';mediaHost.appendChild(audio);}
+   else if(kind==='video'){const video=document.createElement('video');video.controls=true;video.playsInline=true;video.src=url;video.style.width='100%';video.style.maxHeight='420px';mediaHost.appendChild(video);}
+   else{const img=document.createElement('img');img.src=url;img.alt='AI-generated labelled learning diagram';img.style.maxWidth='100%';img.style.height='auto';img.style.border='1px solid #d8e6dc';img.style.borderRadius='8px';mediaHost.appendChild(img);}
+   if(data.transcript){const transcript=document.createElement('p');transcript.className='small';transcript.textContent='Transcript: '+data.transcript;mediaHost.appendChild(transcript);}
+   const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Open / save generated '+kind;link.className='button-link';mediaHost.appendChild(link);
+   mediaStatus.textContent='Generated '+kind+' successfully. Review educational accuracy, accessibility and suitability before sharing.';
+  }catch(error){mediaStatus.textContent='Could not generate '+kind+': '+String(error.message||error);}
+  finally{button.disabled=false;}
+ }
+ $id('kmhAiGenerateDiagram').addEventListener('click',()=>generateLearningMedia('diagram'));
+ $id('kmhAiGenerateAudio').addEventListener('click',()=>generateLearningMedia('audio'));
+ $id('kmhAiGenerateVideo').addEventListener('click',()=>generateLearningMedia('video'));
  $id('kmhAiCopy').addEventListener('click',async()=>{if(!output.textContent.trim()){status.textContent='There is no result to copy yet.';return;}try{await navigator.clipboard.writeText(output.textContent);status.textContent='Result copied.';}catch(e){status.textContent='Select and copy the result manually.';}});
  $id('kmhAiDownload').addEventListener('click',()=>{if(!output.textContent.trim()){status.textContent='There is no result to download yet.';return;}const blob=new Blob([output.textContent],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Kenya-Management-Hub-Learning-Material.txt';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);status.textContent='Learning material downloaded.';});
  $id('kmhAiPrint').addEventListener('click',()=>{if(!output.textContent.trim()){status.textContent='There is no result to print yet.';return;}const w=window.open('','_blank');if(!w){status.textContent='Allow pop-ups to print the result.';return;}const safe=output.textContent.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));w.document.write('<!doctype html><html><head><title>AI Learning Result</title></head><body style="font:16px Arial;padding:24px"><h2>AI Learning Result</h2><pre style="white-space:pre-wrap;font:inherit">'+safe+'</pre></body></html>');w.document.close();w.print();});
@@ -2102,7 +2269,7 @@ window.openModule=async id=>{
  }
  if(['kicdBooks','kicdLearningAreas','learningNotes','examMaterials','holidayBooks','revisionQuestionBank'].includes(id)){
   const browse=document.createElement('section');browse.id='learningBrowseFilters';browse.className='panel';browse.style.cssText='margin:12px 0;background:#f5faf7';
-  browse.innerHTML='<h3>Browse available materials</h3><p class="form-help">Choose a subject and grade, or search by book title or topic. Select Open to read an available digital resource. No form is needed to browse.</p><div class="form-grid"><label>Subject / learning area<select id="learningSubjectFilter"><option value="">All subjects</option></select></label><label>Grade / level<select id="learningGradeFilter"><option value="">All grades</option></select></label><label>Search title or topic<input id="learningSearchFilter" type="search" placeholder="Search books, topics or papers"></label></div><div class="actions"><button type="button" class="secondary" id="showLearningEntry">+ Add / upload material (optional)</button></div>';
+  browse.innerHTML='<h3>Browse available materials</h3><p class="form-help">Choose a subject and grade, or search by book title or topic. Publicly published materials can be opened without learner login; private school materials remain protected. No form is needed to browse.</p><div class="form-grid"><label>Subject / learning area<select id="learningSubjectFilter"><option value="">All subjects</option></select></label><label>Grade / level<select id="learningGradeFilter"><option value="">All grades</option></select></label><label>Search title or topic<input id="learningSearchFilter" type="search" placeholder="Search books, topics or papers"></label></div><div class="actions"><button type="button" class="secondary" id="showLearningEntry">+ Add / upload material (optional)</button></div>';
   $('formFields').prepend(browse);
   const resourceDirectory=document.createElement('section');resourceDirectory.id='kmhExternalLearningResources';resourceDirectory.className='panel';resourceDirectory.style.cssText='margin:12px 0;background:#fff;border:1px solid #d8e6dc';
   resourceDirectory.innerHTML='<h3>Free learning materials and education websites</h3><p class="form-help">Choose a trusted resource. These links open the provider website; availability, registration, download permissions and copyright terms are controlled by each provider.</p><div class="resource-shortcut-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px">'+[
@@ -2209,20 +2376,45 @@ $('recordForm').addEventListener('submit',async e=>{
   const summary=updateAcademicMarksSummary();
   values[3]=JSON.stringify(summary.rows);values[4]=String(summary.total);values[5]=String(summary.obtained);values[6]=summary.percentage.toFixed(2);
  }
+ if(currentModule==='journalEntries'){
+  let lines;try{lines=JSON.parse(values[4]||'[]');}catch(_){alert('Journal lines must be a valid JSON array.');return;}
+  if(!Array.isArray(lines)||lines.length<2){alert('Enter at least two journal lines, including debit and credit entries.');return;}
+  const allAccounts=(await getAllRecords()).filter(r=>r.module==='chartOfAccounts'&&!r.archived);
+  const accountCodes=new Set(allAccounts.map(r=>String((r.values||[])[0]||'').trim().toLowerCase()).filter(Boolean));
+  let debit=0,credit=0;
+  for(const line of lines){
+   const code=String(line.accountCode||'').trim().toLowerCase(),d=Number(line.debit||0),c=Number(line.credit||0);
+   if(!code||!accountCodes.has(code)){alert('Every journal line must use an existing Chart of Accounts code. Create the accounts first.');return;}
+   if(!Number.isFinite(d)||!Number.isFinite(c)||d<0||c<0||(d>0&&c>0)||(d===0&&c===0)){alert('Each journal line must contain either a positive debit or a positive credit, not both or neither.');return;}
+   debit+=d;credit+=c;
+  }
+  if(Math.abs(debit-credit)>0.005){alert('Unbalanced journal blocked. Total debits must equal total credits. Debit: '+money(debit)+'; Credit: '+money(credit));return;}
+  values[5]=debit.toFixed(2);values[6]=credit.toFixed(2);values[11]='Draft - not posted';
+ }
  try{
   if(currentRole==='superAdmin' && !getInstitutionId()) throw new Error('Choose one institution from the institution selector before saving.');
+  let savedRecordId=editingId||'';
   if(editingId){
    const previousRecord=allRecords.find(item=>item.id===editingId);
+   if(currentModule==='journalEntries'&&String((previousRecord?.values||[])[11]||'').toLowerCase()==='posted')throw new Error('Posted journals cannot be edited. Create an authorised reversal journal instead.');
    await writeRecordAudit('Update',previousRecord,{PreviousValues:JSON.stringify(previousRecord?.values||[]).slice(0,3000),UpdatedValues:JSON.stringify(values).slice(0,3000)});
    await updateDoc(recordDoc(editingId),{
     values,updatedAt:serverTimestamp(),updatedBy:currentUser.uid
    });
   }else{
-   await addDoc(recordsRef(),{
+   const created=await addDoc(recordsRef(),{
     module:currentModule,category:currentCategory,values,
     institutionId:getInstitutionId(),ownerUid:currentUser.uid,createdBy:currentUser.uid,
     createdAt:serverTimestamp(),archived:false
-   });
+   });savedRecordId=created.id;
+  }
+  if(currentModule==='journalEntries'&&kmhIntegrationReady('accountingEndpoint')){
+   try{
+    const posted=await kmhPostToBackend(window.KMH_INTEGRATION_CONFIG.accountingEndpoint,{action:'validate_and_post_journal',institutionId:getInstitutionId(),journalRecordId:savedRecordId,journalValues:values,requestedBy:currentUser.uid});
+    const statusText=String(posted.status||'').toLowerCase();
+    if(statusText==='posted'){values[11]='Posted';await updateDoc(recordDoc(savedRecordId),{values,postedAt:serverTimestamp(),postedBy:currentUser.uid,ledgerReference:posted.ledgerReference||''});}
+    else if(statusText==='pending_approval'){values[11]='Pending approval';await updateDoc(recordDoc(savedRecordId),{values});}
+   }catch(postError){console.warn('Journal saved as draft; backend posting did not complete:',postError);}
   }
   await logActivity(editingId?'Updated record':'Added record',modules[currentModule].title+' in '+(currentCategory||'platform'));
   $('recordForm').reset();
@@ -2235,7 +2427,7 @@ $('recordForm').addEventListener('submit',async e=>{
   $('cancelEditButton').classList.add('hidden');
   $('saveRecordButton').textContent='Save';
   await loadRecords(currentModule);
-  alert('Record saved successfully.');
+  alert(currentModule==='journalEntries'?'Journal saved. Check its posting status; it is not included in financial statements until securely posted and approved.':'Record saved successfully.');
  }catch(err){alert('Could not save record: '+friendlyError(err));}
 });
 
@@ -2760,6 +2952,14 @@ document.addEventListener('click',e=>{
  if(!e.target.closest('.searchbox'))$('searchSuggestions').classList.add('hidden');
 });
 /* FINANCE AND LEARNER FEE ACCOUNTS */
+window.openFinanceSection=id=>{
+ if(id==='finance'){openFinance();return;}
+ if(id==='bankReconciliation'){
+  if(currentRole==='employee'&&!employeeCan('view','finance')){alert('Finance access has not been assigned to your account.');return;}
+  hideAllViews();$('financeView').classList.remove('hidden');$('bankReconciliationPanel').scrollIntoView({behavior:'smooth',block:'start'});return;
+ }
+ if(modules[id]){window.openModule(id);return;}
+};
 window.openFinance=async()=>{
  if(currentRole==='employee'&&!employeeCan('view','finance')){alert('Finance access has not been assigned to your account.');return;}
  hideAllViews();$('financeView').classList.remove('hidden');
@@ -2830,7 +3030,7 @@ $('feeStructureForm').addEventListener('submit',async e=>{
 async function renderFeeSummaries(){
  const all=await getAllRecords();
  const students=all.filter(r=>r.module==='students');
- const payments=all.filter(r=>r.module==='feePayments');
+ const payments=all.filter(r=>r.module==='feePayments'&&isFeePaymentVerified(r));
  const year=String(new Date().getFullYear());
  const activeStructures=all.filter(r=>r.module==='feeStructures'&&String(r.year)===year&&(r.frequency==='Yearly'||r.frequency==='One-time'||!r.frequency||r.term==='Term 1'));
  const classes=[...new Set(students.map(s=>(s.values||[])[2]||'Unassigned'))];
@@ -2859,7 +3059,7 @@ async function renderFeeSummaries(){
 window.showClassFeeLearners=async className=>{
  const all=await getAllRecords();const students=all.filter(r=>r.module==='students'&&((r.values||[])[2]||'Unassigned')===className);const year=String(new Date().getFullYear());
  const structures=all.filter(r=>r.module==='feeStructures'&&String(r.year)===year&&String(r.className).toLowerCase()===className.toLowerCase());
- const payments=all.filter(r=>r.module==='feePayments'&&String(r.year)===year);
+ const payments=all.filter(r=>r.module==='feePayments'&&isFeePaymentVerified(r)&&String(r.year)===year);
  const table=document.createElement('table');const head=document.createElement('tr');['Learner','Admission No.','Stream','Total fees','Total paid','Balance'].forEach(x=>{const th=document.createElement('th');th.textContent=x;head.appendChild(th);});const thead=document.createElement('thead');thead.appendChild(head);table.appendChild(thead);const body=document.createElement('tbody');
  students.forEach(st=>{const v=st.values||[];const due=structures.filter(f=>!f.stream||f.stream.toLowerCase()===(v[3]||'').toLowerCase()).reduce((a,f)=>a+Number(f.amount||0),0);const got=payments.filter(p=>p.studentId===st.id).reduce((a,p)=>a+Number(p.amount||0),0);const tr=document.createElement('tr');[v[0]||'',v[1]||'',v[3]||'',money(due),money(got),money(due-got)].forEach(x=>{const td=document.createElement('td');td.textContent=x;tr.appendChild(td);});body.appendChild(tr);});table.appendChild(body);
  const wrap=document.createElement('div');wrap.className='panel';const h=document.createElement('h3');h.textContent=className+' — Learner fee balances';wrap.append(h,table);const close=document.createElement('button');close.className='secondary';close.textContent='Close class list';close.onclick=()=>wrap.remove();wrap.appendChild(close);$('classFeeSummary').appendChild(wrap);
@@ -2907,7 +3107,7 @@ async function refreshLearnerAccount(){
   (r.frequency==='Yearly'||r.frequency==='One-time'||!r.frequency||r.term===term));
  const total=structures.reduce((sum,f)=>sum+Number(f.amount||Object.values(f.categories||{}).reduce((a,n)=>a+Number(n||0),0)),0);
 
- learnerPayments=all.filter(r=>r.module==='feePayments'&&r.studentId===selectedLearner.id&&
+ learnerPayments=all.filter(r=>r.module==='feePayments'&&isFeePaymentVerified(r)&&r.studentId===selectedLearner.id&&
   String(r.year)===year&&r.term===term);
  const paid=learnerPayments.reduce((sum,p)=>sum+Number(p.amount||0),0);
  $('learnerTotal').textContent=money(total);
@@ -2917,15 +3117,16 @@ async function refreshLearnerAccount(){
  $('learnerFeeBreakdown').textContent='Fee breakdown\n'+breakdown;
  $('learnerPortalFeeView').textContent='Learner: '+(v[0]||'')+' | Admission: '+(v[1]||'')+' | Total fees: '+money(total)+' | Total paid: '+money(paid)+' | Balance: '+money(total-paid)+'\nPayment history and downloadable statement are available in this learner account.';
  $('paymentPreview').textContent='Current balance: '+money(total-paid);
+ const onlineAmount=$('onlinePaymentAmount');if(onlineAmount)onlineAmount.value=Math.max(0,total-paid).toFixed(2);
 
  const table=document.createElement('table');
  const h=document.createElement('tr');
- ['Date','Purpose','Amount','Receipt','Method'].forEach(x=>{const th=document.createElement('th');th.textContent=x;h.appendChild(th);});
+ ['Date','Purpose','Amount','Receipt','Method','Payment status','Reconciliation status'].forEach(x=>{const th=document.createElement('th');th.textContent=x;h.appendChild(th);});
  const thead=document.createElement('thead');thead.appendChild(h);table.appendChild(thead);
  const body=document.createElement('tbody');
  learnerPayments.forEach(p=>{
   const tr=document.createElement('tr');
-  [p.date,p.purpose,money(p.amount),p.receipt,p.method].forEach(x=>{const td=document.createElement('td');td.textContent=x||'';tr.appendChild(td);});
+  [p.date,p.purpose,money(p.amount),p.receipt,p.method,p.paymentStatus||'Legacy verified record',p.reconciliationStatus||'Not reconciled'].forEach(x=>{const td=document.createElement('td');td.textContent=x||'';tr.appendChild(td);});
   body.appendChild(tr);
  });
  table.appendChild(body);
@@ -2956,12 +3157,51 @@ $('paymentForm').addEventListener('submit',async e=>{
   alert('Complete all payment details.');return;
  }
  try{
-  await addDoc(recordsRef(),data);
+  const institutionId=getInstitutionId();
+  const uniqueRef=(data.reference||data.receipt).trim().toUpperCase().replace(/\s+/g,'');
+  if(!uniqueRef)throw new Error('A unique receipt number or transaction reference is required.');
+  const newKeys=[data.reference,data.receipt].map(x=>String(x||'').trim().toUpperCase().replace(/\s+/g,'')).filter(Boolean);
+  const existingPayments=(await getAllRecords(true)).filter(r=>r.module==='feePayments');
+  const duplicate=existingPayments.find(r=>{const oldKeys=[r.reference,r.receipt,r.duplicateCheckKey].map(x=>String(x||'').trim().toUpperCase().replace(/\s+/g,'')).filter(Boolean);return newKeys.some(k=>oldKeys.includes(k));});
+  if(duplicate)throw new Error('Duplicate payment blocked. The receipt or transaction reference already exists in the school records, including archived records.');
+  const paymentDocId='feePayment_'+kmhStableHash(institutionId+'|'+uniqueRef);
+  const paymentRef=doc(recordsRef(),paymentDocId);
+  await runTransaction(db,async tx=>{
+   const existing=await tx.get(paymentRef);
+   if(existing.exists())throw new Error('Duplicate payment blocked. This receipt or transaction reference has already been recorded. Check the existing payment before proceeding.');
+   tx.set(paymentRef,{...data,duplicateCheckKey:uniqueRef,paymentStatus:'verified',verifiedBy:currentUser.uid,verifiedAt:serverTimestamp(),reconciliationStatus:'pending_reconciliation',recordingSource:'manual_authorised_entry'});
+  });
   $('paymentForm').reset();$('paymentDate').value=today();
   await refreshLearnerAccount();
-  alert('Payment saved and learner account updated.');
+  alert('Payment recorded once. It is awaiting reconciliation; the same reference cannot be recorded again.');
  }catch(err){alert('Could not save payment: '+friendlyError(err));}
 });
+
+
+async function startLearnerOnlinePayment(provider){
+ const status=$('onlinePaymentStatus');
+ if(!selectedLearner){status.textContent='Select a learner account first.';return;}
+ if(!kmhIntegrationReady('paymentInitiationEndpoint')){status.textContent='Online payment is not active yet. A secure backend endpoint must be configured and connected to the M-Pesa/bank provider. No payment has been initiated.';return;}
+ const amount=Number($('onlinePaymentAmount').value),phone=$('onlinePayerPhone').value.trim();
+ if(!Number.isFinite(amount)||amount<=0){status.textContent='Enter a valid payment amount.';return;}
+ if(provider==='mpesa'&&!phone){status.textContent='Enter the payer phone number for M-Pesa STK Push.';return;}
+ const v=selectedLearner.values||[];
+ const requestFingerprint=[getInstitutionId(),selectedLearner.id,provider,amount,String($('paymentTerm')?.value||'Term 1'),phone].join('|');
+ if(!kmhPendingPaymentRequestId||kmhPendingPaymentFingerprint!==requestFingerprint){kmhPendingPaymentFingerprint=requestFingerprint;kmhPendingPaymentRequestId=(crypto.randomUUID?crypto.randomUUID():'kmh-'+Date.now()+'-'+Math.random().toString(16).slice(2));}
+ const button=provider==='mpesa'?$('startMpesaPayment'):$('startBankPayment');
+ button.disabled=true;status.textContent='Sending secure payment request…';
+ try{
+  const data=await kmhPostToBackend(window.KMH_INTEGRATION_CONFIG.paymentInitiationEndpoint,{
+   provider,amount,currency:'KES',institutionId:getInstitutionId(),learnerId:selectedLearner.id,idempotencyKey:kmhPendingPaymentRequestId,
+   learnerName:v[0]||'',admissionNumber:v[1]||'',className:v[2]||'',
+   payerPhone:phone,year:String(new Date().getFullYear()),term:$('paymentTerm')?.value||'Term 1'
+  });
+  status.textContent=String(data.message||data.statusMessage||'Payment request submitted. Follow the instructions from your payment provider. The fee balance will update only after verified confirmation.');kmhPendingPaymentRequestId=null;kmhPendingPaymentFingerprint='';
+ }catch(error){status.textContent='Payment request failed: '+String(error.message||error);}
+ finally{button.disabled=false;}
+}
+$('startMpesaPayment')?.addEventListener('click',()=>startLearnerOnlinePayment('mpesa'));
+$('startBankPayment')?.addEventListener('click',()=>startLearnerOnlinePayment('bank'));
 
 /* Add term selector to the learner payment account */
 const termLabel=document.createElement('label');
@@ -2974,6 +3214,32 @@ termSelect.id='paymentTerm';
 termSelect.addEventListener('change',()=>refreshLearnerAccount());
 $('learnerAccount').insertBefore(termLabel,$('learnerAccount').children[2]);
 $('learnerAccount').insertBefore(termSelect,$('learnerAccount').children[3]);
+
+function kmhStableHash(value){let h=2166136261;for(let i=0;i<value.length;i++){h^=value.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(16).padStart(8,'0');}
+async function kmhFileFingerprint(file){const bytes=await file.arrayBuffer();if(window.crypto?.subtle){const digest=await crypto.subtle.digest('SHA-256',bytes);return [...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,'0')).join('');}return kmhStableHash(file.name+'|'+file.size+'|'+file.lastModified);}
+$('runBankReconciliation')?.addEventListener('click',async()=>{
+ const file=$('bankStatementFile')?.files?.[0],status=$('bankReconciliationStatus'),host=$('bankReconciliationResults');
+ if(!file){status.textContent='Choose a CSV or Excel bank statement first.';return;}
+ if(!getInstitutionId()){status.textContent='Select one institution before reconciling a statement.';return;}
+ if(!kmhIntegrationReady('financeReconciliationEndpoint')){status.textContent='The secure reconciliation backend is not configured. No statement was uploaded and no balances were changed.';return;}
+ try{
+  status.textContent='Reading statement and checking its unique file fingerprint…';
+  const fingerprint=await kmhFileFingerprint(file);
+  const bytes=await file.arrayBuffer();const workbook=XLSX.read(bytes,{type:'array'});const first=workbook.SheetNames[0];if(!first)throw new Error('The selected file has no worksheet.');
+  const rows=XLSX.utils.sheet_to_json(workbook.Sheets[first],{defval:'',raw:false});if(!rows.length)throw new Error('The statement contains no transaction rows.');
+  status.textContent='Sending '+rows.length+' statement row(s) for duplicate-safe matching…';
+  const result=await kmhPostToBackend(window.KMH_INTEGRATION_CONFIG.financeReconciliationEndpoint,{action:'reconcile_statement',institutionId:getInstitutionId(),fileName:file.name,fileFingerprint:fingerprint,idempotencyKey:'bank-statement-'+fingerprint,transactions:rows,requestedBy:currentUser.uid});
+  const counts=result.counts||result.summary||{};
+  status.textContent='Reconciliation response received. Matched: '+Number(counts.matched||0)+' | Unmatched: '+Number(counts.unmatched||0)+' | Duplicates: '+Number(counts.duplicates||0)+' | Reversed: '+Number(counts.reversed||0)+' | Discrepancies: '+Number(counts.discrepancies||0)+'. '+String(result.message||'Review all exceptions before approval.');
+  const items=Array.isArray(result.items)?result.items:[];host.innerHTML='';
+  if(items.length){const table=document.createElement('table'),head=document.createElement('tr');['Date','Bank reference','Amount','Matched record','Status','Reason'].forEach(x=>{const th=document.createElement('th');th.textContent=x;head.appendChild(th);});const thead=document.createElement('thead');thead.appendChild(head);table.appendChild(thead);const body=document.createElement('tbody');items.forEach(item=>{const tr=document.createElement('tr');[item.date,item.reference,item.amount,item.matchedRecordId,item.status,item.reason].forEach(v=>{const td=document.createElement('td');td.textContent=String(v??'');tr.appendChild(td);});body.appendChild(tr);});table.appendChild(body);host.appendChild(table);}
+  else host.textContent='No transaction-level details were returned. Use the backend report reference to review the full reconciliation.';
+ }catch(error){status.textContent='Reconciliation failed safely: '+String(error.message||error)+'. No local balance has been changed.';}
+});
+$('refreshReconciliationStatus')?.addEventListener('click',async()=>{
+ const status=$('bankReconciliationStatus');if(!kmhIntegrationReady('financeReconciliationEndpoint')){status.textContent='Configure the secure reconciliation backend first.';return;}
+ try{const r=await kmhPostToBackend(window.KMH_INTEGRATION_CONFIG.financeReconciliationEndpoint,{action:'latest_status',institutionId:getInstitutionId()});status.textContent=String(r.message||'Latest reconciliation status retrieved.')+' '+JSON.stringify(r.counts||{});}catch(e){status.textContent='Could not refresh reconciliation status: '+String(e.message||e);}
+});
 
 function feeStatementText(){
  if(!selectedLearner)return 'No learner selected.';
@@ -3707,8 +3973,41 @@ async function agriRenderDashboard(){
  document.getElementById('agriStats').innerHTML='';
  const stats=[['Registered farms',farmRecords.length],['Crop records',total('crops')],['Livestock records',total('livestock')],['Worker records',total('workers')],['Sales records',total('sales')],['Expense records',total('expenses')]];
  stats.forEach(([label,value])=>{const card=document.createElement('div');card.className='agri-stat';card.innerHTML='<span>'+agriEsc(label)+'</span><strong>'+value+'</strong>';document.getElementById('agriStats').appendChild(card);});
- const existingAgriModules=Object.entries(agriModules).filter(([id,m])=>!m.fmOnly&&(currentRole!=='employee'||currentEmployeePermissions?.['agri_'+id]?.view===true));const groups=[...new Set(existingAgriModules.map(([,x])=>x.group))];const host=document.getElementById('agriModuleGroups');host.innerHTML='';
- groups.forEach(group=>{const section=document.createElement('section');section.className='agri-group';const h=document.createElement('h3');h.textContent=group;section.appendChild(h);const grid=document.createElement('div');grid.className='agri-module-grid';existingAgriModules.filter(([,m])=>m.group===group).forEach(([id,m])=>{const b=document.createElement('button');b.type='button';b.className='agri-module-card';b.innerHTML='<span class="agri-module-icon">'+m.icon+'</span><strong>'+agriEsc(m.title)+'</strong>';b.onclick=()=>agriOpenModule(id);grid.appendChild(b);});section.appendChild(grid);host.appendChild(section);});
+
+ const existingAgriModules=Object.entries(agriModules).filter(([id,m])=>!m.fmOnly&&(currentRole!=='employee'||currentEmployeePermissions?.['agri_'+id]?.view===true));
+ const agriPortfolioGroups=[
+  {title:'Farm & Land Management',ids:['farms','fields']},
+  {title:'Crop & Horticulture Production',ids:['planning','crops','greenhouse','flowers','mushrooms','bees','forestry','seedContracts']},
+  {title:'Livestock & Aquaculture',ids:['livestock','animalMovements','breeding','animalProduction','poultry','fisheries']},
+  {title:'Animal Health & Biosecurity',ids:['veterinary','biosecurity']},
+  {title:'Inputs, Soil & Procurement',ids:['inputs','procurement','soil']},
+  {title:'Water & Irrigation',ids:['irrigation','environment']},
+  {title:'Machinery & Infrastructure',ids:['machinery','infrastructure']},
+  {title:'Farm Operations & Workforce',ids:['activities','workers','attendance','payroll','calendar','weather']},
+  {title:'Harvest & Quality Control',ids:['harvest','quality']},
+  {title:'Sales, Customers & Markets',ids:['sales','market','customers','suppliers']},
+  {title:'Finance, Budgets & Payments',ids:['expenses','finance','sharedExpenses','payments','budgets','insurance']},
+  {title:'Logistics, Records & Oversight',ids:['transport','transfers','units','documents','notifications','reports','archive','audit','backup']}
+ ];
+ const host=document.getElementById('agriModuleGroups');host.replaceChildren();
+ const intro=document.createElement('p');intro.className='small';intro.textContent='12 consolidated Agriculture modules. Open a group to access its existing workspaces. No saved records or field definitions are changed.';host.appendChild(intro);
+ const grid=document.createElement('div');grid.className='agri-module-grid';grid.style.gridTemplateColumns='repeat(auto-fit,minmax(190px,1fr))';
+ agriPortfolioGroups.forEach((group,index)=>{
+  const b=document.createElement('button');b.type='button';b.className='agri-module-card';
+  const visible=group.ids.filter(id=>existingAgriModules.some(([key])=>key===id));
+  b.innerHTML='<span class="agri-module-icon">📁</span><strong>'+agriEsc(group.title)+'</strong><small>'+visible.length+' workspaces</small>';
+  b.onclick=()=>{
+   host.replaceChildren();
+   const back=document.createElement('button');back.type='button';back.className='secondary';back.textContent='← Back to 12 Agriculture Modules';back.onclick=()=>agriRenderDashboard();host.appendChild(back);
+   const h=document.createElement('h3');h.textContent=group.title;host.appendChild(h);
+   const sub=document.createElement('div');sub.className='agri-module-grid';
+   visible.forEach(id=>{const m=agriModules[id];const card=document.createElement('button');card.type='button';card.className='agri-module-card';card.innerHTML='<span class="agri-module-icon">'+m.icon+'</span><strong>'+agriEsc(m.title)+'</strong>';card.onclick=()=>agriOpenModule(id);sub.appendChild(card);});
+   host.appendChild(sub);
+  };
+  grid.appendChild(b);
+ });
+ host.appendChild(grid);
+
  const due=selected.filter(r=>/agri_calendar|agri_notifications|agri_insurance/.test(r.module)).filter(r=>{const v=r.values||{};const d=v['Due date']||v['Expiry date']||v['Reminder date'];return d&&d>=new Date().toISOString().slice(0,10);}).slice(0,8);
  const reminders=document.getElementById('agriUpcoming');reminders.innerHTML='';if(!due.length)reminders.textContent='No upcoming reminders recorded.';else due.forEach(r=>{const p=document.createElement('p');p.textContent=(r.values['Activity title']||r.values['Notification title']||r.values['Record type']||'Reminder')+' — '+(r.values['Due date']||r.values['Expiry date']||r.values['Reminder date']);reminders.appendChild(p);});
 }
@@ -3881,7 +4180,65 @@ document.getElementById('agriForm').addEventListener('submit',agriSaveRecord);
 document.getElementById('agriFormGrid').addEventListener('change',event=>{const input=event.target;if(input&&input.dataset&&input.dataset.agriPhoto==='1'){agriSelectedFiles[input.dataset.field]=[...(input.files||[])];if(input.files?.length){const link=document.querySelector('#agriForm [data-file-url-for="'+CSS.escape(input.dataset.field)+'"]');if(link)link.value='';}agriPreviewFiles(input);}});
 document.getElementById('agriFormGrid').addEventListener('input',()=>{if(!agriCurrentModule)return;const values={};agriModules[agriCurrentModule].fields.forEach(field=>{const input=document.querySelector('#agriForm [data-field="'+CSS.escape(field)+'"]');if(input&&!input.dataset.agriPhoto)values[field]=input.value.trim();});agriCalculate('agri_'+agriCurrentModule,values);agriModules[agriCurrentModule].fields.filter(agriIsCalculatedField).forEach(field=>{const input=document.querySelector('#agriForm [data-field="'+CSS.escape(field)+'"]');if(input)input.value=values[field]??'';});});
 
+
+// Global ChatGPT-powered guide. Provider calls are routed through the user's trusted backend.
+(()=>{
+ const byId=id=>document.getElementById(id);
+ const panel=byId('kmhGlobalAiPanel'),toggle=byId('kmhGlobalAiToggle');
+ if(!panel||!toggle)return;
+ const status=byId('kmhGlobalAiStatus'),answer=byId('kmhGlobalAiAnswer');
+ const refreshConfig=()=>{
+  byId('kmhGlobalChatEndpoint').value=window.KMH_INTEGRATION_CONFIG.chatgptEndpoint||'';
+  byId('kmhGlobalMetaEndpoint').value=window.KMH_INTEGRATION_CONFIG.metaMessageEndpoint||'';
+  byId('kmhGlobalPaymentEndpoint').value=window.KMH_INTEGRATION_CONFIG.paymentInitiationEndpoint||'';
+ };
+ toggle.addEventListener('click',()=>{panel.classList.toggle('hidden');refreshConfig();});
+ byId('kmhGlobalAiClose').addEventListener('click',()=>panel.classList.add('hidden'));
+ byId('kmhGlobalAiClear').addEventListener('click',()=>{byId('kmhGlobalAiPrompt').value='';answer.textContent='';status.textContent='Ready for your next question.';});
+ byId('kmhGlobalSaveEndpoints').addEventListener('click',()=>{
+  window.KMH_INTEGRATION_CONFIG.chatgptEndpoint=byId('kmhGlobalChatEndpoint').value.trim();
+  window.KMH_INTEGRATION_CONFIG.metaMessageEndpoint=byId('kmhGlobalMetaEndpoint').value.trim();
+  window.KMH_INTEGRATION_CONFIG.paymentInitiationEndpoint=byId('kmhGlobalPaymentEndpoint').value.trim();
+  try{localStorage.setItem('kmh_integration_endpoints',JSON.stringify(window.KMH_INTEGRATION_CONFIG));status.textContent='Backend endpoint URLs saved on this device. Secret credentials remain server-side.';}
+  catch(e){status.textContent='Could not save endpoint URLs: '+String(e.message||e);}
+ });
+ byId('kmhGlobalAiSend').addEventListener('click',async()=>{
+  const prompt=byId('kmhGlobalAiPrompt').value.trim();
+  if(!prompt){status.textContent='Enter a question first.';return;}
+  if(!kmhIntegrationReady('chatgptEndpoint')){status.textContent='ChatGPT is not connected yet. Open Integration setup and enter your secure backend endpoint. The existing school learning assistant can still use the configured Firebase AI Logic/Gemini fallback.';return;}
+  const context={sector:typeof currentCategory==='string'?currentCategory:'',module:typeof currentModule==='string'?(modules[currentModule]?.title||currentModule):'',role:typeof currentRole==='string'?currentRole:'',institutionId:typeof getInstitutionId==='function'?getInstitutionId():''};
+  const button=byId('kmhGlobalAiSend');button.disabled=true;status.textContent='Asking ChatGPT through the secure backend…';answer.textContent='';
+  try{
+   const data=await kmhPostToBackend(window.KMH_INTEGRATION_CONFIG.chatgptEndpoint,{provider:'openai',task:'hub_user_guidance',prompt,context});
+   const textValue=String(data.answer||data.text||data.output||data.content||'');
+   if(!textValue.trim())throw new Error('The backend returned an empty answer.');
+   answer.textContent=textValue;status.textContent='Answer generated. Verify important decisions and calculations.';
+  }catch(error){status.textContent='AI request failed: '+String(error.message||error);}
+  finally{button.disabled=false;}
+ });
+})();
 </script>
+<!-- Universal AI assistant: works across Hub screens through the configured secure backend. -->
+<div id="kmhGlobalAiLauncher" style="position:fixed;right:14px;bottom:14px;z-index:9998">
+ <button type="button" id="kmhGlobalAiToggle" style="border-radius:28px;box-shadow:0 4px 16px #0003">🤖 AI Assistant</button>
+</div>
+<section id="kmhGlobalAiPanel" class="panel hidden" aria-label="Kenya Management Hub AI Assistant" style="position:fixed;right:12px;bottom:72px;z-index:9999;width:min(420px,calc(100vw - 24px));max-height:72vh;overflow:auto;box-shadow:0 8px 28px #0004;border:1px solid #b8ddc7">
+ <div class="topline"><h3 style="margin:0">Kenya Management Hub AI Assistant</h3><button type="button" class="secondary" id="kmhGlobalAiClose">Close</button></div>
+ <p class="small">Ask for guidance on the current module, data entry, reports, calculations or management workflows. Only send information you are authorised to share.</p>
+ <label>How can I help?<textarea id="kmhGlobalAiPrompt" rows="4" placeholder="e.g. Guide me through recording a new learner, or explain this report..."></textarea></label>
+ <div class="actions"><button type="button" id="kmhGlobalAiSend">Ask ChatGPT</button><button type="button" class="secondary" id="kmhGlobalAiClear">Clear</button></div>
+ <div id="kmhGlobalAiStatus" class="status" aria-live="polite">A secure ChatGPT backend endpoint must be configured to enable this assistant.</div>
+ <pre id="kmhGlobalAiAnswer" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:38vh;overflow:auto"></pre>
+ <details><summary>Integration setup</summary>
+  <p class="integration-note">Enter backend URLs only. Never enter OpenAI, Meta, M-Pesa or bank secret keys here.</p>
+  <label>ChatGPT backend endpoint<input id="kmhGlobalChatEndpoint" type="url" placeholder="https://your-domain.example/api/ai/chat"></label>
+  <label>Meta messaging backend endpoint<input id="kmhGlobalMetaEndpoint" type="url" placeholder="https://your-domain.example/api/meta/send"></label>
+  <label>Payment initiation backend endpoint<input id="kmhGlobalPaymentEndpoint" type="url" placeholder="https://your-domain.example/api/payments/initiate"></label>
+  <button type="button" class="secondary" id="kmhGlobalSaveEndpoints">Save backend endpoints</button>
+ </details>
+</section>
+
+
 </body>
 </html>
 
