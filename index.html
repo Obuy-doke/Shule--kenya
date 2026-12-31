@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#075b43">
-<title>Kenya Management Hub - HTML 59</title>
+<title>Kenya Management Hub - HTML 60</title>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -986,8 +986,11 @@ function getInstitutionId(){
 }
 const recordsRef=()=>{
  const institutionId=getInstitutionId();
- if(!institutionId) throw new Error('Select one institution before adding or changing records. The All institutions view is for viewing and reporting.');
- return collection(db,'institutions',institutionId,'records');
+ if(institutionId) return collection(db,'institutions',institutionId,'records');
+ // Super Admin can work even before institutions are registered or while viewing All.
+ // Their records remain in their own authenticated user namespace, not a public collection.
+ if(currentRole==='superAdmin') return legacyRecordsRef();
+ throw new Error('Your account is not linked to an active institution. Ask the Super Admin to confirm your institution assignment.');
 };
 const legacyRecordsRef=()=>collection(db,'users',currentUser.uid,'records');
 const legacyRecordIds=new Set();
@@ -1232,12 +1235,18 @@ async function getAllRecords(includeArchived=false){
  }else if(currentRole==='superAdmin' && selectedInstitutionId==='all'){
   // Super Admin's All institutions view explicitly reads each institution's
   // records collection. A single collection query cannot span subcollections.
-  const institutionsSnap=await getDocs(collection(db,'institutions'));
-  const institutionRows=institutionsSnap.docs;
-  const recordSnaps=await Promise.all(institutionRows.map(inst=>
-   getDocs(collection(db,'institutions',inst.id,'records')).then(snap=>({snap,institutionId:inst.id}))
-  ));
-  recordSnaps.forEach(({snap,institutionId})=>snap.forEach(d=>institutionDocs.push({doc:d,institutionId})));
+  try{
+   const institutionsSnap=await getDocs(collection(db,'institutions'));
+   const institutionRows=institutionsSnap.docs;
+   const recordSnaps=await Promise.all(institutionRows.map(inst=>
+    getDocs(collection(db,'institutions',inst.id,'records')).then(snap=>({snap,institutionId:inst.id}))
+   ));
+   recordSnaps.forEach(({snap,institutionId})=>snap.forEach(d=>institutionDocs.push({doc:d,institutionId})));
+  }catch(institutionReadError){
+   // A denied platform-wide institution listing must not block the Super Admin
+   // from opening and working with their own legacy/private records.
+   console.warn('Could not load all institution records; continuing with owner records:',institutionReadError);
+  }
  }else{
   const snap=await getDocs(recordsRef());
   snap.forEach(d=>institutionDocs.push({doc:d,institutionId:getInstitutionId()}));
@@ -1272,12 +1281,10 @@ async function writeRecordAudit(action,record,extra={}){
 
 async function logActivity(action,details){
  if(!currentUser)return;
- // Do not silently write platform activity into an arbitrary institution
- // while the Super Admin is viewing all institutions.
- if(!getInstitutionId())return;
+ // recordsRef routes an unscoped Super Admin activity entry to the owner's private records.
  await addDoc(recordsRef(),{
   module:'myActivity',category:currentCategory||'platform',
-  institutionId:getInstitutionId(),ownerUid:currentUser.uid,createdBy:currentUser.uid,
+  institutionId:getInstitutionId()||'',ownerUid:currentUser.uid,createdBy:currentUser.uid,
   values:[action,details,currentUser.email||'',new Date().toLocaleString()],
   createdAt:serverTimestamp()
  });
@@ -1331,21 +1338,33 @@ async function loadTrustedAccount(){
 async function loadInstitutionOptions(){
  if(currentRole!=='superAdmin')return;
  const selector=$('institutionSelector');
- const snap=await getDocs(collection(db,'institutions'));
- selector.innerHTML='';
+ if(!selector)return;
+ selector.replaceChildren();
  const allOption=document.createElement('option');
- allOption.value='all';allOption.textContent='All institutions (view only)';
+ allOption.value='all';allOption.textContent='All institutions (view only; your own records remain editable)';
  selector.appendChild(allOption);
- const accountSelect=$('accountInstitutionId');if(accountSelect)accountSelect.innerHTML='<option value="">Choose an institution</option>';
- snap.forEach(d=>{
-  const data=d.data();if(data.archived===true)return;
-  const option=document.createElement('option');
-  option.value=d.id;const suspended=(data.active??data.Active)===false||['suspended','disabled','blocked'].includes(String(data.status||data.Status||'').toLowerCase());option.textContent=(data.name || d.id)+(suspended?' (Suspended)':'');
-  selector.appendChild(option);
-  if(accountSelect){const accountOption=document.createElement('option');accountOption.value=d.id;accountOption.textContent=(data.name||d.id)+(suspended?' (Suspended)':'');accountSelect.appendChild(accountOption);}
- });
- selector.value=[...selector.options].some(o=>o.value===selectedInstitutionId)?selectedInstitutionId:'all';
- selectedInstitutionId=selector.value;
+ const accountSelect=$('accountInstitutionId');
+ if(accountSelect)accountSelect.innerHTML='<option value="">Choose an institution</option>';
+ try{
+  const snap=await getDocs(collection(db,'institutions'));
+  snap.forEach(d=>{
+   const data=d.data();if(data.archived===true)return;
+   const suspended=(data.active??data.Active)===false||['suspended','disabled','blocked'].includes(String(data.status||data.Status||'').toLowerCase());
+   const label=(data.name||data.Name||d.id)+(suspended?' (Suspended)':'');
+   const option=document.createElement('option');option.value=d.id;option.textContent=label;selector.appendChild(option);
+   if(accountSelect){const accountOption=document.createElement('option');accountOption.value=d.id;accountOption.textContent=label;accountSelect.appendChild(accountOption);}
+  });
+  selector.value=[...selector.options].some(o=>o.value===selectedInstitutionId)?selectedInstitutionId:'all';
+  selectedInstitutionId=selector.value;
+  selector.title=snap.empty?'No institution documents found. Super Admin records can still be saved privately.':snap.size+' institution(s) loaded.';
+ }catch(error){
+  selector.value='all';selectedInstitutionId='all';
+  const failed=document.createElement('option');failed.value='__load_error__';failed.disabled=true;
+  failed.textContent='Institution list unavailable — check Firestore permissions';selector.appendChild(failed);
+  selector.title='Institution list could not be loaded: '+String(error?.message||error);
+  console.error('Institution selector load failed:',error);
+  const status=$('roleStatus');if(status)status.textContent='Super Admin recognised. Institution list could not be loaded from Firestore; private owner records remain available. Details: '+String(error?.message||error);
+ }
 }
 
 async function renderInstitutionManager(){
@@ -1556,13 +1575,13 @@ window.openRoleDashboard=()=>{
  window.scrollTo(0,0);
 };
 window.adminAction=async key=>{if(currentRole!=='institutionAdmin'){alert('This dashboard is available only to Institution Admin accounts.');return;}if(key==='permissions'){$('adminEmployeeUid').scrollIntoView({behavior:'smooth',block:'center'});return;}const map={employees:'employees',permissions:'securityBackups',activity:'myActivity',recycle:'recycleBin',approvals:'approvals',backup:'backupRecovery',profile:'schoolDetails',reports:'managementDashboard',summary:'managementDashboard'};const id=map[key];if(!id||!modules[id]){$('adminActionMessage').textContent='This management workspace is being prepared.';return;}currentCategory='schools';await openModule(id);$('moduleDescription').textContent+=' Institution records are stored under your assigned institution and protected by Firestore rules.';};
-window.superAdminAction=async key=>{if(currentRole!=='superAdmin'){alert('This dashboard is available only to the Super Admin account.');return;}if(key==='institutions'){await renderInstitutionManager();$('superAdminInstitutionManager').scrollIntoView({behavior:'smooth',block:'start'});return;}if(key==='accounts'){$('accountRoleUid').scrollIntoView({behavior:'smooth',block:'center'});return;}const map={institutions:'branches',accounts:'employees',security:'securityBackups',activity:'auditTrail',backups:'backupRecovery',settings:'managementDashboard'};const id=map[key];if(!id||!modules[id]){$('superAdminActionMessage').textContent='This platform workspace is being prepared.';return;}currentCategory='schools';await openModule(id);$('moduleDescription').textContent+=' Super Admin access is verified by the trusted account UID; choose an institution before managing its records.';};
+window.superAdminAction=async key=>{if(currentRole!=='superAdmin'){alert('This dashboard is available only to the Super Admin account.');return;}if(key==='institutions'){await renderInstitutionManager();$('superAdminInstitutionManager').scrollIntoView({behavior:'smooth',block:'start'});return;}if(key==='accounts'){$('accountRoleUid').scrollIntoView({behavior:'smooth',block:'center'});return;}const map={institutions:'branches',accounts:'employees',security:'securityBackups',activity:'auditTrail',backups:'backupRecovery',settings:'managementDashboard'};const id=map[key];if(!id||!modules[id]){$('superAdminActionMessage').textContent='This platform workspace is being prepared.';return;}currentCategory='schools';await openModule(id);$('moduleDescription').textContent+=' Super Admin access is verified by the trusted account UID; select an institution to work in its records, or use All institutions for your private owner records.';};
 window.setSelectedInstitution=async value=>{
  if(currentRole!=='superAdmin')return;
  selectedInstitutionId=value==='all'?'all':value;
  const note=document.getElementById('roleStatus');
  if(note)note.textContent=selectedInstitutionId==='all'
-  ?'Viewing records across all institutions. Select one institution before adding or changing records.'
+  ?'Viewing institution records. Your own records can still be added or changed while All institutions is selected.'
   :'Active institution: '+selectedInstitutionId+'. New records will be saved inside this institution.';
  if(currentRole==='superAdmin'&&currentModule)await loadRecords(currentModule);
 };
@@ -2392,7 +2411,7 @@ $('recordForm').addEventListener('submit',async e=>{
   values[5]=debit.toFixed(2);values[6]=credit.toFixed(2);values[11]='Draft - not posted';
  }
  try{
-  if(currentRole==='superAdmin' && !getInstitutionId()) throw new Error('Choose one institution from the institution selector before saving.');
+
   let savedRecordId=editingId||'';
   if(editingId){
    const previousRecord=allRecords.find(item=>item.id===editingId);
@@ -2404,7 +2423,7 @@ $('recordForm').addEventListener('submit',async e=>{
   }else{
    const created=await addDoc(recordsRef(),{
     module:currentModule,category:currentCategory,values,
-    institutionId:getInstitutionId(),ownerUid:currentUser.uid,createdBy:currentUser.uid,
+    institutionId:getInstitutionId()||'',ownerUid:currentUser.uid,createdBy:currentUser.uid,
     createdAt:serverTimestamp(),archived:false
    });savedRecordId=created.id;
   }
@@ -2854,7 +2873,7 @@ window.previewModuleExcel=()=>{
 };
 window.saveModuleExcel=async()=>{
  if(!currentUser||!currentModule||!moduleExcelPrepared.length)return;
- if(currentRole==='superAdmin'&&!getInstitutionId()){$('moduleExcelMessage').textContent='Select one institution before importing records.';return;}
+
  if(currentRole==='employee'&&currentEmployeePermissions?.[currentModule]?.add!==true){$('moduleExcelMessage').textContent='Your employee account does not have permission to import records into this module.';return;}
  const button=$('saveModuleExcelButton');button.disabled=true;let saved=0,skipped=0;
  try{
@@ -2867,7 +2886,7 @@ window.saveModuleExcel=async()=>{
     const identity=identityField>=0?String(values[identityField]||'').trim().toLowerCase():'';
     if(existing.has(exact)||(identity&&existingIds.has(identity))){skipped++;return;}
     const ref=doc(recordsRef());
-    batch.set(ref,{module:currentModule,category:currentCategory,values,institutionId:getInstitutionId(),ownerUid:currentUser.uid,createdBy:currentUser.uid,archived:false,importedFromExcel:true,createdAt:serverTimestamp()});
+    batch.set(ref,{module:currentModule,category:currentCategory,values,institutionId:getInstitutionId()||'',ownerUid:currentUser.uid,createdBy:currentUser.uid,archived:false,importedFromExcel:true,createdAt:serverTimestamp()});
     existing.add(exact);if(identity)existingIds.add(identity);pending++;
    });
    if(pending){await batch.commit();saved+=pending;}
@@ -3007,10 +3026,10 @@ async function loadFeeStructures(){
 
 $('feeStructureForm').addEventListener('submit',async e=>{
  e.preventDefault();
- if(currentRole==='superAdmin'&&!getInstitutionId()){alert('Select one institution before saving a fee structure.');return;}
+
  if(currentRole==='employee'&&!employeeCan('add','finance')){alert('You do not have permission to add fee structures.');return;}
  const data={
-  module:'feeStructures',category:'schools',institutionId:getInstitutionId(),ownerUid:currentUser.uid,createdBy:currentUser.uid,archived:false,
+  module:'feeStructures',category:'schools',institutionId:getInstitutionId()||'',ownerUid:currentUser.uid,createdBy:currentUser.uid,archived:false,
   className:$('feeClass').value.trim(),
   year:$('feeYear').value,term:$('feeTerm').value,
   frequency:$('feeFrequency').value,stream:$('feeStream').value.trim(),
@@ -3136,7 +3155,7 @@ async function refreshLearnerAccount(){
 
 $('paymentForm').addEventListener('submit',async e=>{
  e.preventDefault();
- if(currentRole==='superAdmin'&&!getInstitutionId()){alert('Select one institution before recording a fee payment.');return;}
+
  if(currentRole==='employee'&&!employeeCan('add','finance')){alert('You do not have permission to record fee payments.');return;}
  if(!selectedLearner){alert('Select a learner first.');return;}
  const v=selectedLearner.values||[];
@@ -3145,7 +3164,7 @@ $('paymentForm').addEventListener('submit',async e=>{
  const amount=Number($('paymentAmount').value);
  if(amount<=0){alert('Enter a payment amount greater than zero.');return;}
  const data={
-  module:'feePayments',category:'schools',institutionId:getInstitutionId(),ownerUid:currentUser.uid,createdBy:currentUser.uid,archived:false,
+  module:'feePayments',category:'schools',institutionId:getInstitutionId()||'',ownerUid:currentUser.uid,createdBy:currentUser.uid,archived:false,
   studentId:selectedLearner.id,studentName:v[0]||'',
   admission:v[1]||'',className:v[2]||'',
   purpose:$('paymentPurpose').value,amount,
@@ -3220,7 +3239,7 @@ async function kmhFileFingerprint(file){const bytes=await file.arrayBuffer();if(
 $('runBankReconciliation')?.addEventListener('click',async()=>{
  const file=$('bankStatementFile')?.files?.[0],status=$('bankReconciliationStatus'),host=$('bankReconciliationResults');
  if(!file){status.textContent='Choose a CSV or Excel bank statement first.';return;}
- if(!getInstitutionId()){status.textContent='Select one institution before reconciling a statement.';return;}
+ if(!getInstitutionId()){status.textContent='Select an institution before bank-statement reconciliation. Ordinary finance records can still be saved to your private owner records.';return;}
  if(!kmhIntegrationReady('financeReconciliationEndpoint')){status.textContent='The secure reconciliation backend is not configured. No statement was uploaded and no balances were changed.';return;}
  try{
   status.textContent='Reading statement and checking its unique file fingerprint…';
@@ -3285,10 +3304,10 @@ async function loadExpenses(){
 
 $('expenseForm').addEventListener('submit',async e=>{
  e.preventDefault();
- if(currentRole==='superAdmin'&&!getInstitutionId()){alert('Select one institution before saving an expense.');return;}
+
  if(currentRole==='employee'&&!employeeCan(expenseEditingId?'edit':'add','expenses')){alert('You do not have permission to save or edit expenses.');return;}
  const data={
-  module:'expenses',category:currentCategory,institutionId:getInstitutionId(),ownerUid:currentUser.uid,createdBy:currentUser.uid,archived:false,
+  module:'expenses',category:currentCategory,institutionId:getInstitutionId()||'',ownerUid:currentUser.uid,createdBy:currentUser.uid,archived:false,
   date:$('expenseDate').value,
   description:$('expenseDescription').value.trim(),
   amount:Number($('expenseAmount').value),
@@ -3444,7 +3463,7 @@ function updateSalePreview(){
 
 $('saleForm').addEventListener('submit',async e=>{
  e.preventDefault();
- if(currentRole==='superAdmin'&&!getInstitutionId()){alert('Select one institution before recording a sale.');return;}
+
  if(currentRole==='employee'&&!employeeCan('add','sales')){alert('You do not have permission to record sales.');return;}
  const p=selectedProduct();
  if(!p){alert('Select a product.');return;}
@@ -3460,7 +3479,7 @@ $('saleForm').addEventListener('submit',async e=>{
  const remaining=stock-qty;
  const newValues=[...v];newValues[3]=String(remaining);
  const data={
-  module:'sales',category:'businesses',institutionId:getInstitutionId(),ownerUid:currentUser.uid,createdBy:currentUser.uid,archived:false,
+  module:'sales',category:'businesses',institutionId:getInstitutionId()||'',ownerUid:currentUser.uid,createdBy:currentUser.uid,archived:false,
   productId:p.id,productName:v[0],quantity:qty,
   sellingPrice:price,buyingPrice:buying,total,cost,
   profit:total-cost,remainingStock:remaining,
@@ -3624,7 +3643,7 @@ window.previewExcel=event=>{
 window.saveExcelResults=async event=>{
  event.preventDefault();
  if(!currentUser||!preparedExcel.length){alert('Prepare Excel results first.');return;}
- if(currentRole==='superAdmin'&&!getInstitutionId()){alert('Select one institution before saving examination results.');return;}
+
  const school=$('excelSchool').value.trim(),className=$('excelClass').value.trim();
  const exam=$('excelExam').value.trim(),term=$('excelTerm').value,year=$('excelYear').value.trim();
  if(currentRole==='employee'&&!employeeCan('add','academics')&&!employeeCan('edit','academics')){alert('Your employee account does not have permission to add or update examination results.');return;}
@@ -3659,7 +3678,7 @@ window.saveExcelResults=async event=>{
    }else{
     if(currentRole==='employee'&&!employeeCan('add','academics')){skipped++;continue;}
     const ref=doc(recordsRef());
-    await setDoc(ref,{module:'academics',category:'schools',institutionId:getInstitutionId(),ownerUid:currentUser.uid,createdBy:currentUser.uid,archived:false,values,importedFromExcel:true,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+    await setDoc(ref,{module:'academics',category:'schools',institutionId:getInstitutionId()||'',ownerUid:currentUser.uid,createdBy:currentUser.uid,archived:false,values,importedFromExcel:true,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
     const record={id:ref.id,module:'academics',category:'schools',values};index.set(key,record);added++;
    }
   }
@@ -3679,7 +3698,7 @@ window.saveQuickNotification=async()=>{
  const title=$('quickNoticeTitle').value.trim(),message=$('quickNoticeMessage').value.trim();
  if(!title||!message){alert('Enter a notification title and message.');return;}
  if(!currentUser){$('notificationMessage').textContent='Sign in before saving a notification.';return;}
- if(currentRole==='superAdmin'&&!getInstitutionId()){$('notificationMessage').textContent='Select one institution before saving a notification.';return;}
+
  if(currentRole==='employee'&&!employeeCan('add','notifications')){$('notificationMessage').textContent='Your employee account does not have permission to create notifications.';return;}
  const values=[title,'General',$('quickNoticeRecipient').value.trim(),$('quickNoticeEmail').value.trim(),$('quickNoticePhone').value.trim(),$('quickNoticeChannel').value,message,'General','',$('quickNoticeDate').value,$('quickNoticeTime').value,$('quickNoticePriority').value,'Saved','Unread',currentUser.email||'', ''];
  try{await addDoc(recordsRef(),{module:'notifications',category:currentCategory||'platform',institutionId:getInstitutionId(),ownerUid:currentUser.uid,values,read:false,archived:false,createdAt:serverTimestamp(),createdBy:currentUser.uid});
@@ -4049,8 +4068,10 @@ async function agriUploadFiles(recordId,values){
     if(compressed.length>220000)throw new Error(file.name+' is still too large after compression. Choose a smaller image.');
     urls.push(compressed);
    }else{
-    const institutionId=getInstitutionId();if(!institutionId)throw new Error('Select one institution before uploading farm documents.');
-    const path='institutions/'+institutionId+'/agriculture/agri_'+agriCurrentModule+'/'+recordId+'/'+Date.now()+'_'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+    const institutionId=getInstitutionId();
+    const path=institutionId
+      ? 'institutions/'+institutionId+'/agriculture/agri_'+agriCurrentModule+'/'+recordId+'/'+Date.now()+'_'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_')
+      : 'users/'+currentUser.uid+'/agriculture/agri_'+agriCurrentModule+'/'+recordId+'/'+Date.now()+'_'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
     const ref=storageRef(storage,path);await uploadBytes(ref,file);urls.push(await getDownloadURL(ref));
    }
   }
@@ -4102,7 +4123,7 @@ async function agriSaveRecord(e){
  const values={};meta.fields.forEach(field=>{const input=document.querySelector('#agriForm [data-field="'+CSS.escape(field)+'"]');if(!input)return;if(!input.dataset.agriPhoto)values[field]=input.value.trim();else{const link=document.querySelector('#agriForm [data-file-url-for="'+CSS.escape(field)+'"]');if(link?.value.trim())values[field]=link.value.trim();}});
  agriCalculate('agri_'+agriCurrentModule,values);
  try{
-  if(currentRole==='superAdmin' && !getInstitutionId()) throw new Error('Choose one institution from the institution selector before saving.');
+
   if(agriEditingId){const previous=agriCurrentRows.find(r=>r.id===agriEditingId)?.values||{};agriModules[agriCurrentModule].fields.filter(agriIsPhoto).forEach(f=>{const selected=agriSelectedFiles[f]||[];const link=document.querySelector('#agriForm [data-file-url-for="'+CSS.escape(f)+'"]');if(!selected.length&&!(link?.value.trim())&&previous[f])values[f]=previous[f];else if(selected.length>0&&/photographs|documents/i.test(f)&&previous[f])values[f]=previous[f];});}
   const col=agriRef();let id=agriEditingId;
   if(!id){const newRef=doc(col);id=newRef.id;}
@@ -4138,7 +4159,7 @@ window.agriSearchRecords=()=>agriRenderTable();
 window.agriExportExcel=()=>{if(!window.XLSX){alert('Excel library is unavailable.');return;}const meta=agriModules[agriCurrentModule],fields=meta.fields;const data=[fields.map(f=>agriExcelColumnLabel(meta,f)),...agriCurrentRows.map(r=>fields.map(f=>r.values?.[f]??''))];const ws=XLSX.utils.aoa_to_sheet(data);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,agriCurrentModule.slice(0,31));XLSX.writeFile(wb,'farm-management-'+agriCurrentModule+'.xlsx');};
 window.agriDownloadTemplate=()=>{if(!window.XLSX){alert('Excel library is unavailable.');return;}const meta=agriModules[agriCurrentModule];const ws=XLSX.utils.aoa_to_sheet([meta.fields.map(f=>agriExcelColumnLabel(meta,f))]);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Template');XLSX.writeFile(wb,'farm-management-'+agriCurrentModule+'-template.xlsx');};
 window.agriImportExcel=async()=>{
- if(currentRole==='superAdmin'&&!getInstitutionId()){agriSetMessage('Select one institution before importing farm records.');return;}
+
  if(currentRole==='employee'&&currentEmployeePermissions?.['agri_'+agriCurrentModule]?.add!==true){agriSetMessage('Your employee account does not have permission to import records into this farm workspace.');return;}
  const file=document.getElementById('agriExcelFile').files[0];if(!file){alert('Choose an Excel file first.');return;}if(!window.XLSX){alert('Excel library is unavailable.');return;}
  // Farm association is optional during Excel import.
